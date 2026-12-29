@@ -198,6 +198,23 @@
     transform:rotate(45deg) skew(12deg,12deg); }
   .panel h3{ background:var(--wood); }
   @media (prefers-reduced-motion: reduce){ *{ animation-duration:.01s !important; transition-duration:.01s !important; } }
+
+  .legend{font-size:13px;line-height:1.9}
+  .legend kbd{background:#16161c;color:#ffd23f;border-radius:4px;padding:1px 7px;font-weight:900}
+  #tut{position:fixed;inset:0;background:rgba(22,22,28,.55);display:none;align-items:center;justify-content:center;z-index:50}
+  #tut .card{background:#fffdf4;border:4px solid #16161c;box-shadow:8px 8px 0 #16161c;max-width:560px;width:92%;padding:26px 30px;transform:rotate(-.5deg)}
+  #tut h2{margin:0 0 6px;font-size:26px}
+  #tut p{font-size:17px;line-height:1.75}
+  #tut .row{display:flex;gap:12px;justify-content:space-between;margin-top:18px}
+  #tut button{font:inherit;font-weight:900;border:3px solid #16161c;background:#ffd23f;padding:9px 20px;cursor:pointer;box-shadow:4px 4px 0 #16161c}
+  #powerHint{font-weight:900;color:#b01f18}
+
+  aside{gap:7px} aside .panel{padding:7px 13px}
+  .team .total{font-size:30px} .team .dot{width:20px;height:20px;margin-bottom:3px}
+  .legend{font-size:12px;line-height:1.65}
+  .legend .cbtn{padding:4px 10px;font-size:12px}
+  #powerHint{font-size:12.5px;margin-top:3px}
+ footer .legend{font-size:14px;font-weight:800;text-align:center;width:100%}
 </style>
 </head>
 <body>
@@ -266,13 +283,14 @@
       <div class="meter-row"><span class="mlabel">WEIGHT</span>
         <div class="meter"><div class="drawmark" title="Draw weight"></div><div class="fill" id="powerFill"></div></div>
         <span id="powerVal">0%</span></div>
+      <div id="powerHint">力度参考：55–75% 进圈 · 75–84% 撞壶 · 85%+ 冲出界</div>
       <div class="meter-row"><span class="mlabel">SWEEP</span>
         <div class="meter"><div class="fill" id="sweepFill"></div></div>
         <span id="sweepVal">0%</span></div>
       <div class="spinrow">
-        <div class="chip" id="spinL">In-turn<small>Q</small></div>
-        <div class="chip on" id="spin0">Straight<small>W</small></div>
-        <div class="chip" id="spinR">Out-turn<small>E</small></div>
+        <div class="chip" id="spinL">← 向左弯<small>按 Q</small></div>
+        <div class="chip on" id="spin0">直线<small>按 W</small></div>
+        <div class="chip" id="spinR">向右弯 →<small>按 E</small></div>
       </div>
     </section>
 
@@ -286,16 +304,21 @@
     </section>
 
     <div class="controls">
-      <button class="cbtn light" id="pauseBtn">Pause</button>
+      <button class="cbtn light" id="tutBtn">📖 新手教程</button><button class="cbtn light" id="easyBtn">简单模式：开</button><button class="cbtn light" id="pauseBtn">Pause</button>
       <button class="cbtn light" id="muteBtn">Sound</button>
       <button class="cbtn" id="restartBtn">再来一局 New Match</button>
     </div>
   </aside>
 </main>
 
+<div id="tut"><div class="card">
+  <h2 id="tutTitle"></h2><p id="tutBody"></p>
+  <div class="row"><button id="tutPrev">← 上一步</button><span id="tutStep"></span>
+  <button id="tutNext">下一步 →</button><button id="tutClose">开始打！</button></div>
+</div></div>
+
 <footer>
-  <div><b>Aim</b> mouse &nbsp;·&nbsp; <b>Charge / release</b> hold <kbd>Space</kbd> or mouse &nbsp;·&nbsp; <b>Spin</b> <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd></div>
-  <div><b>Sweep</b> scrub mouse fast / hold <kbd>Shift</kbd> &nbsp;·&nbsp; <kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>R</kbd> restart &nbsp;·&nbsp; <kbd>M</kbd> mute</div>
+  <div class="legend">🎯瞄准 鼠标/<kbd>↑</kbd><kbd>↓</kbd>微调 · 💪按住<kbd>空格</kbd>/鼠标蓄力松手投（55–75%进圈） · 🌀<kbd>Q</kbd>左弯 <kbd>W</kbd>直线 <kbd>E</kbd>右弯 · 🧹滑行时按住鼠标/<kbd>Shift</kbd>/<kbd>S</kbd>扫冰 · <kbd>P</kbd>暂停 <kbd>R</kbd>重开 <kbd>M</kbd>静音</div>
 </footer>
 
 <script>
@@ -346,7 +369,8 @@ let aimAngle = 0, power = 0, chargeDir = 1, spin = 0;
 let sweepPower = 0, lastMouse = null, mouse = { x: HOUSE.x, y: MIDY };
 let activeStone = null, aiTimer = 0, aiPlan = null;
 let message = "", messageUntil = 0;
-let difficulty = 1;
+let difficulty = 0;
+let easyMode = true, sweepHold = false, chargeSource = null;
 let countingIds = new Set();
 let confetti = [];
 const demo = new URLSearchParams(location.search).get("demo");
@@ -451,7 +475,7 @@ function beginTurn() {
   if (team === "you") {
     phase = "aim"; aimAngle = Math.atan2(HOUSE.y - HACK.y, HOUSE.x - HACK.x);
     say(last ? "最后一壶，后手在你。喂，这球是认真的吗" : "轮到你了。别紧张，冰不会跑",
-        "鼠标瞄准，按住 <b>Space</b> 蓄力，刻度是标准力度。松手投壶，剩下的交给扫帚和运气。");
+        "①鼠标瞄准（↑↓微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力到55–75%松手。虚线圈=预计停点。");
   } else {
     phase = "aiWait"; aiTimer = 1.15; aiPlan = planAiThrow();
     say(last ? "对手握后手。它那张脸，毫无波动" : "对手在读冰。读了半天，冰也没说话",
@@ -464,7 +488,7 @@ function deliver(team, angle, speed, sp) {
   s.vx = Math.cos(angle) * speed; s.vy = Math.sin(angle) * speed;
   stones.push(s); activeStone = s; phase = "moving"; sweepPower = 0;
   say(team === "you" ? "出去了！扫！扫出火星子！" : "对手的壶在滑。嗯，就这么滑着",
-      team === "you" ? "快速刷鼠标（或按住 <b>Shift</b>）扫冰：摩擦变小，壶走得更远更直。"
+      team === "you" ? "按住<b>鼠标/Shift/S</b>扫冰（或快速刷鼠标）：壶走得更远更直。"
                      : "不许扫对手的壶。忍住，记下它的力度，下一壶还回去。");
   sfx.release(); refreshUI();
 }
@@ -684,7 +708,7 @@ function inkRect(x, y, w, h, fill, lw) {
 }
 /* screentone dot pattern, cached per colour/spacing */
 const toneCache = {};
-function tone(color, gap, dot) {
+function screenTone(color, gap, dot) {
   const key = color + gap + dot;
   if (!toneCache[key]) {
     const c = document.createElement("canvas"); c.width = c.height = gap * 2;
@@ -743,7 +767,7 @@ function sparkle(x, y, r, color) {
 function drawSheet(now) {
   /* paper surround with screentone */
   ctx.fillStyle = "#f3e5c3"; ctx.fillRect(0, 0, W, H); /* washi */
-  ctx.fillStyle = tone("rgba(22,22,28,.20)", 9, 1.5); ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = screenTone("rgba(22,22,28,.20)", 9, 1.5); ctx.fillRect(0, 0, W, H);
   /* top banner: black bar, white manga lettering */
   ctx.fillStyle = INK; ctx.fillRect(0, 0, W, 34);
   ctx.fillStyle = "#ffd23f"; ctx.fillRect(0, 34, W, 5);
@@ -786,11 +810,11 @@ function drawSheet(now) {
     ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
   }
   /* screentone shadow pooling at the far end + corners */
-  ctx.fillStyle = tone("rgba(31,111,214,.30)", 8, 1.7);
+  ctx.fillStyle = screenTone("rgba(31,111,214,.30)", 8, 1.7);
   ctx.fillRect(HOUSE.x + 60, SHEET.y, SHEET.x + SHEET.w - HOUSE.x - 60, SHEET.h);
   ctx.fillRect(SHEET.x, SHEET.y + SHEET.h - 90, 340, 90);
   /* guard zone tone */
-  ctx.fillStyle = tone("rgba(18,165,184,.34)", 8, 1.7);
+  ctx.fillStyle = screenTone("rgba(18,165,184,.34)", 8, 1.7);
   ctx.fillRect(HOG_X + 8, SHEET.y, HOUSE.x - HOUSE.r - HOG_X - 8, SHEET.h);
   /* pebble: sparse ink dots + scratch hatch */
   for (let i = 0; i < pebbles.length; i += 3) {
@@ -864,7 +888,7 @@ function drawHouse(now) {
     /* cel shade crescent, lower right */
     ctx.beginPath(); ctx.arc(HOUSE.x + RINGS[i] * 0.34, HOUSE.y + RINGS[i] * 0.30, RINGS[i] * 0.92, 0, 7);
     ctx.fillStyle = shade[i]; ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
-    if (i === 0) { ctx.fillStyle = tone("rgba(255,255,255,.35)", 8, 1.6);
+    if (i === 0) { ctx.fillStyle = screenTone("rgba(255,255,255,.35)", 8, 1.6);
       ctx.fillRect(HOUSE.x - RINGS[0], HOUSE.y - RINGS[0], RINGS[0] * 2, RINGS[0] * 2); }
     ctx.restore();
     inkCircle(HOUSE.x, HOUSE.y, RINGS[i], null, i === 0 ? 5 : 4, 20 + i);
@@ -898,7 +922,7 @@ function drawStone(s, ghost) {
   ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R - 1.5, 0, 7); ctx.clip();
   ctx.beginPath(); ctx.arc(s.x + 9, s.y + 8, STONE_R * 0.94, 0, 7);
   ctx.fillStyle = "#9fb2c4"; ctx.fill();
-  ctx.fillStyle = tone("rgba(22,22,28,.30)", 6, 1.2);
+  ctx.fillStyle = screenTone("rgba(22,22,28,.30)", 6, 1.2);
   ctx.fillRect(s.x - STONE_R, s.y + 4, STONE_R * 2, STONE_R);
   /* granite speckle: ink dots */
   let seed = 0; const idStr = String(s.id || "x");
@@ -956,7 +980,7 @@ function predictedPath(angle, speed, sp) {
   for (let i = 0; i < 520; i++) {
     const v = Math.hypot(vx, vy); if (v <= 0) break;
     const curlAmt = sp * CURL * clamp(v / 330, 0, 1);
-    vx += (-vy / v) * curlAmt * h; vy += (vx / v) * curlAmt * h;
+    const pvx = vx, pvy = vy; vx += (-pvy / v) * curlAmt * h; vy += (pvx / v) * curlAmt * h;
     const ns = Math.max(0, v - FRICTION * h), cur = Math.hypot(vx, vy);
     vx *= ns / cur; vy *= ns / cur; x += vx * h; y += vy * h;
     if (i % 7 === 0) pts.push({ x, y });
@@ -980,6 +1004,11 @@ function drawAim() {
   ctx.beginPath(); ctx.arc(stop.x, stop.y, STONE_R + 8, 0, 7);
   ctx.setLineDash([9, 7]); ctx.lineDashOffset = -performance.now() / 30;
   ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  ctx.font = "900 15px 'Trebuchet MS',sans-serif"; ctx.textAlign = "center";
+  const stopLabel = charging ? ("预计停点 · 力度 " + Math.round(power) + "%") : "预计停点（按67%标准力度）";
+  const slw = ctx.measureText(stopLabel).width + 22;
+  inkRect(stop.x - slw/2, stop.y - STONE_R - 44, slw, 26, "#ffd23f", 3);
+  ctx.fillStyle = INK; ctx.fillText(stopLabel, stop.x, stop.y - STONE_R - 26);
   /* stone in the hack + bold manga arrow + シュッ */
   drawStone({ id: "hack", x: HACK.x, y: HACK.y, team: "you", angle: spin * 0.7 }, false);
   speedLines(HACK.x - 30, HACK.y, 1, 66, 62, 6, performance.now(), "rgba(22,22,28,.8)");
@@ -1033,6 +1062,13 @@ function drawBroom(now) {
     ctx.beginPath(); ctx.moveTo(px, py - r); ctx.lineTo(px + r, py + r); ctx.lineTo(px - r, py + r);
     ctx.closePath(); ctx.fillStyle = "#ffffff"; ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  if (sweepPower <= 0.12 && phase === "moving") {
+    ctx.font = "900 17px 'Trebuchet MS',sans-serif"; ctx.textAlign = "center";
+    const pl = "🧹 按住鼠标 / Shift 扫冰！";
+    const pw = ctx.measureText(pl).width + 24;
+    inkRect(bx + 6 - pw/2, by - 78, pw, 30, "#fffdf4", 3);
+    ctx.fillStyle = "#b01f18"; ctx.fillText(pl, bx + 6, by - 57);
   }
   if (sweepPower > 0.12) {
     sfxText("ゴシゴシゴシ！", bx + 16, by - 64, 29, "#e8382f", -0.08);
@@ -1094,7 +1130,7 @@ function draw(now) {
   }
   if (paused) {
     ctx.fillStyle = "rgba(255,246,224,.72)"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = tone("rgba(22,22,28,.35)", 9, 1.6); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = screenTone("rgba(22,22,28,.35)", 9, 1.6); ctx.fillRect(0, 0, W, H);
     ctx.font = "900 italic 64px 'Arial Black',sans-serif"; ctx.textAlign = "center";
     ctx.lineJoin = "round"; ctx.strokeStyle = "#fffdf4"; ctx.lineWidth = 14;
     ctx.strokeText("PAUSED", W / 2, H / 2);
@@ -1157,6 +1193,8 @@ function refreshMeters() {
   $("powerVal").textContent = Math.round(power) + "%";
   $("sweepFill").style.width = Math.round(sweepPower * 100) + "%";
   $("sweepVal").textContent = Math.round(sweepPower * 100) + "%";
+  $("powerHint").textContent = phase !== "charging" ? "力度参考：55–75% 进圈 · 75–84% 撞壶 · 85%+ 冲出界"
+    : power < 55 ? "太轻了，还没到圈…" : power <= 75 ? "✅ 进圈力度，松手！" : power <= 84 ? "撞壶力度！" : "⚠️ 太大力，会冲出界！";
 }
 
 /* ---------- input ---------- */
@@ -1171,24 +1209,27 @@ canvas.addEventListener("mousemove", e => {
     sweepPower = clamp(sweepPower + moved / 260, 0, 1);   // scrubbing builds sweep
   }
   lastMouse = p; mouse = p;
-  if (phase === "aim" || phase === "charging") {
-    aimAngle = clamp(Math.atan2(p.y - HACK.y, Math.max(60, p.x - HACK.x)), -0.34, 0.34);
+  if (phase === "aim" && p.x > HACK.x + 90) {   // charging locks aim; ignore wild angles near hack
+    aimAngle = clamp(Math.atan2(p.y - HACK.y, p.x - HACK.x), -0.34, 0.34);
   }
 });
-canvas.addEventListener("mousedown", e => { ensureAudio(); startCharge(); });
-window.addEventListener("mouseup", () => releaseCharge());
+canvas.addEventListener("mousedown", e => { ensureAudio(); if (phase === "moving") sweepHold = true; else startCharge("mouse"); });
+window.addEventListener("mouseup", () => { sweepHold = false; if (chargeSource === "mouse") releaseCharge(); });
 let chargingKey = false;
-function startCharge() {
+function startCharge(src) {
   if (paused || demoFrozen) return;
-  if (phase === "aim" && currentTeam() === "you") { phase = "charging"; power = 0; chargeDir = 1; }
+  if (phase === "aim" && currentTeam() === "you") { phase = "charging"; power = 0; chargeDir = 1; chargeSource = src || "key"; }
 }
 function releaseCharge() {
-  if (phase === "charging" && !paused) playerRelease();
+  if (phase !== "charging" || paused) return;
+  chargeSource = null;
+  if (power < 4) { phase = "aim"; power = 0; return; }  // misclick cancels, no throw
+  playerRelease();
 }
 window.addEventListener("keydown", e => {
   ensureAudio();
   const k = e.key.toLowerCase();
-  if (k === " " || k === "spacebar") { e.preventDefault(); if (!chargingKey) { chargingKey = true; startCharge(); } }
+  if (k === " " || k === "spacebar") { e.preventDefault(); if (!chargingKey) { chargingKey = true; startCharge("key"); } }
   else if (k === "q") { spin = -1; refreshUI(); }
   else if (k === "w") { spin = 0; refreshUI(); }
   else if (k === "e") { spin = 1; refreshUI(); }
@@ -1196,11 +1237,11 @@ window.addEventListener("keydown", e => {
   else if (k === "r") { demoFrozen = false; startMatch(); }
   else if (k === "m") toggleMute();
   else if (k === "enter" && (phase === "endScore" || phase === "final" || phase === "intro")) $("ovBtn").click();
-  else if (k === "arrowup") { aimAngle = clamp(aimAngle - 0.008, -0.34, 0.34); e.preventDefault(); }
-  else if (k === "arrowdown") { aimAngle = clamp(aimAngle + 0.008, -0.34, 0.34); e.preventDefault(); }
+  else if (k === "arrowup" || k === "arrowleft") { if (phase==="aim"||phase==="charging") aimAngle = clamp(aimAngle - 0.0016, -0.34, 0.34); e.preventDefault(); }
+  else if (k === "arrowdown" || k === "arrowright") { if (phase==="aim"||phase==="charging") aimAngle = clamp(aimAngle + 0.0016, -0.34, 0.34); e.preventDefault(); }
 });
 window.addEventListener("keyup", e => {
-  if (e.key === " ") { chargingKey = false; releaseCharge(); }
+  if (e.key === " ") { chargingKey = false; if (chargeSource === "key") releaseCharge(); }
 });
 $("spinL").onclick = () => { spin = -1; refreshUI(); };
 $("spin0").onclick = () => { spin = 0; refreshUI(); };
@@ -1298,7 +1339,7 @@ function frame(now) {
   const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now;
   if (!paused) {
     if (phase === "charging" && !demoFrozen) {
-      power += chargeDir * dt * 62;
+      power += chargeDir * dt * (easyMode ? 34 : 55);
       if (power >= 100) { power = 100; chargeDir = -1; }
       if (power <= 0) { power = 0; chargeDir = 1; }
     }
@@ -1306,9 +1347,13 @@ function frame(now) {
       aiTimer -= dt;
       if (aiTimer <= 0 && aiPlan) deliver("ai", aiPlan.angle, aiPlan.speed, aiPlan.spin);
     }
+    if ((phase === "aim" || phase === "charging") && currentTeam() === "you") {
+      if (keysDown.has("arrowup") || keysDown.has("arrowleft")) aimAngle = clamp(aimAngle - dt * 0.055, -0.34, 0.34);
+      if (keysDown.has("arrowdown") || keysDown.has("arrowright")) aimAngle = clamp(aimAngle + dt * 0.055, -0.34, 0.34);
+    }
     if (phase === "moving") {
-      // holding Shift / S also sweeps
-      if (keysDown.has("shift") || keysDown.has("s")) sweepPower = clamp(sweepPower + dt * 1.5, 0, 1);
+      if (sweepHold || keysDown.has("shift") || keysDown.has("s") || keysDown.has(" "))
+        sweepPower = clamp(sweepPower + dt * 2.4, 0, 1);
       if (!demoFrozen) sweepPower = Math.max(0, sweepPower - dt * 0.55);
       if (!demoFrozen) stepPhysics(dt);
     }
@@ -1325,6 +1370,28 @@ function frame(now) {
 const keysDown = new Set();
 window.addEventListener("keydown", e => keysDown.add(e.key.toLowerCase()));
 window.addEventListener("keyup", e => keysDown.delete(e.key.toLowerCase()));
+
+/* ---------- tutorial + easy mode ---------- */
+const TUT = [
+  ["第1步 · 瞄准 🎯","移动鼠标瞄准，虚线圈是壶预计停下的位置。方向键 ↑↓ 可以一点点微调，特别准。"],
+  ["第2步 · 选弯曲 🌀","按 Q 壶向左弯，W 走直线，E 向右弯。想绕过对方的壶，就用弯曲。"],
+  ["第3步 · 蓄力投壶 💪","按住空格（或鼠标）蓄力，松手投出。55–75% 是进圈力度，75–84% 撞对方壶，85%以上冲出界。蓄力时瞄准锁定，不会手抖。"],
+  ["第4步 · 扫冰 🧹","壶滑行时按住鼠标或 Shift 扫冰，壶会滑得更远、更直。快停了还差一点？扫！"],
+  ["怎么得分 🏆","你和电脑轮流投，每局各4个壶。谁的壶离圆心最近谁得分，有几个壶比对方最近的还近，就得几分。没过线或出界的壶作废。一共4局，总分高者赢。"]
+];
+let tutI = 0;
+function showTut(i){ tutI = clamp(i,0,TUT.length-1);
+  $("tutTitle").textContent = TUT[tutI][0]; $("tutBody").textContent = TUT[tutI][1];
+  $("tutStep").textContent = (tutI+1) + " / " + TUT.length;
+  $("tut").style.display = "flex"; }
+$("tutBtn").onclick = () => showTut(0);
+$("tutNext").onclick = () => showTut(tutI+1);
+$("tutPrev").onclick = () => showTut(tutI-1);
+$("tutClose").onclick = () => { $("tut").style.display = "none"; };
+$("easyBtn").onclick = () => { easyMode = !easyMode;
+  $("easyBtn").textContent = "简单模式：" + (easyMode ? "开" : "关");
+  if (easyMode) { difficulty = 0; refreshUI(); }
+  flash(easyMode ? "简单模式开：蓄力变慢，对手变弱" : "简单模式关"); };
 
 /* ---------- boot ---------- */
 if (demo && ["aim", "sweep", "score", "final"].includes(demo)) setupDemo(demo);
