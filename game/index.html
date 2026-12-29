@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Granite &amp; Ice — Championship Curling</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -215,6 +215,43 @@
   .legend .cbtn{padding:4px 10px;font-size:12px}
   #powerHint{font-size:12.5px;margin-top:3px}
  footer .legend{font-size:14px;font-weight:800;text-align:center;width:100%}
+
+  /* mobile adaptation */
+  #touchBar{display:none}
+  canvas{touch-action:none;-webkit-tap-highlight-color:transparent}
+  @media (max-width:900px){
+    body{padding:6px 8px 10px;gap:6px;overflow-y:auto;overflow-x:hidden;height:100dvh}
+    header{gap:8px}.brand{gap:8px}.brand .mark{width:34px;height:34px;border-width:3px}
+    h1{font-size:20px}.subtitle{font-size:8px;letter-spacing:.18em;margin-top:4px;padding:2px 6px}
+    .head-right{gap:5px}.pill{padding:4px 7px;font-size:9px;border-width:2.5px;box-shadow:2px 2px 0 var(--ink)}
+    #hammerPill,#diffPill{display:none}
+    .noren,.bracket{display:none}
+    main{flex-direction:column;gap:8px;overflow:visible;flex:0 0 auto}
+    .rink-wrap{flex:0 0 auto;width:100%;aspect-ratio:1120/768;border-width:3px;box-shadow:4px 4px 0 var(--ink)}
+    aside{flex:0 0 auto;width:100%;overflow:visible;padding:0 4px 6px 0;gap:8px}
+    aside .panel{transform:none!important;padding:9px 12px}
+    .card{padding:22px 18px}.card h2{font-size:30px}.card .bigscore{font-size:54px}.card p{font-size:14px}
+    .btn{padding:14px 28px;min-height:52px}
+    .chip{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px}
+    .controls{flex-wrap:wrap}.cbtn{flex:1 1 30%;min-height:52px;font-size:13px;padding:10px 4px}
+    footer .legend{font-size:12.5px;line-height:1.7}
+    #touchBar{display:flex;gap:7px;position:absolute;left:6px;right:6px;bottom:6px;z-index:6}
+    #touchBar button{flex:1;height:62px;min-height:62px;padding:2px;font:inherit;font-weight:900;font-size:15px;border:3px solid var(--ink);background:#fff;box-shadow:3px 3px 0 var(--ink);touch-action:none;-webkit-tap-highlight-color:transparent;border-radius:10px}
+    #touchBar button.on{background:var(--yellow)}
+    #touchBar #touchThrow{background:var(--red);color:#fff;flex:1.35}
+    #touchBar #touchSweep{background:var(--teal);color:#fff;flex:1.2}
+    #touchBar button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+    #tut .card{padding:20px}.row{flex-wrap:wrap}#tut button{min-height:52px;flex:1}
+    .status{font-size:15px}.team .total{font-size:26px}
+  }
+  @media (max-width:900px) and (orientation:landscape){
+    body{overflow:hidden}
+    main{flex-direction:row}
+    .rink-wrap{flex:1 1 auto;width:auto;height:100%;aspect-ratio:auto}
+    aside{flex:0 0 250px;overflow-y:auto}
+    #touchBar{position:absolute;left:8px;right:8px;bottom:8px;z-index:6}
+    footer{display:none}
+  }
 </style>
 </head>
 <body>
@@ -257,6 +294,7 @@
         <button class="btn" id="ovBtn">Next End →</button>
       </div>
     </div>
+  <div id="touchBar"><button id="tL">←左弯</button><button id="t0">直线</button><button id="tR">右弯→</button><button id="touchThrow">按住蓄力<br>松手投壶</button><button id="touchSweep">按住扫冰🧹</button></div>
   </div>
 
   <aside>
@@ -318,7 +356,7 @@
 </div></div>
 
 <footer>
-  <div class="legend">🎯瞄准 鼠标/<kbd>↑</kbd><kbd>↓</kbd>微调 · 💪按住<kbd>空格</kbd>/鼠标蓄力松手投（55–75%进圈） · 🌀<kbd>Q</kbd>左弯 <kbd>W</kbd>直线 <kbd>E</kbd>右弯 · 🧹滑行时按住鼠标/<kbd>Shift</kbd>/<kbd>S</kbd>扫冰 · <kbd>P</kbd>暂停 <kbd>R</kbd>重开 <kbd>M</kbd>静音</div>
+  <div class="legend">🎯瞄准 鼠标/<kbd>↑</kbd><kbd>↓</kbd>微调 · 💪按住<kbd>空格</kbd>/鼠标蓄力松手投（55–75%进圈） · 🌀<kbd>Q</kbd>左弯 <kbd>W</kbd>直线 <kbd>E</kbd>右弯 · 🧹滑行时按住鼠标/<kbd>Shift</kbd>/<kbd>S</kbd>扫冰 · <kbd>P</kbd>暂停 <kbd>R</kbd>重开 <kbd>M</kbd>静音<br>📱手机：手指拖动瞄准 · 按住红色按钮蓄力松手投 · 滑行时按住扫冰按钮</div>
 </footer>
 
 <script>
@@ -1371,12 +1409,28 @@ const keysDown = new Set();
 window.addEventListener("keydown", e => keysDown.add(e.key.toLowerCase()));
 window.addEventListener("keyup", e => keysDown.delete(e.key.toLowerCase()));
 
+
+/* ---------- touch controls ---------- */
+function syncTouchSpin(){ $("tL").classList.toggle("on",spin===-1); $("t0").classList.toggle("on",spin===0); $("tR").classList.toggle("on",spin===1); }
+const _refreshUI=refreshUI; refreshUI=function(){ _refreshUI(); syncTouchSpin(); };
+$("tL").onclick=()=>{spin=-1;refreshUI()}; $("t0").onclick=()=>{spin=0;refreshUI()}; $("tR").onclick=()=>{spin=1;refreshUI()};
+function bindHold(el,down,up){ el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}ensureAudio();down()});
+  ["pointerup","pointercancel"].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();up()})); }
+bindHold($("touchThrow"),()=>startCharge("touch"),()=>{if(chargeSource==="touch")releaseCharge()});
+bindHold($("touchSweep"),()=>{sweepHold=true},()=>{sweepHold=false});
+canvas.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
+canvas.addEventListener("touchmove",e=>{ e.preventDefault(); const t=e.touches[0]; const p=canvasPos(t); lastMouse=p; mouse=p;
+  if(phase==="aim"&&p.x>HACK.x+40) aimAngle=clamp(Math.atan2(p.y-HACK.y,p.x-HACK.x),-0.34,0.34);
+  if(phase==="moving"&&activeStone&&activeStone.team==="you") sweepPower=clamp(sweepPower+0.04,0,1);
+},{passive:false});
+syncTouchSpin();
+
 /* ---------- tutorial + easy mode ---------- */
 const TUT = [
-  ["第1步 · 瞄准 🎯","移动鼠标瞄准，虚线圈是壶预计停下的位置。方向键 ↑↓ 可以一点点微调，特别准。"],
+  ["第1步 · 瞄准 🎯","移动鼠标/手指拖动瞄准，虚线圈是壶预计停下的位置。方向键 ↑↓ 可以一点点微调，特别准。"],
   ["第2步 · 选弯曲 🌀","按 Q 壶向左弯，W 走直线，E 向右弯。想绕过对方的壶，就用弯曲。"],
-  ["第3步 · 蓄力投壶 💪","按住空格（或鼠标）蓄力，松手投出。55–75% 是进圈力度，75–84% 撞对方壶，85%以上冲出界。蓄力时瞄准锁定，不会手抖。"],
-  ["第4步 · 扫冰 🧹","壶滑行时按住鼠标或 Shift 扫冰，壶会滑得更远、更直。快停了还差一点？扫！"],
+  ["第3步 · 蓄力投壶 💪","按住空格/鼠标/红色投壶按钮蓄力，松手投出。55–75% 是进圈力度，75–84% 撞对方壶，85%以上冲出界。蓄力时瞄准锁定，不会手抖。"],
+  ["第4步 · 扫冰 🧹","壶滑行时按住鼠标/Shift/扫冰按钮扫冰，壶会滑得更远、更直。快停了还差一点？扫！"],
   ["怎么得分 🏆","你和电脑轮流投，每局各4个壶。谁的壶离圆心最近谁得分，有几个壶比对方最近的还近，就得几分。没过线或出界的壶作废。一共4局，总分高者赢。"]
 ];
 let tutI = 0;
