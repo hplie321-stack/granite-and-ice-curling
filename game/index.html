@@ -7,118 +7,197 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root{
-    --ink:#10233b; --muted:#5b6f86; --panel:#ffffff; --line:#d7e2ee;
-    --red:#c0394b; --red-dark:#96283a; --teal:#146b7d; --teal-dark:#0d4f5e;
-    --gold:#c79a3b; --navy:#0d2138;
+    --ink:#1c1712; --paper:#f3e5c3; --cream:#fffaf0; --wood:#8a5a33; --indigo:#274156;
+    --red:#e8382f; --blue:#1f6fd6; --teal:#12a5b8; --yellow:#ffd23f; --sky:#bfe8f5;
+    --disp:"Arial Black","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    --sans:"Trebuchet MS","Hiragino Kaku Gothic ProN","Yu Gothic",Verdana,sans-serif;
   }
   html,body{ height:100%; }
   body{
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-    background: radial-gradient(1200px 700px at 20% -10%, #274a6e 0%, #122a46 45%, #0a1c31 100%);
-    color: var(--ink); overflow:hidden;
-    display:flex; flex-direction:column; padding:14px 18px 10px; gap:10px;
+    font-family:var(--sans); color:var(--ink); overflow:hidden;
+    display:flex; flex-direction:column; padding:10px 18px 8px; gap:8px;
+    background-color:var(--paper); /* washi */
+    background-image:radial-gradient(rgba(22,22,28,.16) 1.3px, transparent 1.4px);
+    background-size:13px 13px;
   }
-  header{ display:flex; align-items:center; justify-content:space-between; color:#eef5fc; flex:0 0 auto; }
-  .brand{ display:flex; align-items:center; gap:14px; }
-  .brand .mark{
-    width:46px;height:46px;border-radius:50%;flex:0 0 auto;position:relative;
-    background:radial-gradient(circle at 35% 30%, #ffffff 0 18%, #cfe3f2 34%, #8fb4d2 70%, #5d84a8 100%);
-    box-shadow: inset 0 -6px 12px rgba(13,33,56,.35), 0 4px 14px rgba(0,0,0,.35);
-  }
-  .brand .mark::after{ content:""; position:absolute; left:11px; right:11px; top:15px; height:9px; border-radius:6px;
-    background:linear-gradient(180deg,#e0556b,#a52c40); box-shadow:0 2px 4px rgba(0,0,0,.35); }
-  h1{ font-size:27px; letter-spacing:.14em; font-weight:800; line-height:1; }
-  h1 span{ color:#9fc6e8; font-weight:300; }
-  .subtitle{ font-size:12.5px; letter-spacing:.28em; color:#a9c4de; margin-top:5px; text-transform:uppercase; }
-  .head-right{ display:flex; align-items:center; gap:10px; }
-  .pill{ background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.22); color:#dcebf8;
-    padding:8px 14px; border-radius:999px; font-size:13px; letter-spacing:.06em; }
-  .pill b{ color:#fff; }
-  main{ flex:1 1 auto; display:flex; gap:14px; min-height:0; }
-  .rink-wrap{
-    flex:1 1 auto; min-width:0; position:relative; border-radius:18px; overflow:hidden;
-    box-shadow: 0 18px 44px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.25);
-    background:#bcd6ea;
-  }
-  canvas{ display:block; width:100%; height:100%; cursor:crosshair; }
-  .overlay{
-    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
-    background:rgba(9,25,44,.26); backdrop-filter: blur(1px); z-index:5;
-  }
+  header{ display:flex; align-items:center; justify-content:space-between; flex:0 0 auto; }
+  .brand{ display:flex; align-items:center; gap:16px; }
+  .brand .mark{ width:50px;height:50px;border-radius:50%;flex:0 0 auto;position:relative;
+    background:#e8eef4; border:3.5px solid var(--ink); box-shadow:4px 4px 0 var(--ink); }
+  .brand .mark::before{ content:""; position:absolute; inset:5px; border-radius:50%; border:2px solid var(--ink);
+    background:radial-gradient(rgba(22,22,28,.25) 1px, transparent 1.2px); background-size:5px 5px; }
+  .brand .mark::after{ content:""; position:absolute; left:9px; right:9px; top:15px; height:9px; border-radius:5px;
+    background:var(--red); border:2.5px solid var(--ink); }
+  h1{ font-family:var(--disp); font-size:33px; letter-spacing:.04em; line-height:1; font-style:italic;
+    color:var(--ink); text-shadow:3px 3px 0 var(--yellow), 6px 6px 0 rgba(31,111,214,.55); }
+  h1 span{ color:var(--red); }
+  .subtitle{ display:inline-block; margin-top:8px; background:var(--ink); color:#fff; font-weight:700;
+    font-size:10.5px; letter-spacing:.34em; text-transform:uppercase; padding:3px 10px 3px 13px;
+    transform:skewX(-12deg); }
+  .head-right{ display:flex; align-items:center; gap:11px; }
+  .pill{ background:var(--cream); border:3px solid var(--ink); box-shadow:4px 4px 0 var(--ink);
+    padding:7px 14px; font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+  .pill:nth-child(2){ transform:rotate(1.2deg); background:#ffe9e7; }
+  .pill:nth-child(3){ transform:rotate(-1deg); background:#e2f2ff; }
+  .pill b{ color:var(--red); }
+  main{ flex:1 1 auto; display:flex; gap:18px; min-height:0; overflow:hidden; }
+  .rink-wrap{ flex:1 1 auto; min-width:0; min-height:0; position:relative; overflow:hidden;
+    border:4px solid var(--ink); box-shadow:8px 8px 0 var(--ink); background:var(--sky); }
+  canvas{ display:block; position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; }
+  .overlay{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:5;
+    background-color:rgba(255,246,224,.18);
+    background-image:radial-gradient(rgba(22,22,28,.20) 1.4px, transparent 1.5px); background-size:12px 12px; }
   .overlay.show{ display:flex; }
-  .card{
-    width:520px; max-width:88%; background:linear-gradient(180deg,#ffffff,#eef4fa);
-    border-radius:18px; padding:30px 38px 26px; text-align:center;
-    box-shadow:0 24px 60px rgba(0,0,0,.45); border:1px solid #ffffff;
-  }
-  .card .kicker{ font-size:12px; letter-spacing:.34em; color:var(--gold); font-weight:700; text-transform:uppercase; }
-  .card h2{ font-size:38px; margin:8px 0 4px; letter-spacing:.02em; }
-  .card p{ color:var(--muted); font-size:15.5px; line-height:1.55; }
-  .card .bigscore{ font-size:64px; font-weight:800; letter-spacing:.04em; margin:10px 0 2px; }
-  .card .bigscore .r{ color:var(--red); } .card .bigscore .t{ color:var(--teal); }
-  .trophy{ font-size:54px; line-height:1; margin-bottom:10px; }
-  .btn{
-    display:inline-block; margin-top:18px; border:none; cursor:pointer; font:inherit; font-weight:700;
-    background:linear-gradient(180deg,#1d7f96,#0f5b6e); color:#fff; padding:12px 30px; border-radius:999px;
-    font-size:15px; letter-spacing:.05em; box-shadow:0 8px 20px rgba(15,91,110,.4);
-  }
-  .btn:hover{ filter:brightness(1.1); }
-  aside{
-    flex:0 0 332px; display:flex; flex-direction:column; gap:11px; min-height:0;
-  }
-  .panel{ background:linear-gradient(180deg,#ffffff,#f2f7fc); border-radius:16px; padding:14px 16px;
-    box-shadow:0 12px 30px rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.7); }
-  .panel h3{ font-size:11.5px; letter-spacing:.3em; color:var(--muted); text-transform:uppercase; margin-bottom:10px; }
+  .card{ width:540px; max-width:88%; text-align:center; padding:34px 44px 30px; position:relative;
+    background:var(--cream); border:4px solid var(--ink); box-shadow:10px 10px 0 var(--ink);
+    animation:cardPop .38s cubic-bezier(.2,1.6,.4,1) both; }
+  .card::before{ content:"ドン！"; position:absolute; top:-26px; right:-14px; font-family:var(--disp);
+    font-size:30px; color:var(--yellow); -webkit-text-stroke:2px var(--ink);
+    text-shadow:3px 3px 0 var(--ink); transform:rotate(9deg); }
+  @keyframes cardPop{ 0%{ opacity:0; transform:scale(.7) rotate(-3deg);} 100%{ opacity:1; transform:scale(1) rotate(-.6deg);} }
+  .card .kicker{ display:inline-block; background:var(--red); color:#fff; border:3px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink); font-weight:800; font-size:11px; letter-spacing:.3em;
+    text-transform:uppercase; padding:4px 14px; transform:skewX(-12deg); }
+  .card h2{ font-family:var(--disp); font-style:italic; font-size:42px; margin:16px 0 2px; line-height:1.1;
+    text-shadow:3px 3px 0 var(--yellow); }
+  .card p{ font-size:15px; line-height:1.6; font-weight:600; }
+  .card .bigscore{ font-family:var(--disp); font-size:82px; line-height:1.1; margin:4px 0;
+    text-shadow:4px 4px 0 var(--ink); }
+  .card .bigscore .r{ color:var(--red); } .card .bigscore .t{ color:var(--blue); }
+  .trophy{ font-family:var(--disp); font-size:16px; letter-spacing:.4em; color:var(--red);
+    text-transform:uppercase; margin-bottom:12px; }
+  .btn{ display:inline-block; margin-top:22px; cursor:pointer; font:inherit; font-family:var(--disp);
+    font-size:14px; letter-spacing:.08em; text-transform:uppercase;
+    background:var(--yellow); color:var(--ink); padding:13px 36px;
+    border:3.5px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
+    transition:transform .1s ease, box-shadow .1s ease; }
+  .btn:hover{ transform:translate(-2px,-2px) rotate(-1deg); box-shadow:8px 8px 0 var(--ink); }
+  .btn:active{ transform:translate(4px,4px); box-shadow:2px 2px 0 var(--ink); }
+  aside{ flex:0 0 336px; display:flex; flex-direction:column; gap:9px; min-height:0; overflow:hidden; padding:2px 8px 8px 2px; }
+  .panel{ background:var(--cream); border:3.5px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
+    padding:10px 15px; position:relative; flex:0 1 auto; min-height:0; }
+  aside .panel:nth-child(1){ transform:rotate(-.4deg); }
+  aside .panel:nth-child(2){ transform:rotate(.35deg); }
+  aside .panel:nth-child(3){ transform:rotate(-.3deg); }
+  aside .panel:nth-child(4){ transform:rotate(.4deg); }
+  .panel h3{ display:inline-block; background:var(--ink); color:#fff; font-size:11px; font-weight:800;
+    letter-spacing:.32em; text-transform:uppercase; padding:3px 12px 3px 15px; margin-bottom:11px;
+    transform:skewX(-12deg); }
   .teams{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; text-align:center; }
-  .team .dot{ width:22px;height:22px;border-radius:50%;margin:0 auto 5px; position:relative;
-    background:radial-gradient(circle at 35% 30%, #fff 0 22%, #d5e2ee 45%, #93a9bd 100%);
-    box-shadow:inset 0 -3px 6px rgba(0,0,0,.3), 0 2px 5px rgba(0,0,0,.25); }
-  .team .dot::after{ content:""; position:absolute; left:4px; right:4px; top:6px; height:5px; border-radius:3px; }
+  .team .dot{ width:26px;height:26px;border-radius:50%;margin:0 auto 6px; position:relative;
+    background:#e8eef4; border:3px solid var(--ink); }
+  .team .dot::after{ content:""; position:absolute; left:3px; right:3px; top:6px; height:6px; border-radius:3px;
+    border:2px solid var(--ink); }
   .team.you .dot::after{ background:var(--red); } .team.ai .dot::after{ background:var(--teal); }
-  .team .name{ font-size:13px; font-weight:800; letter-spacing:.12em; }
-  .team.you .name{ color:var(--red-dark); } .team.ai .name{ color:var(--teal-dark); }
-  .team .total{ font-size:44px; font-weight:800; line-height:1.05; }
-  .team .hammer{ font-size:11px; font-weight:700; letter-spacing:.14em; color:var(--gold); min-height:15px; }
-  .vs{ font-size:13px; color:var(--muted); font-weight:700; letter-spacing:.2em; }
-  table.ends{ width:100%; border-collapse:collapse; font-size:13.5px; text-align:center; margin-top:10px; }
-  table.ends th, table.ends td{ padding:5px 2px; border-top:1px solid var(--line); }
-  table.ends th{ color:var(--muted); font-size:11px; letter-spacing:.14em; border-top:none; }
-  table.ends td.cur{ background:#e8f1f9; font-weight:800; border-radius:6px; }
-  table.ends .rowname{ text-align:left; font-weight:700; font-size:12px; letter-spacing:.08em; }
-  .status{ font-size:16.5px; font-weight:700; line-height:1.35; }
-  .status-sub{ font-size:13px; color:var(--muted); line-height:1.5; margin-top:4px; min-height:38px; }
-  .pips{ display:flex; gap:5px; margin-top:9px; align-items:center; }
-  .pips .lbl{ font-size:11px; letter-spacing:.16em; color:var(--muted); margin-right:3px; }
-  .pip{ width:17px;height:17px;border-radius:50%; position:relative; opacity:.22;
-    background:radial-gradient(circle at 35% 30%, #fff 0 22%, #d5e2ee 45%, #93a9bd 100%);
-    box-shadow:inset 0 -2px 4px rgba(0,0,0,.3); }
-  .pip::after{ content:""; position:absolute; left:3px; right:3px; top:4.5px; height:4px; border-radius:2px; }
+  .team .name{ font-size:12px; font-weight:800; letter-spacing:.22em; }
+  .team.you .name{ color:var(--red); } .team.ai .name{ color:var(--blue); }
+  .team .total{ font-family:var(--disp); font-size:40px; line-height:1.05; text-shadow:3px 3px 0 var(--yellow); }
+  .team .hammer{ font-size:10px; font-weight:800; letter-spacing:.28em; color:var(--red); min-height:15px; }
+  .vs{ font-family:var(--disp); font-style:italic; font-size:20px; color:var(--ink);
+    background:var(--yellow); border:3px solid var(--ink); border-radius:50%;
+    width:44px; height:44px; line-height:38px; transform:rotate(-8deg); }
+  table.ends{ width:100%; border-collapse:collapse; font-size:13.5px; text-align:center; margin-top:10px; font-weight:700; }
+  table.ends th, table.ends td{ padding:2.5px 2px; border-top:2.5px solid var(--ink); }
+  table.ends th{ font-size:10.5px; letter-spacing:.18em; border-top:none; }
+  table.ends td.cur{ background:var(--yellow); font-weight:800; }
+  table.ends .rowname{ text-align:left; font-weight:800; font-size:11px; letter-spacing:.18em; }
+  .status{ font-family:var(--disp); font-size:17px; line-height:1.3; }
+  .status-sub{ font-size:13px; line-height:1.55; margin-top:5px; min-height:28px; font-weight:600; }
+  .status-sub b{ background:var(--yellow); padding:0 4px; border:2px solid var(--ink); }
+  .pips{ display:flex; gap:6px; margin-top:7px; align-items:center; }
+  .pips .lbl{ font-size:10px; letter-spacing:.22em; margin-right:4px; font-weight:800; }
+  .pip{ width:19px;height:19px;border-radius:50%; position:relative; opacity:.22;
+    background:#e8eef4; border:2.5px solid var(--ink); }
+  .pip::after{ content:""; position:absolute; left:2.5px; right:2.5px; top:4.5px; height:4.5px; border-radius:2px;
+    border:1.5px solid var(--ink); }
   .pip.you::after{ background:var(--red); } .pip.ai::after{ background:var(--teal); }
-  .pip.left{ opacity:1; } .pip.next{ outline:2px solid var(--gold); outline-offset:1px; opacity:1; }
-  .meter-row{ display:grid; grid-template-columns:74px 1fr 44px; align-items:center; gap:9px; margin-top:9px; font-size:12px; }
-  .meter-row .mlabel{ letter-spacing:.14em; font-weight:700; color:var(--muted); }
-  .meter{ height:13px; border-radius:7px; background:#dde8f2; overflow:hidden; position:relative;
-    box-shadow:inset 0 1px 3px rgba(16,35,59,.25); }
-  .meter .fill{ height:100%; width:0%; border-radius:7px; transition:width .05s linear; }
-  #powerFill{ background:linear-gradient(90deg,#3f9db8,#e8b64c 62%,#c0394b 92%); }
-  #sweepFill{ background:linear-gradient(90deg,#7fc4d8,#146b7d); }
-  .meter .drawmark{ position:absolute; top:0; bottom:0; left:67%; width:2px; background:rgba(16,35,59,.55); }
-  .spinrow{ display:flex; gap:7px; margin-top:11px; }
-  .chip{ flex:1; text-align:center; padding:8px 2px; border-radius:10px; border:1.5px solid var(--line);
-    font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer; background:#fff; user-select:none; }
-  .chip.on{ border-color:var(--red); color:var(--red-dark); background:#fdf0f2; }
-  .chip small{ display:block; font-size:10px; font-weight:600; letter-spacing:.1em; margin-top:2px; color:#93a7bc; }
-  .diffrow{ display:flex; gap:7px; }
-  .diffrow .chip.on{ border-color:var(--teal); color:var(--teal-dark); background:#eaf5f7; }
-  .controls{ display:flex; gap:8px; }
-  .cbtn{ flex:1; border:none; cursor:pointer; font:inherit; font-weight:700; font-size:13.5px;
-    padding:11px 4px; border-radius:11px; background:var(--navy); color:#e8f2fb; letter-spacing:.04em; }
-  .cbtn:hover{ filter:brightness(1.25); }
-  .cbtn.light{ background:#e3edf6; color:var(--ink); }
-  footer{ flex:0 0 auto; color:#b9d0e6; font-size:13px; display:flex; justify-content:space-between; gap:20px; }
-  footer b{ color:#fff; font-weight:700; }
-  kbd{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); border-bottom-width:2px;
-    border-radius:5px; padding:1px 7px; font-family:inherit; font-size:12px; color:#fff; }
+  .pip.left{ opacity:1; }
+  .pip.next{ opacity:1; box-shadow:0 0 0 3px var(--yellow), 0 0 0 5.5px var(--ink); animation:pipPop .7s ease-in-out infinite alternate; }
+  @keyframes pipPop{ from{ transform:scale(1);} to{ transform:scale(1.18) rotate(6deg);} }
+  .meter-row{ display:grid; grid-template-columns:70px 1fr 42px; align-items:center; gap:10px; margin-top:9px; font-size:12px; }
+  .meter-row .mlabel{ letter-spacing:.2em; font-weight:800; font-size:10.5px; }
+  .meter-row span:last-child{ text-align:right; font-weight:800; font-variant-numeric:tabular-nums; }
+  .meter{ height:15px; background:#fff; border:3px solid var(--ink); position:relative; overflow:visible; }
+  .meter .fill{ height:100%; width:0%; transition:width .05s linear; }
+  #powerFill{ background:repeating-linear-gradient(-45deg, var(--red) 0 9px, #ff7a5c 9px 18px); }
+  #sweepFill{ background:repeating-linear-gradient(-45deg, var(--teal) 0 9px, #7fe0ea 9px 18px); }
+  .meter .drawmark{ position:absolute; top:-6px; bottom:-6px; left:67%; width:4px; background:var(--ink); z-index:2; }
+  .spinrow{ display:flex; gap:8px; margin-top:12px; }
+  .chip{ flex:1; text-align:center; padding:6px 2px; border:3px solid var(--ink); background:#fff;
+    font-size:12.5px; font-weight:800; cursor:pointer; user-select:none; box-shadow:3px 3px 0 var(--ink);
+    transition:transform .1s ease, box-shadow .1s ease, background .1s; }
+  .chip:hover{ transform:translate(-1px,-2px) rotate(-1deg); box-shadow:4px 5px 0 var(--ink); }
+  .chip.on{ background:var(--yellow); transform:rotate(-1.2deg); }
+  .chip small{ display:block; font-size:9.5px; letter-spacing:.2em; margin-top:3px; text-transform:uppercase; opacity:.65; }
+  .diffrow{ display:flex; gap:8px; }
+  .controls{ display:flex; gap:10px; flex:0 0 auto; padding-right:6px; }
+  .cbtn{ flex:1; cursor:pointer; font:inherit; font-family:var(--disp); font-size:11.5px; letter-spacing:.06em;
+    text-transform:uppercase; padding:13px 4px; border:3.5px solid var(--ink); background:#fff; color:var(--ink);
+    box-shadow:5px 5px 0 var(--ink); transition:transform .1s ease, box-shadow .1s ease; }
+  .cbtn:hover{ transform:translate(-2px,-2px); box-shadow:7px 7px 0 var(--ink); }
+  .cbtn:active{ transform:translate(3px,3px); box-shadow:2px 2px 0 var(--ink); }
+  #restartBtn{ background:var(--red); color:#fff; }
+  footer{ flex:0 0 auto; font-size:12.5px; font-weight:700; display:flex; justify-content:space-between; gap:20px; }
+  kbd{ background:#fff; border:2.5px solid var(--ink); box-shadow:2.5px 2.5px 0 var(--ink);
+    padding:0 7px; font-family:inherit; font-size:11.5px; font-weight:800; }
+  .pill.live{ background:var(--red); color:#fff; transform:rotate(-1.4deg); }
+  .pill.live i{ display:inline-block; width:9px;height:9px;border-radius:50%;background:#fff;
+    border:2px solid var(--ink); margin-right:7px; animation:liveBlink 1s steps(2) infinite; }
+  @keyframes liveBlink{ 50%{ opacity:.25; } }
+  .bracket{ flex:0 0 auto; display:flex; align-items:stretch; gap:0; }
+  .stage{ flex:1; text-align:center; background:var(--cream); border:3px solid var(--ink);
+    box-shadow:4px 4px 0 var(--ink); padding:3px 4px 4px; position:relative; }
+  .stage + .stage{ margin-left:22px; }
+  .stage + .stage::before{ content:"▶"; position:absolute; left:-20px; top:50%; transform:translateY(-50%);
+    font-size:13px; color:var(--ink); }
+  .stage small{ display:block; font-size:9px; font-weight:800; letter-spacing:.26em; opacity:.6; }
+  .stage b{ font-family:var(--disp); font-style:italic; font-size:13px; letter-spacing:.05em; }
+  .stage.done{ background:#cdeffb; }
+  .stage.done b::after{ content:" ✓"; color:var(--blue); }
+  .stage.now{ background:var(--yellow); transform:rotate(-.6deg) scale(1.03); z-index:1; }
+  .stage.final.now{ background:var(--red); color:#fff; }
+  .code{ display:inline-block; font-size:9.5px; font-weight:900; letter-spacing:.18em; color:#fff;
+    border:2.5px solid var(--ink); padding:1px 7px; margin-top:4px; transform:skewX(-10deg); }
+  .code.red{ background:var(--red); } .code.blu{ background:var(--blue); }
+  .live-tag{ float:right; background:var(--red); color:#fff; border:2.5px solid var(--ink);
+    font-size:9.5px; font-weight:900; letter-spacing:.22em; padding:2px 8px; transform:rotate(1.5deg); }
+  .ov-vs{ display:flex; justify-content:center; align-items:center; gap:18px; margin:14px 0 2px; }
+  .ov-vs .side{ border:3.5px solid var(--ink); box-shadow:5px 5px 0 var(--ink); padding:10px 20px;
+    font-family:var(--disp); font-style:italic; font-size:19px; background:#fff; }
+  .ov-vs .side.red{ background:#ffe9e7; transform:rotate(-1.6deg); }
+  .ov-vs .side.blu{ background:#e2f2ff; transform:rotate(1.6deg); }
+  .ov-vs .side small{ display:block; font-family:var(--sans); font-style:normal; font-size:9.5px;
+    font-weight:900; letter-spacing:.3em; margin-top:3px; }
+  .ov-vs .vsbig{ font-family:var(--disp); font-style:italic; font-size:30px; color:var(--red);
+    text-shadow:3px 3px 0 var(--ink); transform:rotate(-8deg); }
+  .medals{ display:flex; justify-content:center; gap:16px; margin:12px 0 2px; }
+  .medal{ border:3.5px solid var(--ink); box-shadow:5px 5px 0 var(--ink); padding:8px 14px; white-space:nowrap;
+    font-weight:900; font-size:11.5px; letter-spacing:.14em; background:#fff; }
+  .medal.gold{ background:var(--yellow); transform:rotate(-1.4deg); }
+  .medal.silver{ background:#e8eef4; transform:rotate(1.4deg); }
+  .medal .disc{ display:inline-block; width:20px;height:20px;border-radius:50%; vertical-align:-5px;
+    border:3px solid var(--ink); margin-right:8px; text-align:center; line-height:15px; font-size:11px; }
+  .medal.gold .disc{ background:#ffb800; } .medal.silver .disc{ background:#c8d4e0; }
+  .noren{ flex:0 0 auto; display:flex; gap:6px; height:19px; }
+  .noren i{ flex:1; background:var(--indigo); border:3px solid var(--ink); position:relative; }
+  .noren i:nth-child(even){ background:var(--red); }
+  .noren i::after{ content:""; position:absolute; left:50%; top:50%; width:11px;height:11px;
+    transform:translate(-50%,-50%); border-radius:50%; background:var(--cream); border:2.5px solid var(--ink); }
+  .brush{ font-family:"STKaiti","KaiTi","Hiragino Mincho ProN",serif; font-weight:900; }
+  .deadpan{ float:right; width:44px; height:30px; background:#fff; border:3px solid var(--ink);
+    border-radius:50% 50% 46% 46%; position:relative; transform:rotate(2deg); }
+  .deadpan::before,.deadpan::after{ content:""; position:absolute; top:11px; width:11px; height:6px;
+    border-top:3.5px solid var(--ink); border-radius:50%; }
+  .deadpan::before{ left:7px; } .deadpan::after{ right:7px; }
+  .deadpan b{ position:absolute; left:50%; bottom:5px; width:12px; height:3px; background:var(--ink);
+    transform:translateX(-50%); }
+  .status{ background:#fff; border:3px solid var(--ink); border-radius:16px; padding:8px 13px;
+    position:relative; box-shadow:4px 4px 0 var(--ink); }
+  .status::after{ content:""; position:absolute; left:26px; bottom:-11px; width:14px; height:14px;
+    background:#fff; border-right:3px solid var(--ink); border-bottom:3px solid var(--ink);
+    transform:rotate(45deg) skew(12deg,12deg); }
+  .panel h3{ background:var(--wood); }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.01s !important; transition-duration:.01s !important; } }
 </style>
 </head>
 <body>
@@ -127,25 +206,36 @@
     <div class="mark"></div>
     <div>
       <h1>GRANITE <span>&amp;</span> ICE</h1>
-      <div class="subtitle">Championship Curling · Four Ends</div>
+      <div class="subtitle brush">江户冰上大赛 · WORLD CHAMPIONSHIP · SHEET A</div>
     </div>
   </div>
   <div class="head-right">
+    <div class="pill live"><i></i>LIVE</div>
     <div class="pill" id="endPill">END <b>1</b> / 4</div>
-    <div class="pill" id="hammerPill">🔨 Hammer: <b>You</b></div>
+    <div class="pill" id="hammerPill">Hammer: <b>You</b></div>
     <div class="pill" id="diffPill">AI · <b>Club</b></div>
   </div>
 </header>
+
+<div class="noren"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="bracket" id="bracket">
+  <div class="stage" data-stage="1"><small>END 1</small><b>ROUND ROBIN</b></div>
+  <div class="stage" data-stage="2"><small>END 2</small><b>QUARTERFINAL</b></div>
+  <div class="stage" data-stage="3"><small>END 3</small><b>SEMIFINAL</b></div>
+  <div class="stage final" data-stage="4"><small>END 4 · GOLD MEDAL</small><b>★ FINAL ★</b></div>
+</div>
 
 <main>
   <div class="rink-wrap">
     <canvas id="rink" width="1120" height="768"></canvas>
     <div class="overlay" id="overlay">
       <div class="card">
-        <div class="trophy" id="ovTrophy" style="display:none">🏆</div>
+        <div class="trophy" id="ovTrophy" style="display:none">Champion</div>
         <div class="kicker" id="ovKicker">End Complete</div>
         <h2 id="ovTitle">You score 2</h2>
         <div class="bigscore" id="ovScore"><span class="r">2</span> — <span class="t">0</span></div>
+        <div class="ov-vs" id="ovVs" style="display:none"></div>
+        <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
         <button class="btn" id="ovBtn">Next End →</button>
       </div>
@@ -154,25 +244,25 @@
 
   <aside>
     <section class="panel">
-      <h3>Scoreboard</h3>
+      <h3>记分牌 Scoreboard</h3><span class="live-tag">● LIVE</span>
       <div class="teams">
-        <div class="team you"><div class="dot"></div><div class="name">YOU</div><div class="total" id="totalYou">0</div><div class="hammer" id="hammerYou">🔨 HAMMER</div></div>
+        <div class="team you"><div class="dot"></div><div class="name">YOU</div><span class="code red">RED</span><div class="total" id="totalYou">0</div><div class="hammer" id="hammerYou">HAMMER</div></div>
         <div class="vs">VS</div>
-        <div class="team ai"><div class="dot"></div><div class="name">AI RIVAL</div><div class="total" id="totalAi">0</div><div class="hammer" id="hammerAi"></div></div>
+        <div class="team ai"><div class="dot"></div><div class="name">AI RIVAL</div><span class="code blu">BLU</span><div class="total" id="totalAi">0</div><div class="hammer" id="hammerAi"></div></div>
       </div>
       <table class="ends" id="endsTable"></table>
     </section>
 
     <section class="panel">
-      <h3>On the Ice</h3>
+      <h3>实况吐槽 Live</h3><span class="deadpan"><b></b></span>
       <div class="status" id="status">Your throw</div>
-      <div class="status-sub" id="statusSub">Move the mouse to aim. Hold <b>Space</b> (or mouse) to charge weight, release to deliver.</div>
+      <div class="status-sub" id="statusSub">喂喂，先瞄准。按住 <b>Space</b> 蓄力，松手投壶——别把茶杯一起扔出去。</div>
       <div class="pips" id="pipsYou"><span class="lbl">YOU</span></div>
       <div class="pips" id="pipsAi"><span class="lbl">AI&nbsp;&nbsp;</span></div>
     </section>
 
     <section class="panel">
-      <h3>Delivery</h3>
+      <h3>投壶 Delivery</h3>
       <div class="meter-row"><span class="mlabel">WEIGHT</span>
         <div class="meter"><div class="drawmark" title="Draw weight"></div><div class="fill" id="powerFill"></div></div>
         <span id="powerVal">0%</span></div>
@@ -180,14 +270,14 @@
         <div class="meter"><div class="fill" id="sweepFill"></div></div>
         <span id="sweepVal">0%</span></div>
       <div class="spinrow">
-        <div class="chip" id="spinL">↩ In-turn<small>Q</small></div>
+        <div class="chip" id="spinL">In-turn<small>Q</small></div>
         <div class="chip on" id="spin0">Straight<small>W</small></div>
-        <div class="chip" id="spinR">Out-turn ↪<small>E</small></div>
+        <div class="chip" id="spinR">Out-turn<small>E</small></div>
       </div>
     </section>
 
     <section class="panel">
-      <h3>Opponent</h3>
+      <h3>对手 Opponent</h3>
       <div class="diffrow">
         <div class="chip" data-diff="0">Rookie<small>gentle</small></div>
         <div class="chip on" data-diff="1">Club<small>steady</small></div>
@@ -196,9 +286,9 @@
     </section>
 
     <div class="controls">
-      <button class="cbtn light" id="pauseBtn">⏸ Pause</button>
-      <button class="cbtn light" id="muteBtn">🔊 Sound</button>
-      <button class="cbtn" id="restartBtn">↻ New Match</button>
+      <button class="cbtn light" id="pauseBtn">Pause</button>
+      <button class="cbtn light" id="muteBtn">Sound</button>
+      <button class="cbtn" id="restartBtn">再来一局 New Match</button>
     </div>
   </aside>
 </main>
@@ -236,8 +326,8 @@ const THROWS_PER_TEAM = 4;
 const TOTAL_ENDS = 4;
 
 const TEAMS = {
-  you: { name: "You",      handle: "#c0394b", handleDark: "#8e2436", handleLight: "#e86a7e" },
-  ai:  { name: "AI Rival", handle: "#146b7d", handleDark: "#0b4754", handleLight: "#3d97ab" }
+  you: { name: "You",      handle: "#e8382f", handleDark: "#b01f18", handleLight: "#ff7a5c" },
+  ai:  { name: "AI Rival", handle: "#12a5b8", handleDark: "#0b6b78", handleLight: "#7fe0ea" }
 };
 const DIFFS = [
   { name: "Rookie", angleErr: 0.030, powerErr: 0.085, takeout: 0.25 },
@@ -331,10 +421,22 @@ function buildOrder() {
   const first = other(hammer);               // non-hammer throws first, hammer last
   for (let i = 0; i < THROWS_PER_TEAM * 2; i++) order.push(i % 2 === 0 ? first : hammer);
 }
+const STAGES = ["Round Robin", "Quarterfinal", "Semifinal", "Final"];
+function stageName(e) { return e > TOTAL_ENDS ? "Extra End" : STAGES[e - 1]; }
 function startMatch() {
   end = 1; hammer = "you"; scores = { you: [], ai: [] };
   countingIds.clear(); confetti = [];
-  startEnd();
+  stones = []; sweepMarks = []; throwIndex = 0; activeStone = null; buildOrder();
+  phase = "intro";
+  say("江户冰上大赛，开幕。", "四局定金牌。解说先声明：本台预算只够买一壶茶，比赛请认真打。");
+  showOverlay({
+    trophy: false, kicker: "★ 江户冰上大赛 · 对阵表 ★",
+    title: "Match Card 对阵",
+    vs: true,
+    text: "夺金之路：小组赛→八强→半决赛→决赛。后手先归红队。输了没有安慰奖，只有凉掉的茶。",
+    btn: "开赛 Start →"
+  });
+  refreshUI();
 }
 function startEnd() {
   stones = []; sweepMarks = []; throwIndex = 0; activeStone = null;
@@ -348,12 +450,12 @@ function beginTurn() {
   const last = throwIndex === order.length - 1;
   if (team === "you") {
     phase = "aim"; aimAngle = Math.atan2(HOUSE.y - HACK.y, HOUSE.x - HACK.x);
-    say(last ? "Last stone — the hammer is yours" : "Your throw",
-        "Move the mouse to aim. Hold <b>Space</b> (or mouse) to charge weight — the tick marks draw weight — release to deliver.");
+    say(last ? "最后一壶，后手在你。喂，这球是认真的吗" : "轮到你了。别紧张，冰不会跑",
+        "鼠标瞄准，按住 <b>Space</b> 蓄力，刻度是标准力度。松手投壶，剩下的交给扫帚和运气。");
   } else {
     phase = "aiWait"; aiTimer = 1.15; aiPlan = planAiThrow();
-    say(last ? "AI Rival throws the hammer stone…" : "AI Rival is reading the ice…",
-        "Watch the line. When your stone is running, scrub the mouse to sweep it farther and straighter.");
+    say(last ? "对手握后手。它那张脸，毫无波动" : "对手在读冰。读了半天，冰也没说话",
+        "盯着它的线路。等你的壶滑起来，猛刷鼠标扫冰——扫帚也是武器。");
   }
   refreshUI();
 }
@@ -361,9 +463,9 @@ function deliver(team, angle, speed, sp) {
   const s = makeStone(HACK.x, HACK.y, team, sp);
   s.vx = Math.cos(angle) * speed; s.vy = Math.sin(angle) * speed;
   stones.push(s); activeStone = s; phase = "moving"; sweepPower = 0;
-  say(team === "you" ? "Stone away — sweep!" : "AI stone is running…",
-      team === "you" ? "Scrub the mouse fast (or hold <b>Shift</b>) to sweep: less friction, less curl, more distance."
-                     : "No sweeping the rival's stone — judge the weight for your reply.");
+  say(team === "you" ? "出去了！扫！扫出火星子！" : "对手的壶在滑。嗯，就这么滑着",
+      team === "you" ? "快速刷鼠标（或按住 <b>Shift</b>）扫冰：摩擦变小，壶走得更远更直。"
+                     : "不许扫对手的壶。忍住，记下它的力度，下一壶还回去。");
   sfx.release(); refreshUI();
 }
 function playerRelease() {
@@ -448,7 +550,7 @@ function stepPhysics(dt) {
   // out of play: sides and through the back line
   stones = stones.filter(s => {
     const out = s.y < SHEET.y - 6 || s.y > SHEET.y + SHEET.h + 6 || s.x > BACK_X + STONE_R || s.x < SHEET.x - 10;
-    if (out && s === activeStone) flash("Through the house — stone removed");
+    if (out && s === activeStone) flash("穿堂而过——壶没了。喂，力度呢？");
     return !out;
   });
   const anyMoving = stones.some(s => Math.hypot(s.vx, s.vy) > 2.5);
@@ -459,7 +561,7 @@ function settleThrow() {
   // short of the far hog line is removed; guards live beyond it.
   const before = stones.length;
   stones = stones.filter(s => s.x >= HOG_X - STONE_R);
-  if (stones.length < before) flash("Hogged — short of the hog line, stone removed");
+  if (stones.length < before) flash("没过线，壶被没收。冰场不养闲壶");
   activeStone = null; sweepPower = 0;
   throwIndex++;
   if (throwIndex >= order.length) finishEnd(); else beginTurn();
@@ -486,10 +588,12 @@ function finishEnd() {
     phase = "final";
     const youWin = total("you") > total("ai");
     showOverlay({
-      trophy: true, kicker: "Final · " + end + " Ends",
-      title: youWin ? "You are the champion!" : "AI Rival takes the title",
-      text: youWin ? "Ice-cold nerve and a feather touch on the draw. The granite is yours tonight."
-                   : "A hard-fought final. Read the curl a touch earlier and the rematch is yours.",
+      trophy: true, kicker: "★ Final · Gold Medal Match ★",
+      title: youWin ? "You are the world champion!" : "AI Rival takes the title",
+      medals: youWin ? ["gold", "YOU · RED"] : ["silver", "YOU · RED"],
+      medals2: youWin ? ["silver", "AI RIVAL · BLU"] : ["gold", "AI RIVAL · BLU"],
+      text: youWin ? "Gold medal! Ice-cold nerve and a feather touch on the draw — the granite crown is yours."
+                   : "Silver medal. A hard-fought final — read the curl a touch earlier and the rematch is yours.",
       btn: "Play Again"
     });
     for (let i = 0; i < 130; i++) confetti.push({
@@ -499,23 +603,23 @@ function finishEnd() {
       c: ["#c0394b", "#146b7d", "#c79a3b", "#7fb3d9", "#ffffff"][i % 5]
     });
     sfx.champion();
-    say(youWin ? "🏆 Champion!" : "Match over", "Final score " + total("you") + " — " + total("ai") + ". Press <b>R</b> for a rematch.");
+    say(youWin ? "冠军。茶，热的，归你了" : "输了。茶凉了，自己热去", "最终比分 " + total("you") + " — " + total("ai") + "。按 <b>R</b> 再来一局，不服就打回来。");
   } else {
     phase = "endScore";
     const extra = end >= TOTAL_ENDS && tied;
     showOverlay({
       trophy: false,
-      kicker: extra ? "Tied — Extra End" : "End " + end + " Complete",
+      kicker: extra ? "Tied — Extra End" : stageName(end) + " Complete",
       title: res.team ? (res.team === "you" ? "You score " + res.points : "AI Rival scores " + res.points)
                       : "Blank end — no score",
       text: (res.team ? "Closest to the button takes it: " + res.points + " counting stone" + (res.points > 1 ? "s" : "") + " (ringed in gold). "
                       : "No stone in the house. ") +
-            (extra ? "Dead level — one extra end decides the championship. "
-                   : "Hammer for the next end: " + (hammer === "you" ? "You 🔨" : "AI Rival 🔨") + "."),
-      btn: extra ? "Play the Extra End →" : "Start End " + (end + 1) + " →"
+            (extra ? "Dead level — one extra end decides the gold medal. "
+                   : "Advancing to the " + stageName(end + 1) + ". Hammer: " + (hammer === "you" ? "RED (You)" : "BLU (AI Rival)") + "."),
+      btn: extra ? "Play the Extra End →" : "Start the " + stageName(end + 1) + " →"
     });
     if (res.team === "you") sfx.score();
-    say("End " + end + " complete", "Counting stones are ringed in gold. Continue when ready.");
+    say("第 " + end + " 局结束", "得分的壶圈了金边。解说喝口茶，你准备好就继续。");
   }
   refreshUI();
 }
@@ -523,9 +627,24 @@ function finishEnd() {
 /* ---------- overlay ---------- */
 function showOverlay(o) {
   $("ovTrophy").style.display = o.trophy ? "block" : "none";
+  $("ovTrophy").textContent = o.trophy ? "★ 江户冰上冠军 ★" : "Champion";
   $("ovKicker").textContent = o.kicker;
   $("ovTitle").textContent = o.title;
   $("ovScore").innerHTML = '<span class="r">' + total("you") + '</span> — <span class="t">' + total("ai") + "</span>";
+  const vsEl = $("ovVs");
+  if (o.vs) {
+    vsEl.style.display = "flex";
+    vsEl.innerHTML = '<div class="side red">YOU<small>RED · HAMMER</small></div>' +
+      '<div class="vsbig">VS</div>' +
+      '<div class="side blu">AI RIVAL<small>BLU · ' + DIFFS[difficulty].name.toUpperCase() + "</small></div>";
+  } else vsEl.style.display = "none";
+  const medEl = $("ovMedals");
+  if (o.medals) {
+    medEl.style.display = "flex";
+    const medalHtml = m => '<div class="medal ' + m[0] + '"><span class="disc">★</span>' +
+      (m[0] === "gold" ? "GOLD" : "SILVER") + " · " + m[1] + "</div>";
+    medEl.innerHTML = medalHtml(o.medals) + medalHtml(o.medals2);
+  } else medEl.style.display = "none";
   $("ovText").textContent = o.text;
   $("ovBtn").textContent = o.btn;
   $("overlay").classList.add("show");
@@ -534,118 +653,231 @@ function hideOverlay() { $("overlay").classList.remove("show"); }
 $("ovBtn").addEventListener("click", () => {
   ensureAudio();
   if (phase === "final") startMatch();
+  else if (phase === "intro") startEnd();
   else if (phase === "endScore") { end++; startEnd(); }
 });
 
-/* ---------- drawing ---------- */
+/* ---------- drawing · v4 manga / anime cel style ----------
+   Flat cel colour, thick ink outlines with hand wobble, screentone dots,
+   speed lines and onomatopoeia. No gradients, no glow, no glass. */
+const INK = "#16161c";
+function wob(seed, i) { const v = Math.sin(seed * 127.1 + i * 311.7) * 43758.5453; return (v - Math.floor(v)) - 0.5; }
+/* hand-inked circle: radius jitter + varying line width feel via double pass */
+function inkCircle(x, y, r, fill, lw, seed) {
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const a = i / 40 * Math.PI * 2, rr = r + wob(seed || 1, i) * 2.2;
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = lw || 3.5; ctx.lineJoin = "round"; ctx.stroke();
+}
+function inkRect(x, y, w, h, fill, lw) {
+  ctx.beginPath();
+  ctx.moveTo(x + wob(3, 1) * 2, y); ctx.lineTo(x + w, y + wob(3, 2) * 2);
+  ctx.lineTo(x + w + wob(3, 3) * 2, y + h); ctx.lineTo(x, y + h + wob(3, 4) * 2);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = lw || 4; ctx.lineJoin = "round"; ctx.stroke();
+}
+/* screentone dot pattern, cached per colour/spacing */
+const toneCache = {};
+function tone(color, gap, dot) {
+  const key = color + gap + dot;
+  if (!toneCache[key]) {
+    const c = document.createElement("canvas"); c.width = c.height = gap * 2;
+    const g = c.getContext("2d"); g.fillStyle = color;
+    for (const [dx, dy] of [[gap / 2, gap / 2], [gap * 1.5, gap * 1.5]]) {
+      g.beginPath(); g.arc(dx, dy, dot, 0, 7); g.fill();
+    }
+    toneCache[key] = ctx.createPattern(c, "repeat");
+  }
+  return toneCache[key];
+}
+/* radiating concentration lines toward a point */
+function focusLines(cx, cy, rIn, rOut, n, color, lw, rot) {
+  ctx.strokeStyle = color; ctx.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const a = rot + i / n * Math.PI * 2 + wob(7, i) * 0.08;
+    const r1 = rIn + Math.abs(wob(8, i)) * 26, r2 = rOut - Math.abs(wob(9, i)) * 40;
+    ctx.lineWidth = (lw || 2.4) * (0.6 + Math.abs(wob(10, i)) * 1.1);
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+    ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+    ctx.stroke();
+  }
+}
+/* horizontal speed lines streaming past (x,y) in direction dir */
+function speedLines(x, y, dir, len, spread, n, now, color) {
+  ctx.strokeStyle = color || INK; ctx.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const off = (i / (n - 1) - 0.5) * spread + wob(11, i) * 10;
+    const slide = ((now / 6 + i * 53) % 90);
+    const l = len * (0.45 + Math.abs(wob(12, i)) * 0.9);
+    const sx = x - dir * (14 + slide), sy = y + off;
+    ctx.lineWidth = 1.6 + Math.abs(wob(13, i)) * 2.6;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dir * l, sy); ctx.stroke();
+  }
+}
+/* manga onomatopoeia: heavy italic glyphs, white halo, hard ink offset */
+function sfxText(txt, x, y, size, color, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
+  ctx.font = "900 italic " + size + "px 'Hiragino Kaku Gothic ProN','Yu Gothic','Arial Black',sans-serif";
+  ctx.textAlign = "center"; ctx.lineJoin = "round";
+  ctx.strokeStyle = "#fffdf4"; ctx.lineWidth = size / 4.2; ctx.strokeText(txt, 0, 0);
+  ctx.fillStyle = INK; ctx.fillText(txt, size / 16, size / 14);
+  ctx.fillStyle = color; ctx.fillText(txt, 0, 0);
+  ctx.restore();
+}
+/* four-point sparkle star */
+function sparkle(x, y, r, color) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y);
+  ctx.quadraticCurveTo(x, y, x, y - r); ctx.closePath();
+  ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+}
+
 function drawSheet(now) {
-  // boards / surround
-  ctx.fillStyle = "#27435f"; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#1b324c"; ctx.fillRect(0, 0, W, 30); ctx.fillRect(0, H - 30, W, 30);
-  ctx.fillStyle = "rgba(255,255,255,.75)";
-  ctx.font = "700 13px 'Segoe UI', Arial"; ctx.textAlign = "center";
-  ctx.fillText("G R A N I T E   &   I C E   ·   C H A M P I O N S H I P   S H E E T   1", W / 2, 20);
-  ctx.fillStyle = "rgba(255,255,255,.45)";
-  ctx.fillText("HACK", HACK.x, H - 11);
-  ctx.fillText("THE HOUSE", HOUSE.x, H - 11);
+  /* paper surround with screentone */
+  ctx.fillStyle = "#f3e5c3"; ctx.fillRect(0, 0, W, H); /* washi */
+  ctx.fillStyle = tone("rgba(22,22,28,.20)", 9, 1.5); ctx.fillRect(0, 0, W, H);
+  /* top banner: black bar, white manga lettering */
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, 34);
+  ctx.fillStyle = "#ffd23f"; ctx.fillRect(0, 34, W, 5);
+  ctx.fillStyle = "#fffdf4"; ctx.textAlign = "center";
+  ctx.font = "900 italic 16px 'Arial Black',sans-serif";
+  ctx.fillText("★ 江户冰上大赛 GRANITE & ICE — SHEET A ★", W / 2, 23);
+  /* broadcast LIVE bug, top-left of the banner */
+  ctx.fillStyle = "#e8382f"; ctx.fillRect(12, 6, 74, 22);
+  ctx.strokeStyle = "#fffdf4"; ctx.lineWidth = 2.4; ctx.strokeRect(12, 6, 74, 22);
+  ctx.fillStyle = "#fff"; ctx.font = "900 13px 'Arial Black',sans-serif"; ctx.textAlign = "left";
+  ctx.beginPath(); ctx.arc(26, 17, 4.5, 0, 7); ctx.fill();
+  ctx.fillText("LIVE", 36, 22);
+  ctx.textAlign = "right"; ctx.fillStyle = "#ffd23f";
+  ctx.fillText(stageName(end).toUpperCase(), W - 14, 22);
+  ctx.textAlign = "center";
+  /* arena ad boards along the bottom (fictional manga sponsors) */
+  const boards = [["茶屋 ICE★COLA", "#8a5a33", "#fff6e0"], ["GRANITE AIR 空运", "#274156", "#fff"],
+                  ["江户电视台 MANGA TV", "#e8382f", "#fff"], ["扫帚堂 PEBBLE", "#fff6e0", INK]];
+  let bx = SHEET.x;
+  const bw = [252, 252, 300, 232];
+  boards.forEach((b, i) => {
+    inkRect(bx, H - 38, bw[i], 30, b[1], 3.2);
+    ctx.fillStyle = b[2]; ctx.font = "900 italic 15px 'Arial Black',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(b[0], bx + bw[i] / 2, H - 18);
+    bx += bw[i] + 5;
+  });
 
-  // ice base with sheen
-  const g = ctx.createLinearGradient(SHEET.x, SHEET.y, SHEET.x + SHEET.w, SHEET.y + SHEET.h);
-  g.addColorStop(0, "#e8f2fa"); g.addColorStop(0.45, "#d3e6f4"); g.addColorStop(0.75, "#c2dcee"); g.addColorStop(1, "#dceef9");
-  ctx.fillStyle = g;
-  roundRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h, 14); ctx.fill();
-  ctx.save(); roundRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h, 14); ctx.clip();
-  // long light bands (arena reflection)
-  for (let i = 0; i < 4; i++) {
-    const bx = SHEET.x + 120 + i * 270;
-    const lg = ctx.createLinearGradient(bx, 0, bx + 150, 0);
-    lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(0.5, "rgba(255,255,255,.20)"); lg.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = lg; ctx.fillRect(bx, SHEET.y, 150, SHEET.h);
-  }
-  // pebble + scratches
-  for (const p of pebbles) { ctx.fillStyle = "rgba(255,255,255," + p.a + ")"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
-  ctx.lineWidth = 1;
-  for (const s of scratches) {
-    ctx.strokeStyle = "rgba(120,160,195," + s.a + ")";
-    ctx.beginPath(); ctx.moveTo(s.x, s.y);
-    ctx.lineTo(s.x + Math.cos(s.ang) * s.len, s.y + Math.sin(s.ang) * s.len); ctx.stroke();
-  }
-  // sweep marks: glossy brushed streaks
-  for (const m of sweepMarks) {
-    const mg = ctx.createRadialGradient(m.x, m.y, 2, m.x, m.y, m.w);
-    mg.addColorStop(0, "rgba(20,107,125," + (m.a * 0.62) + ")");
-    mg.addColorStop(0.55, "rgba(127,196,216," + (m.a * 0.5) + ")");
-    mg.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = mg;
-    ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1.7, 0.62); ctx.translate(-m.x, -m.y);
-    ctx.beginPath(); ctx.arc(m.x, m.y, m.w, 0, 7); ctx.fill(); ctx.restore();
-  }
-  // lane bands + faint centre emblem (arena dressing under the ice)
-  for (let i = 0; i < 6; i++) {
-    ctx.fillStyle = i % 2 ? "rgba(255,255,255,.10)" : "rgba(90,140,185,.05)";
-    ctx.fillRect(SHEET.x, SHEET.y + i * SHEET.h / 6, SHEET.w, SHEET.h / 6);
-  }
+  /* ice: flat cel sky-blue with hard shade bands (anime background) */
   ctx.save();
-  ctx.translate(452, MIDY);
-  ctx.strokeStyle = "rgba(46,109,164,.16)"; ctx.lineWidth = 10;
-  ctx.beginPath(); ctx.arc(0, 0, 118, 0, 7); ctx.stroke();
-  ctx.strokeStyle = "rgba(192,57,75,.13)";
-  ctx.beginPath(); ctx.arc(0, 0, 74, 0, 7); ctx.stroke();
-  ctx.fillStyle = "rgba(46,109,164,.20)";
-  ctx.font = "800 25px 'Segoe UI', Arial"; ctx.textAlign = "center";
-  ctx.fillText("GRANITE & ICE", 0, -4);
-  ctx.font = "700 12px 'Segoe UI', Arial"; ctx.fillStyle = "rgba(46,109,164,.32)";
-  ctx.fillText("C H A M P I O N S H I P", 0, 20);
+  ctx.beginPath(); ctx.rect(SHEET.x, SHEET.y, SHEET.w, SHEET.h); ctx.clip();
+  ctx.fillStyle = "#cdeffb"; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
+  for (let i = 0; i < 6; i++) {
+    if (i % 2) { ctx.fillStyle = "#a9ddf5"; ctx.fillRect(SHEET.x, SHEET.y + i * SHEET.h / 6, SHEET.w, SHEET.h / 6); }
+  }
+  /* diagonal cel shine: two flat white slashes with ink edges */
+  for (const [sx, sw] of [[210, 120], [430, 46]]) {
+    ctx.beginPath();
+    ctx.moveTo(SHEET.x + sx, SHEET.y + SHEET.h); ctx.lineTo(SHEET.x + sx + 300, SHEET.y);
+    ctx.lineTo(SHEET.x + sx + 300 + sw, SHEET.y); ctx.lineTo(SHEET.x + sx + sw, SHEET.y + SHEET.h);
+    ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
+  }
+  /* screentone shadow pooling at the far end + corners */
+  ctx.fillStyle = tone("rgba(31,111,214,.30)", 8, 1.7);
+  ctx.fillRect(HOUSE.x + 60, SHEET.y, SHEET.x + SHEET.w - HOUSE.x - 60, SHEET.h);
+  ctx.fillRect(SHEET.x, SHEET.y + SHEET.h - 90, 340, 90);
+  /* guard zone tone */
+  ctx.fillStyle = tone("rgba(18,165,184,.34)", 8, 1.7);
+  ctx.fillRect(HOG_X + 8, SHEET.y, HOUSE.x - HOUSE.r - HOG_X - 8, SHEET.h);
+  /* pebble: sparse ink dots + scratch hatch */
+  for (let i = 0; i < pebbles.length; i += 3) {
+    const q = pebbles[i];
+    ctx.fillStyle = "rgba(22,22,28,.28)";
+    ctx.beginPath(); ctx.arc(q.x, q.y, 1.3, 0, 7); ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(22,22,28,.30)"; ctx.lineWidth = 1.4; ctx.lineCap = "round";
+  for (const sc of scratches) {
+    ctx.beginPath(); ctx.moveTo(sc.x, sc.y);
+    ctx.lineTo(sc.x + Math.cos(sc.ang) * sc.len, sc.y + Math.sin(sc.ang) * sc.len); ctx.stroke();
+  }
+  /* sweep marks: white brushed streaks with ink hatch */
+  for (const m of sweepMarks) {
+    ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1.8, 0.55);
+    ctx.beginPath(); ctx.arc(0, 0, m.w, 0, 7);
+    ctx.fillStyle = "rgba(255,255,255," + (m.a * 0.85) + ")"; ctx.fill(); ctx.restore();
+    ctx.strokeStyle = "rgba(22,22,28," + (m.a * 0.55) + ")"; ctx.lineWidth = 1.6;
+    for (let k = -2; k <= 2; k++) {
+      ctx.beginPath(); ctx.moveTo(m.x - m.w * 1.3, m.y + k * 6);
+      ctx.lineTo(m.x + m.w * 1.3, m.y + k * 6 - 4); ctx.stroke();
+    }
+  }
+  /* hollow emblem lettering under the ice */
+  ctx.save(); ctx.translate(448, MIDY); ctx.rotate(-0.03);
+  ctx.font = "900 italic 44px 'Arial Black',sans-serif"; ctx.textAlign = "center";
+  ctx.strokeStyle = "rgba(31,111,214,.40)"; ctx.lineWidth = 2;
+  ctx.strokeText("GRANITE & ICE", 0, 0);
+  ctx.font = "900 15px 'Arial Black',sans-serif"; ctx.fillStyle = "rgba(31,111,214,.45)";
+  ctx.fillText("W O R L D   C H A M P I O N S H I P", 0, 30);
   ctx.restore();
-  // centre line
-  ctx.strokeStyle = "rgba(70,110,150,.5)"; ctx.lineWidth = 2;
-  line(SHEET.x + 8, MIDY, SHEET.x + SHEET.w - 8, MIDY);
-  // hog lines
-  ctx.fillStyle = "rgba(192,57,75,.85)";
-  ctx.fillRect(300, SHEET.y, 7, SHEET.h);
-  ctx.fillRect(HOG_X, SHEET.y, 7, SHEET.h);
-  label("HOG LINE", HOG_X + 44, SHEET.y + 20, "rgba(150,40,58,.9)");
-  // tee + back lines
-  ctx.fillStyle = "rgba(70,110,150,.55)";
-  ctx.fillRect(TEE_X - 1, SHEET.y, 2, SHEET.h);
-  ctx.fillRect(BACK_X, SHEET.y, 3, SHEET.h);
-  label("BACK LINE", BACK_X - 40, SHEET.y + 20, "rgba(70,110,150,.9)");
-  // guard zone shading between hog line and house
-  ctx.fillStyle = "rgba(20,107,125,.05)";
-  ctx.fillRect(HOG_X + 7, SHEET.y, HOUSE.x - HOUSE.r - HOG_X - 7, SHEET.h);
-  label("GUARD ZONE", (HOG_X + HOUSE.x - HOUSE.r) / 2, SHEET.y + SHEET.h - 14, "rgba(20,107,125,.75)");
+  /* centre line: dashed ink */
+  ctx.strokeStyle = "rgba(22,22,28,.55)"; ctx.lineWidth = 2.4; ctx.setLineDash([16, 12]);
+  line(SHEET.x + 12, MIDY, SHEET.x + SHEET.w - 12, MIDY); ctx.setLineDash([]);
+  /* hog lines: flat red with ink edges */
+  for (const hx of [300, HOG_X]) {
+    ctx.fillStyle = "#e8382f"; ctx.fillRect(hx, SHEET.y, 9, SHEET.h);
+    ctx.fillStyle = INK; ctx.fillRect(hx - 2.5, SHEET.y, 2.5, SHEET.h); ctx.fillRect(hx + 9, SHEET.y, 2.5, SHEET.h);
+  }
+  tagLabel("HOG LINE", HOG_X + 52, SHEET.y + 24);
+  ctx.fillStyle = INK; ctx.fillRect(TEE_X - 1.5, SHEET.y, 3, SHEET.h); ctx.fillRect(BACK_X, SHEET.y, 4, SHEET.h);
+  tagLabel("BACK LINE", BACK_X - 46, SHEET.y + 24);
+  tagLabel("GUARD ZONE", (HOG_X + HOUSE.x - HOUSE.r) / 2, SHEET.y + SHEET.h - 20);
 
-  drawHouse();
-  // hacks
-  for (const dy of [-26, 26]) {
-    ctx.fillStyle = "#33475e";
-    roundRect(HACK.x - 26, MIDY + dy - 6, 34, 12, 5); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(HACK.x - 22, MIDY + dy - 4, 26, 3);
+  drawHouse(now);
+  /* hacks: black blocks, ink outline, white top stripe */
+  for (const dy of [-27, 27]) {
+    inkRect(HACK.x - 28, MIDY + dy - 7, 38, 14, INK, 3);
+    ctx.fillStyle = "#fffdf4"; ctx.fillRect(HACK.x - 23, MIDY + dy - 4, 28, 3.4);
   }
   ctx.restore();
-  // sheet edge
-  ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2;
-  roundRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h, 14); ctx.stroke();
+  /* sheet frame: thick manga panel border, double-ruled */
+  inkRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h, null, 5);
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+  ctx.strokeRect(SHEET.x - 8, SHEET.y - 8, SHEET.w + 16, SHEET.h + 16);
 }
-function drawHouse() {
-  const cols = ["#2e6da4", "#f4f9fd", "#c0394b", "#f4f9fd"];
+function tagLabel(text, x, y) {
+  ctx.font = "900 11px 'Arial Black',sans-serif";
+  const w = ctx.measureText(text).width + 16;
+  inkRect(x - w / 2, y - 13, w, 20, "#fffdf4", 2.6);
+  ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.fillText(text, x, y + 1.5);
+}
+function drawHouse(now) {
+  /* flat cel rings: blue / white / red / white, thick ink, tone + shade crescent */
+  const cols = ["#1f6fd6", "#fffdf4", "#e8382f", "#fffdf4"];
+  const shade = ["#155099", "#cfe3f2", "#b01f18", "#cfe3f2"];
   for (let i = 0; i < 4; i++) {
-    ctx.beginPath(); ctx.arc(HOUSE.x, HOUSE.y, RINGS[i], 0, 7);
-    ctx.fillStyle = cols[i]; ctx.globalAlpha = i === 1 || i === 3 ? 0.92 : 0.88; ctx.fill(); ctx.globalAlpha = 1;
-    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 2; ctx.stroke();
+    inkCircle(HOUSE.x, HOUSE.y, RINGS[i], cols[i], i === 0 ? 5 : 4, 20 + i);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(HOUSE.x, HOUSE.y, RINGS[i] - 2, 0, 7); ctx.clip();
+    /* cel shade crescent, lower right */
+    ctx.beginPath(); ctx.arc(HOUSE.x + RINGS[i] * 0.34, HOUSE.y + RINGS[i] * 0.30, RINGS[i] * 0.92, 0, 7);
+    ctx.fillStyle = shade[i]; ctx.globalAlpha = 0.55; ctx.fill(); ctx.globalAlpha = 1;
+    if (i === 0) { ctx.fillStyle = tone("rgba(255,255,255,.35)", 8, 1.6);
+      ctx.fillRect(HOUSE.x - RINGS[0], HOUSE.y - RINGS[0], RINGS[0] * 2, RINGS[0] * 2); }
+    ctx.restore();
+    inkCircle(HOUSE.x, HOUSE.y, RINGS[i], null, i === 0 ? 5 : 4, 20 + i);
   }
-  // button
-  ctx.beginPath(); ctx.arc(HOUSE.x, HOUSE.y, 6, 0, 7); ctx.fillStyle = "#10233b"; ctx.fill();
-  ctx.beginPath(); ctx.arc(HOUSE.x - 2, HOUSE.y - 2, 2, 0, 7); ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fill();
-  // sheen over the house
-  const sg = ctx.createRadialGradient(HOUSE.x - 60, HOUSE.y - 70, 10, HOUSE.x, HOUSE.y, HOUSE.r + 30);
-  sg.addColorStop(0, "rgba(255,255,255,.28)"); sg.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.beginPath(); ctx.arc(HOUSE.x, HOUSE.y, HOUSE.r, 0, 7); ctx.fillStyle = sg; ctx.fill();
+  inkCircle(HOUSE.x, HOUSE.y, 7, INK, 3, 31);
+  ctx.fillStyle = "#fffdf4"; ctx.beginPath(); ctx.arc(HOUSE.x - 2, HOUSE.y - 2, 2, 0, 7); ctx.fill();
+  /* sparkles around the house, twinkling in steps like anime */
+  const tw = Math.floor(now / 420) % 2;
+  sparkle(HOUSE.x - HOUSE.r - 26, HOUSE.y - 96, tw ? 13 : 9, "#ffd23f");
+  sparkle(HOUSE.x + HOUSE.r + 22, HOUSE.y + 104, tw ? 9 : 13, "#ffd23f");
+  sparkle(HOUSE.x - 60, HOUSE.y - HOUSE.r - 24, tw ? 10 : 7, "#fffdf4");
 }
-function label(text, x, y, color) {
-  ctx.fillStyle = color; ctx.font = "700 11px 'Segoe UI', Arial"; ctx.textAlign = "center";
-  ctx.fillText(text, x, y);
-}
+function label(text, x, y, color) { tagLabel(text, x, y); }
 function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
 function roundRect(x, y, w, h, r) {
   ctx.beginPath();
@@ -654,44 +886,67 @@ function roundRect(x, y, w, h, r) {
 }
 function drawStone(s, ghost) {
   const t = TEAMS[s.team];
+  const handle = s.team === "you" ? "#e8382f" : "#12a5b8";
   ctx.save();
   if (ghost) ctx.globalAlpha = 0.55;
-  // shadow
-  ctx.beginPath(); ctx.ellipse(s.x + 4, s.y + 7, STONE_R * 1.02, STONE_R * 0.82, 0, 0, 7);
-  ctx.fillStyle = "rgba(20,45,75,.30)"; ctx.fill();
-  // granite body
-  const g = ctx.createRadialGradient(s.x - 7, s.y - 8, 3, s.x, s.y, STONE_R + 2);
-  g.addColorStop(0, "#f2f5f8"); g.addColorStop(0.45, "#c3ccd4"); g.addColorStop(0.8, "#8d99a5"); g.addColorStop(1, "#67737f");
-  ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R, 0, 7); ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = "rgba(40,55,70,.55)"; ctx.lineWidth = 1.4; ctx.stroke();
-  // running band
-  ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R - 4.5, 0, 7);
-  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2.4; ctx.stroke();
-  // speckles
-  ctx.fillStyle = "rgba(70,85,100,.5)";
-  for (let i = 0; i < 7; i++) {
-    const a = s.angle + i * 2.4, r = 6 + (i % 3) * 4;
+  /* flat ink shadow */
+  ctx.beginPath(); ctx.ellipse(s.x + 6, s.y + 10, STONE_R * 1.02, STONE_R * 0.72, 0, 0, 7);
+  ctx.fillStyle = "rgba(22,22,28,.30)"; ctx.fill();
+  /* granite body: flat cel grey + hard shade crescent */
+  inkCircle(s.x, s.y, STONE_R, "#e8eef4", 3.6, (s.id || "x").length * 7 + s.x % 13);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R - 1.5, 0, 7); ctx.clip();
+  ctx.beginPath(); ctx.arc(s.x + 9, s.y + 8, STONE_R * 0.94, 0, 7);
+  ctx.fillStyle = "#9fb2c4"; ctx.fill();
+  ctx.fillStyle = tone("rgba(22,22,28,.30)", 6, 1.2);
+  ctx.fillRect(s.x - STONE_R, s.y + 4, STONE_R * 2, STONE_R);
+  /* granite speckle: ink dots */
+  let seed = 0; const idStr = String(s.id || "x");
+  for (let i = 0; i < idStr.length; i++) seed = (seed * 31 + idStr.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < 30; i++) {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const a = (seed % 628) / 100, r = 4 + ((seed >> 7) % 125) / 10;
+    if (r > STONE_R - 4) continue;
+    ctx.fillStyle = "rgba(22,22,28,.55)";
     ctx.beginPath(); ctx.arc(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r, 1.1, 0, 7); ctx.fill();
   }
-  // handle
+  ctx.restore();
+  inkCircle(s.x, s.y, STONE_R, null, 3.6, (s.id || "x").length * 7 + s.x % 13);
+  /* running band ring */
+  ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R - 4.6, 0, 7);
+  ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  /* handle: flat team colour, ink outline, white shine bar */
   ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle);
-  ctx.fillStyle = t.handleDark;
-  roundRect(-11, -4.5, 22, 9, 4.5); ctx.fill();
-  const hg = ctx.createLinearGradient(0, -5, 0, 5);
-  hg.addColorStop(0, t.handleLight); hg.addColorStop(0.5, t.handle); hg.addColorStop(1, t.handleDark);
-  ctx.fillStyle = hg; roundRect(-11, -5.5, 22, 8, 4); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.55)"; roundRect(-9, -4.6, 18, 2.4, 1.2); ctx.fill();
-  ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, 7); ctx.fillStyle = "#e8edf2"; ctx.fill();
+  for (const px of [-7.5, 7.5]) inkRect(px - 2.6, -3.6, 5.2, 8, "#c8d4e0", 2.2);
+  ctx.beginPath(); roundRect(-12, -7, 24, 9.4, 4.7);
+  ctx.fillStyle = handle; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.8; ctx.stroke();
+  ctx.fillStyle = "#fffdf4"; roundRect(-9.5, -6, 13, 2.6, 1.3); ctx.fill();
+  inkCircle(0, -2.2, 3.4, "#fffdf4", 2.2, 5);
   ctx.restore();
-  // gloss
-  ctx.beginPath(); ctx.ellipse(s.x - 7, s.y - 9, 7, 4, -0.6, 0, 7);
-  ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fill();
+  /* cel gloss: flat white slash */
+  ctx.save(); ctx.translate(s.x - 8, s.y - 11); ctx.rotate(-0.55);
+  ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.restore();
+  /* counting stone: yellow starburst + concentration lines, no glow */
   if (countingIds.has(s.id)) {
-    ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R + 6, 0, 7);
-    ctx.strokeStyle = "#c79a3b"; ctx.lineWidth = 3.4; ctx.stroke();
-    ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R + 10, 0, 7);
-    ctx.strokeStyle = "rgba(199,154,59,.4)"; ctx.lineWidth = 2; ctx.stroke();
+    const now = performance.now(), rot = now / 2400;
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(rot);
+    ctx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2, r = i % 2 ? STONE_R + 5 : STONE_R + 12;
+      const px = Math.cos(a) * r, py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fillStyle = "rgba(255,210,63,.85)"; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.restore();
+    focusLines(s.x, s.y, STONE_R + 30, STONE_R + 86, 26, "rgba(22,22,28,.75)", 2.2, -rot * 0.6);
+  }
+  /* moving stone: speed lines streaming behind */
+  const spd = Math.hypot(s.vx || 0, s.vy || 0);
+  if (spd > 40) {
+    const dir = Math.sign(s.vx || 1);
+    speedLines(s.x - dir * 6, s.y, dir, 54 + spd * 0.22, 46, 7, performance.now());
   }
 }
 function predictedPath(angle, speed, sp) {
@@ -713,29 +968,36 @@ function drawAim() {
   const charging = phase === "charging";
   const speed = 205 + (charging || demo === "aim" ? power : 67) * 2.55;
   const { pts, end: stop } = predictedPath(aimAngle, speed, spin);
-  // dotted predicted line
+  /* concentration lines tightening on the target */
+  focusLines(stop.x, stop.y, 46, 150, 30, "rgba(22,22,28,.40)", 2, performance.now() / 9000);
+  /* predicted path: ink-ringed dots marching forward */
+  const march = Math.floor(performance.now() / 130) % 3;
   pts.forEach((p, i) => {
-    ctx.beginPath(); ctx.arc(p.x, p.y, i % 2 ? 3 : 3.8, 0, 7);
-    ctx.fillStyle = "rgba(192,57,75," + (0.85 - i / pts.length * 0.45) + ")"; ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1; ctx.stroke();
+    const big = (i + march) % 3 === 0;
+    inkCircle(p.x, p.y, big ? 5 : 3.4, big ? "#ffd23f" : "#fffdf4", 2.2, i);
   });
-  // predicted resting stone
   drawStone({ id: "ghost", x: stop.x, y: stop.y, team: "you", angle: spin * 0.7 }, true);
-  ctx.beginPath(); ctx.arc(stop.x, stop.y, STONE_R + 7, 0, 7);
-  ctx.setLineDash([6, 5]); ctx.strokeStyle = "rgba(192,57,75,.75)"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
-  // stone in the hack + direction arrow
+  ctx.beginPath(); ctx.arc(stop.x, stop.y, STONE_R + 8, 0, 7);
+  ctx.setLineDash([9, 7]); ctx.lineDashOffset = -performance.now() / 30;
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
+  /* stone in the hack + bold manga arrow + シュッ */
   drawStone({ id: "hack", x: HACK.x, y: HACK.y, team: "you", angle: spin * 0.7 }, false);
-  const ax = HACK.x + Math.cos(aimAngle) * 58, ay = HACK.y + Math.sin(aimAngle) * 58;
-  ctx.strokeStyle = "#96283a"; ctx.lineWidth = 4; ctx.lineCap = "round";
-  line(HACK.x + Math.cos(aimAngle) * 26, HACK.y + Math.sin(aimAngle) * 26, ax, ay);
-  ctx.fillStyle = "#96283a";
+  speedLines(HACK.x - 30, HACK.y, 1, 66, 62, 6, performance.now(), "rgba(22,22,28,.8)");
+  const ax = HACK.x + Math.cos(aimAngle) * 62, ay = HACK.y + Math.sin(aimAngle) * 62;
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = "round";
+  line(HACK.x + Math.cos(aimAngle) * 27, HACK.y + Math.sin(aimAngle) * 27, ax, ay);
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3.4;
+  line(HACK.x + Math.cos(aimAngle) * 27, HACK.y + Math.sin(aimAngle) * 27, ax, ay);
   ctx.save(); ctx.translate(ax, ay); ctx.rotate(aimAngle);
-  ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-4, -7); ctx.lineTo(-4, 7); ctx.closePath(); ctx.fill(); ctx.restore();
-  // skip's broom target marker at the house
-  ctx.strokeStyle = "rgba(16,35,59,.65)"; ctx.lineWidth = 2.4;
-  line(mouse.x - 11, mouse.y, mouse.x + 11, mouse.y);
-  line(mouse.x, mouse.y - 11, mouse.x, mouse.y + 11);
-  ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 15, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(-5, -10); ctx.lineTo(-5, 10); ctx.closePath();
+  ctx.fillStyle = "#e8382f"; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.stroke();
+  ctx.restore();
+  sfxText("シュッ！", HACK.x + 44, HACK.y - 58, 32, "#274156", -0.14);
+  /* skip's broom target marker */
+  ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+  line(mouse.x - 13, mouse.y, mouse.x + 13, mouse.y);
+  line(mouse.x, mouse.y - 13, mouse.x, mouse.y + 13);
+  inkCircle(mouse.x, mouse.y, 17, null, 3, 9);
 }
 function drawBroom(now) {
   if (!activeStone || activeStone.team !== "you") return;
@@ -743,36 +1005,58 @@ function drawBroom(now) {
   const s = activeStone;
   const scrub = Math.sin(now / 55) * (10 + sweepPower * 22);
   const bx = s.x + 44, by = s.y + scrub;
-  // handle
-  ctx.strokeStyle = "#7a5a34"; ctx.lineWidth = 5; ctx.lineCap = "round";
-  line(bx + 66, by - 74, bx + 6, by - 8);
-  ctx.strokeStyle = "#97744a"; ctx.lineWidth = 2.4;
-  line(bx + 66, by - 74, bx + 6, by - 8);
-  // brush head
+  /* motion arcs trailing the brush */
+  ctx.strokeStyle = "rgba(22,22,28,.65)"; ctx.lineCap = "round";
+  for (let i = 0; i < 3; i++) {
+    ctx.lineWidth = 2.6 - i * 0.5;
+    ctx.beginPath(); ctx.arc(bx - 6 - i * 13, by, 30 + i * 9, -0.9, 0.9); ctx.stroke();
+  }
+  /* handle: flat wood, ink outline */
+  ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = "round";
+  line(bx + 68, by - 76, bx + 6, by - 8);
+  ctx.strokeStyle = "#c98a4b"; ctx.lineWidth = 5;
+  line(bx + 68, by - 76, bx + 6, by - 8);
+  /* brush head: flat teal block, red stripe, ink bristles */
   ctx.save(); ctx.translate(bx, by); ctx.rotate(0.5);
-  const bg = ctx.createLinearGradient(0, -9, 0, 12);
-  bg.addColorStop(0, "#e8b64c"); bg.addColorStop(1, "#b97f22");
-  ctx.fillStyle = bg; roundRect(-30, -8, 60, 15, 6); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,.5)"; roundRect(-30, -8, 60, 5, 3); ctx.fill();
-  ctx.strokeStyle = "rgba(120,80,20,.65)"; ctx.lineWidth = 1.4;
-  for (let i = -26; i <= 26; i += 6) line(i, 7, i + Math.sin(now / 40 + i) * 3, 15);
+  inkRect(-31, -9, 62, 16, "#12a5b8", 3.2);
+  ctx.fillStyle = "#e8382f"; ctx.fillRect(-31, -9, 62, 5);
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+  for (let i = -27; i <= 27; i += 6) line(i, 7, i + Math.sin(now / 40 + i) * 4, 17);
   ctx.restore();
+  /* ice chips: white ink-outlined shards flying off */
+  const tt = now / 1000;
+  for (let i = 0; i < 16; i++) {
+    const ph = (tt * 2.1 + i / 16) % 1;
+    const px = bx - 10 - ph * (52 + (i % 5) * 14);
+    const py = by + 10 + Math.sin(i * 2.7) * 14 - ph * ph * 36;
+    const r = 3.4 * (1 - ph * 0.5);
+    ctx.beginPath(); ctx.moveTo(px, py - r); ctx.lineTo(px + r, py + r); ctx.lineTo(px - r, py + r);
+    ctx.closePath(); ctx.fillStyle = "#ffffff"; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
+  }
   if (sweepPower > 0.12) {
-    ctx.fillStyle = "rgba(20,107,125,.92)";
-    ctx.font = "800 15px 'Segoe UI', Arial"; ctx.textAlign = "center";
-    ctx.fillText("SWEEP! " + Math.round(sweepPower * 100) + "%", bx + 6, by - 52);
+    sfxText("ゴシゴシゴシ！", bx + 16, by - 64, 29, "#e8382f", -0.08);
+    ctx.font = "900 13px 'Arial Black',sans-serif";
+    const label = "SWEEP! " + Math.round(sweepPower * 100) + "%";
+    const w = ctx.measureText(label).width + 20;
+    inkRect(bx + 6 - w / 2, by - 52, w, 24, "#ffd23f", 3);
+    ctx.fillStyle = INK; ctx.textAlign = "center"; ctx.fillText(label, bx + 6, by - 35);
   }
 }
 function draw(now) {
   ctx.clearRect(0, 0, W, H);
   drawSheet(now);
-  // running trails
+  /* ink-brush trails: tapering stroke behind each stone */
   for (const s of stones) {
     if (s.trail.length > 1) {
-      ctx.beginPath(); ctx.moveTo(s.trail[0].x, s.trail[0].y);
-      for (const p of s.trail) ctx.lineTo(p.x, p.y);
-      ctx.strokeStyle = s.team === "you" ? "rgba(192,57,75,.28)" : "rgba(20,107,125,.28)";
-      ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.stroke();
+      for (let i = 1; i < s.trail.length; i++) {
+        const f = i / s.trail.length;
+        ctx.strokeStyle = s.team === "you" ? "rgba(232,56,47," + (0.10 + f * 0.4) + ")"
+                                            : "rgba(18,165,184," + (0.10 + f * 0.4) + ")";
+        ctx.lineWidth = 2 + f * 11; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(s.trail[i - 1].x, s.trail[i - 1].y);
+        ctx.lineTo(s.trail[i].x, s.trail[i].y); ctx.stroke();
+      }
     }
   }
   const sorted = [...stones].sort((a, b) => a.y - b.y);
@@ -781,32 +1065,43 @@ function draw(now) {
   if (phase === "aiWait" && aiPlan) {
     drawStone({ id: "aihack", x: HACK.x, y: HACK.y, team: "ai", angle: aiPlan.spin * 0.7 }, false);
     const { pts } = predictedPath(aiPlan.angle, aiPlan.speed, aiPlan.spin);
-    pts.forEach((p, i) => {
-      if (i % 2) return;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, 7);
-      ctx.fillStyle = "rgba(20,107,125,.55)"; ctx.fill();
-    });
+    pts.forEach((p, i) => { if (i % 2 === 0) inkCircle(p.x, p.y, 3.6, "#7fe0ea", 2, i); });
   }
   drawBroom(now);
-  // confetti
+  /* score moment: concentration burst over the house */
+  if (phase === "endScore" || phase === "final") {
+    focusLines(HOUSE.x, HOUSE.y, HOUSE.r + 26, HOUSE.r + 150, 44, "rgba(22,22,28,.55)", 2.6, now / 14000);
+    sfxText("ドーン！", HOUSE.x - 210, HOUSE.y - HOUSE.r - 40, 48, "#e8382f", -0.1);
+  }
   for (const c of confetti) {
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
-    ctx.fillStyle = c.c; ctx.fillRect(-c.r / 2, -c.r / 2, c.r, c.r * 0.62); ctx.restore();
+    ctx.fillStyle = c.c; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.rect(-c.r * .62, -c.r * .34, c.r * 1.24, c.r * .68); ctx.fill(); ctx.stroke();
+    ctx.restore();
   }
-  // flash message banner
+  /* flash message: manga speech bubble */
   if (message && now < messageUntil) {
-    ctx.font = "800 19px 'Segoe UI', Arial"; ctx.textAlign = "center";
-    const w = ctx.measureText(message).width + 44;
-    ctx.fillStyle = "rgba(13,33,56,.88)";
-    roundRect(W / 2 - w / 2, 52, w, 40, 20); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.fillText(message, W / 2, 79);
+    ctx.font = "900 18px 'Trebuchet MS',sans-serif"; ctx.textAlign = "center";
+    const w = ctx.measureText(message).width + 52;
+    ctx.save(); ctx.translate(W / 2, 74); ctx.rotate(-0.015);
+    ctx.beginPath(); ctx.ellipse(5, 6, w / 2, 27, 0, 0, 7); ctx.fillStyle = INK; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, w / 2, 27, 0, 0, 7);
+    ctx.fillStyle = "#fffdf4"; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3.6; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-14, 24); ctx.lineTo(-30, 46); ctx.lineTo(6, 26); ctx.closePath();
+    ctx.fillStyle = "#fffdf4"; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.fillText(message, 0, 7);
+    ctx.restore();
   }
   if (paused) {
-    ctx.fillStyle = "rgba(9,25,44,.55)"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#fff"; ctx.font = "800 44px 'Segoe UI', Arial"; ctx.textAlign = "center";
-    ctx.fillText("⏸ PAUSED", W / 2, H / 2 - 6);
-    ctx.font = "400 17px 'Segoe UI', Arial"; ctx.fillStyle = "#cfe2f2";
-    ctx.fillText("Press P or the Pause button to resume", W / 2, H / 2 + 30);
+    ctx.fillStyle = "rgba(255,246,224,.72)"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = tone("rgba(22,22,28,.35)", 9, 1.6); ctx.fillRect(0, 0, W, H);
+    ctx.font = "900 italic 64px 'Arial Black',sans-serif"; ctx.textAlign = "center";
+    ctx.lineJoin = "round"; ctx.strokeStyle = "#fffdf4"; ctx.lineWidth = 14;
+    ctx.strokeText("PAUSED", W / 2, H / 2);
+    ctx.fillStyle = INK; ctx.fillText("PAUSED", W / 2 + 4, H / 2 + 4);
+    ctx.fillStyle = "#e8382f"; ctx.fillText("PAUSED", W / 2, H / 2);
+    ctx.font = "800 17px 'Trebuchet MS',sans-serif"; ctx.fillStyle = INK;
+    ctx.fillText("Press P or the Pause button to resume", W / 2, H / 2 + 40);
   }
 }
 
@@ -814,18 +1109,23 @@ function draw(now) {
 function refreshUI() {
   $("totalYou").textContent = total("you");
   $("totalAi").textContent = total("ai");
-  $("hammerYou").textContent = hammer === "you" ? "🔨 HAMMER" : "";
-  $("hammerAi").textContent = hammer === "ai" ? "🔨 HAMMER" : "";
+  $("hammerYou").textContent = hammer === "you" ? "● HAMMER" : "";
+  $("hammerAi").textContent = hammer === "ai" ? "● HAMMER" : "";
   $("endPill").innerHTML = "END <b>" + end + "</b> / " + TOTAL_ENDS + (end > TOTAL_ENDS ? " · EXTRA" : "");
-  $("hammerPill").innerHTML = "🔨 Hammer: <b>" + (hammer === "you" ? "You" : "AI Rival") + "</b>";
+  $("hammerPill").innerHTML = "Hammer: <b>" + (hammer === "you" ? "You" : "AI Rival") + "</b>";
   $("diffPill").innerHTML = "AI · <b>" + DIFFS[difficulty].name + "</b>";
+  document.querySelectorAll("#bracket .stage").forEach(el => {
+    const s = Number(el.dataset.stage);
+    el.classList.toggle("done", s < Math.min(end, TOTAL_ENDS) || phase === "final");
+    el.classList.toggle("now", s === Math.min(end, TOTAL_ENDS) && phase !== "final");
+  });
   // ends table
   let html = "<tr><th></th>";
   const cols = Math.max(TOTAL_ENDS, end);
   for (let i = 1; i <= cols; i++) html += "<th>E" + i + "</th>";
   html += "<th>TOT</th></tr>";
   for (const t of ["you", "ai"]) {
-    html += '<tr><td class="rowname" style="color:' + TEAMS[t].handleDark + '">' + (t === "you" ? "YOU" : "AI") + "</td>";
+    html += '<tr><td class="rowname" style="color:' + TEAMS[t].handleLight + '">' + (t === "you" ? "RED" : "BLU") + "</td>";
     for (let i = 1; i <= cols; i++) {
       const v = scores[t][i - 1];
       html += '<td class="' + (i === end && phase !== "final" ? "cur" : "") + '">' + (v === undefined ? "·" : v) + "</td>";
@@ -895,7 +1195,7 @@ window.addEventListener("keydown", e => {
   else if (k === "p") togglePause();
   else if (k === "r") { demoFrozen = false; startMatch(); }
   else if (k === "m") toggleMute();
-  else if (k === "enter" && (phase === "endScore" || phase === "final")) $("ovBtn").click();
+  else if (k === "enter" && (phase === "endScore" || phase === "final" || phase === "intro")) $("ovBtn").click();
   else if (k === "arrowup") { aimAngle = clamp(aimAngle - 0.008, -0.34, 0.34); e.preventDefault(); }
   else if (k === "arrowdown") { aimAngle = clamp(aimAngle + 0.008, -0.34, 0.34); e.preventDefault(); }
 });
@@ -911,15 +1211,15 @@ document.querySelectorAll("[data-diff]").forEach(c => c.onclick = () => {
 });
 function togglePause() {
   paused = !paused;
-  $("pauseBtn").textContent = paused ? "▶ Resume" : "⏸ Pause";
+  $("pauseBtn").textContent = paused ? "Resume" : "Pause";
 }
 function toggleMute() {
   muted = !muted;
-  $("muteBtn").textContent = muted ? "🔇 Muted" : "🔊 Sound";
+  $("muteBtn").textContent = muted ? "Muted" : "Sound";
 }
 $("pauseBtn").onclick = () => { ensureAudio(); togglePause(); };
 $("muteBtn").onclick = toggleMute;
-$("restartBtn").onclick = () => { ensureAudio(); demoFrozen = false; paused = false; $("pauseBtn").textContent = "⏸ Pause"; startMatch(); };
+$("restartBtn").onclick = () => { ensureAudio(); demoFrozen = false; paused = false; $("pauseBtn").textContent = "Pause"; startMatch(); };
 
 /* ---------- demo states (for screenshots / showcase) ---------- */
 function place(team, x, y, ang) { const s = makeStone(x, y, team, 0); s.angle = ang || 0.6; stones.push(s); return s; }
@@ -935,8 +1235,8 @@ function setupDemo(kind) {
     place("ai", HOUSE.x + 72, HOUSE.y - 66, 2.9);
     phase = "charging"; power = 67; spin = 1;
     aimAngle = -0.045; mouse = { x: HOUSE.x - 6, y: HOUSE.y - 34 };
-    say("Your throw — draw for shot stone",
-        "Out-turn curl dialled in, weight at the draw tick. Release <b>Space</b> to deliver; then sweep it home.");
+    say("轮到你了。喂，这球是认真的吗",
+        "外旋已调好，力度在刻度上。松开 <b>Space</b> 投壶，然后扫帚伺候。");
   } else if (kind === "sweep") {
     end = 3; hammer = "ai"; scores = { you: [2, 0], ai: [1, 2] };
     buildOrder(); throwIndex = 4;
@@ -953,7 +1253,7 @@ function setupDemo(kind) {
       runner.trail.push({ x: x - 24, y });
     }
     phase = "moving"; sweepPower = 0.86; power = 71;
-    say("Stone away — sweep!", "Scrubbing hard: friction drops, the curl straightens, and the draw carries to the button.");
+    say("出去了！扫！扫出火星子！", "扫得正欢：摩擦变小，壶走直了，直奔圆心。扫帚堂赞助播出。");
   } else if (kind === "score") {
     end = 2; hammer = "ai"; scores = { you: [2, 2], ai: [1, 0] };
     buildOrder(); throwIndex = order.length;
@@ -964,10 +1264,10 @@ function setupDemo(kind) {
     place("ai", HOUSE.x - 150, HOUSE.y - 40, 2.8);
     countingIds = new Set([a.id, b.id]);
     phase = "endScore";
-    showOverlay({ trophy: false, kicker: "End 2 Complete", title: "You score 2",
-      text: "Closest to the button takes it: 2 counting stones (ringed in gold). Hammer for the next end: AI Rival 🔨.",
-      btn: "Start End 3 →" });
-    say("End 2 complete", "Counting stones are ringed in gold. Continue when ready.");
+    showOverlay({ trophy: false, kicker: "八强战 · 结束", title: "You score 2 得2分",
+      text: "离圆心最近者得天下：2 只壶计分，圈了金边。晋级半决赛。后手归蓝队。解说先喝口茶。",
+      btn: "半决赛，开打 →" });
+    say("第 2 局结束", "得分的壶圈了金边。准备好就继续，茶还热着。");
   } else if (kind === "final") {
     end = 4; hammer = "ai"; scores = { you: [2, 0, 1, 2], ai: [0, 2, 0, 0] };
     buildOrder(); throwIndex = order.length;
@@ -983,10 +1283,11 @@ function setupDemo(kind) {
       vx: 0, vy: 0, r: 3 + Math.random() * 5, rot: Math.random() * Math.PI,
       c: ["#c0394b", "#146b7d", "#c79a3b", "#7fb3d9", "#ffffff"][i % 5]
     });
-    showOverlay({ trophy: true, kicker: "Final · 4 Ends", title: "You are the champion!",
-      text: "Ice-cold nerve and a feather touch on the draw. The granite is yours tonight.",
-      btn: "Play Again" });
-    say("🏆 Champion!", "Final score 5 — 2. Press <b>R</b> for a rematch.");
+    showOverlay({ trophy: true, kicker: "★ 决赛 · 金牌战 ★", title: "冠军！茶归你了",
+      medals: ["gold", "YOU · RED"], medals2: ["silver", "AI RIVAL · BLU"],
+      text: "金牌到手。冷静得像冰，轻得像羽毛——江户冰上大赛的冠军，是你。",
+      btn: "再来一局 Play Again" });
+    say("冠军。茶，热的，归你了", "最终比分 5 — 2。按 <b>R</b> 再来一局。");
   }
   refreshUI(); refreshMeters();
 }
