@@ -1,3 +1,9 @@
+[![make.fun bounty](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/hplie321-stack/granite-and-ice-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/hplie321-stack/granite-and-ice-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+
+Entry for the [make.fun best curling game bounty](https://make.fun/bounty/best-curling-game-20261228-2125).
+
 # Granite & Ice — Championship Curling
 
 A complete, original, single-file curling game for the desktop browser.
