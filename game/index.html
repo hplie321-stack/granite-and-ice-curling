@@ -446,6 +446,18 @@
   .overlay .card{position:static;transform:none;padding-bottom:18px}.overlay .btn{position:static;transform:none;width:min(420px,92%);min-height:54px;margin:12px auto 4px;font-size:18px}
   @media (max-width:900px){.overlay .card{width:97%;padding:10px 12px 12px}.posterWrap{height:auto;max-height:none}.card h2{font-size:24px}.card .bigscore{font-size:36px}.card p{font-size:11px}.overlay .btn{min-height:44px;font-size:15px}}
   @media (prefers-reduced-motion:reduce){.slideHint{animation:none}}
+
+  /* v16 scroll fix: snap was forcing card back to top; buttons/chips ate sidebar pans.
+     Canvas + touchBar keep touch-action:none (aim/charge/sweep), everything scrollable pans. */
+  .overlay{touch-action:pan-x pan-y}
+  .overlay .card{scroll-snap-type:none;touch-action:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .posterWrap{scroll-snap-align:none;touch-action:none}
+  .posterVideo,.overlay .poster{touch-action:none}
+  aside{touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  aside .chip,aside .cbtn,aside button,aside a{touch-action:pan-x pan-y}
+  aside::-webkit-scrollbar,.overlay .card::-webkit-scrollbar{width:8px}
+  aside::-webkit-scrollbar-thumb,.overlay .card::-webkit-scrollbar-thumb{background:rgba(28,23,18,.45);border-radius:99px}
+  aside::-webkit-scrollbar-track,.overlay .card::-webkit-scrollbar-track{background:transparent}
 </style>
 </head>
 <body>
@@ -488,7 +500,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v15</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v16</div>
       </div>
     </div>
   </div>
@@ -1209,6 +1221,28 @@ function finishEnd() {
  if(!card||!base)return;
  if(matchMedia("(prefers-reduced-motion: reduce)").matches){const v=document.querySelector(".posterVideo");if(v){v.removeAttribute("autoplay");v.pause();}}card.addEventListener("scroll",()=>{card.style.setProperty("--par",Math.min(card.scrollTop,220)+"px");
   card.classList.toggle("scrolled",card.scrollTop>36);},{passive:true});})();
+
+/* v16: manual drag-scroll for overlay card — native touch scroll dies inside the
+   rotated portrait stage, so map finger movement to scrollTop ourselves.
+   Portrait stage is rotated 90deg: finger right = card up. Landscape/desktop: finger up = card up. */
+(function(){const card=document.querySelector(".overlay .card");if(!card)return;
+ let drag=null;
+ card.addEventListener("pointerdown",e=>{
+   if(e.pointerType==="mouse")return;
+   if(e.target.closest("button,a"))return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,top:card.scrollTop,moved:false};
+   try{card.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ card.addEventListener("pointermove",e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const rotated=matchMedia("(max-width:900px) and (orientation:portrait)").matches;
+   const d=rotated?(e.clientX-drag.x):(drag.y-e.clientY);
+   if(Math.abs(d)>4)drag.moved=true;
+   if(drag.moved){card.scrollTop=drag.top+d;e.preventDefault();}
+ },{passive:false});
+ const end=e=>{if(drag&&e.pointerId===drag.id){if(drag.moved){const kill=ev=>{ev.preventDefault();ev.stopPropagation();};card.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>card.removeEventListener("click",kill,{capture:true}),350);}drag=null;}};
+ card.addEventListener("pointerup",end);card.addEventListener("pointercancel",end);
+})();
 
 /* ---------- overlay ---------- */
 function showOverlay(o) {
