@@ -500,7 +500,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v16</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v17</div>
       </div>
     </div>
   </div>
@@ -588,11 +588,12 @@
       </div>
       <h3 style="margin-top:12px">⑦ 场馆 Venue</h3>
       <div class="diffrow moderow">
-        <div class="chip on" data-venue="edo">江户茶屋<small>标准冰</small></div>
-        <div class="chip" data-venue="sapporo">札幌雪原<small>冰慢·弯大</small></div>
-        <div class="chip" data-venue="milan">米兰冬奥馆<small>冰快·弯小</small></div>
-        <div class="chip" data-venue="beijing">北京冰场<small>冰稍快</small></div>
+        <div class="chip on" data-venue="edo">🏮江户茶屋<small>木屋灯笼·标准冰</small></div>
+        <div class="chip" data-venue="sapporo">❄札幌冰壶馆<small>雪原霜冰·慢·弯大</small></div>
+        <div class="chip" data-venue="milan">🏔科尔蒂纳冬奥馆<small>阿尔卑斯·快·弯小</small></div>
+        <div class="chip" data-venue="beijing">🫧北京冰立方<small>水立方气泡·稍快</small></div>
       </div>
+      <div id="venueHint" style="font-size:12px;line-height:1.55;margin-top:7px;font-weight:800"></div>
       <h3 style="margin-top:12px">⑧ 赛事 Event</h3>
       <div class="diffrow moderow">
         <div class="chip on" data-event="edo">江户大赛<small>4局</small></div>
@@ -674,20 +675,28 @@ const MODES = {
 };
 let gameMode = "classic";
 const VENUES = {
-  edo:     { name:"江户茶屋", fricMul:1,    curlMul:1,    ice:"#cdeffb", band:"#a9ddf5", paper:"#f3e5c3",
-             banner:"★ 江户冰上大赛 GRANITE & ICE — SHEET A ★",
+  edo:     { name:"江户茶屋", real:"虚构江户茶屋冰场（游戏主场）", fricMul:1, curlMul:1, temp:"冰面 -5.0°C", speed:"标准速度", curlTxt:"标准弯曲",
+             ice:"#cdeffb", band:"#a9ddf5", paper:"#e8cf9e", accent:"#b01f18",
+             banner:"★ 江户茶屋冰场 EDO TEA HOUSE — SHEET A ★",
+             desc:"木屋、红灯笼、樱花瓣、榻榻米色看台。标准冰：同等力度停点最可预测，新手先在这里练手感。",
              boards:[["茶屋 ICE★COLA","#8a5a33","#fff6e0"],["GRANITE AIR 空运","#274156","#fff"],["江户电视台 MANGA TV","#e8382f","#fff"],["扫帚堂 PEBBLE","#fff6e0","#16161c"]] },
-  sapporo: { name:"札幌雪原", fricMul:1.08, curlMul:1.25, ice:"#e8f6ff", band:"#c4e6f7", paper:"#eef3f0",
-             banner:"★ 札幌雪原冰场 SAPPORO — SHEET B ★",
+  sapporo: { name:"札幌冰壶馆", real:"北海道银行冰壶馆（札幌真实冰壶馆氛围）", fricMul:1.14, curlMul:1.35, temp:"冰面 -6.5°C · 霜重", speed:"慢冰（摩擦+14%）", curlTxt:"弯曲+35%",
+             ice:"#eef8ff", band:"#d7ecf8", paper:"#dfeaf2", accent:"#146b7d",
+             banner:"★ 札幌冰壶馆 SAPPORO CURLING STADIUM — SHEET B ★",
+             desc:"雪原、松林、雪祭冰雕、粉雪霜面。冰慢弯大：要加力投，旋转会把壶带得更弯，守卫更容易停住。",
              boards:[["北海道牛奶","#fff","#274156"],["雪祭 SNOW FEST","#146b7d","#fff"],["札幌拉面横丁","#e8382f","#fff"],["粉雪 POWDER","#fff6e0","#16161c"]] },
-  milan:   { name:"米兰冬奥馆", fricMul:0.93, curlMul:0.85, ice:"#d8f0ff", band:"#b7dcf5", paper:"#f0ead8",
-             banner:"★ 米兰冬奥冰壶馆 MILANO — SHEET A ★",
-             boards:[["MILANO 2026 冬奥","#274156","#ffd23f"],["意式浓缩 ESPRESSO","#5a3a22","#fff"],["大教堂 DUOMO","#fff","#16161c"],["时尚之都 FASHION","#e8382f","#fff"]] },
-  beijing: { name:"北京冰场", fricMul:0.97, curlMul:0.95, ice:"#d2efff", band:"#aedcf7", paper:"#f5ecd7",
-             banner:"★ 北京冰场 BEIJING — SHEET A ★",
-             boards:[["北京冰场","#b01f18","#ffd23f"],["冰雪运动","#146b7d","#fff"],["京味茶馆","#8a5a33","#fff6e0"],["GRANITE & ICE","#274156","#fff"]] }
+  milan:   { name:"科尔蒂纳冬奥馆", real:"米兰-科尔蒂纳2026冬奥冰壶场馆氛围（科尔蒂纳）", fricMul:0.88, curlMul:0.78, temp:"冰面 -4.2°C · 精磨", speed:"快冰（摩擦-12%）", curlTxt:"弯曲-22%",
+             ice:"#d3efff", band:"#a9d8f7", paper:"#e9e2d2", accent:"#274156",
+             banner:"★ 科尔蒂纳冬奥冰壶馆 CORTINA 2026 — SHEET A ★",
+             desc:"阿尔卑斯雪山、冬奥五环色、国际看台与大屏。快冰弯小：轻推就滑很远，力度要收，撞壶更干脆。",
+             boards:[["CORTINA 2026 冬奥","#274156","#ffd23f"],["意式浓缩 ESPRESSO","#5a3a22","#fff"],["阿尔卑斯 ALPI","#fff","#16161c"],["时尚之都 FASHION","#e8382f","#fff"]] },
+  beijing: { name:"北京冰立方", real:"国家游泳中心·冰立方（北京2022冬奥冰壶场馆）", fricMul:0.95, curlMul:1.08, temp:"冰面 -5.5°C", speed:"稍快（摩擦-5%）", curlTxt:"弯曲+8%",
+             ice:"#c9efff", band:"#9fd7f2", paper:"#e6eef5", accent:"#0b6b78",
+             banner:"★ 北京冰立方 ICE CUBE · 国家游泳中心 — SHEET A ★",
+             desc:"水立方蓝色气泡外墙、红灯笼、长城剪影。稍快微弯：接近国际赛冰面，适合练正式比赛手感。",
+             boards:[["冰立方 ICE CUBE","#0b6b78","#fff"],["北京2022 BEIJING","#b01f18","#ffd23f"],["冰雪运动","#146b7d","#fff"],["GRANITE & ICE","#274156","#fff"]] }
 };
-let venue = "edo";
+let venue = (new URLSearchParams(location.search).get("venue") in VENUES) ? new URLSearchParams(location.search).get("venue") : "edo";
 const venueCfg = () => VENUES[venue];
 /* International-event presets. Real formats: Worlds/Olympics team = 10 ends,
    8 stones/team; mixed doubles = 8 ends, 5 delivered + 1 pre-positioned each;
@@ -697,10 +706,10 @@ const EVENTS = {
   edo:     { name:"江户大赛", venue:null, desc:"江户大赛：4局淘汰之路（小组→八强→半决赛→决赛）。" },
   worlds:  { name:"世锦赛", venue:"sapporo", ends:4, throws:4,
              stages:["循环赛","八强战","半决赛","决赛"],
-             desc:"世锦赛：正式赛10局、每队8壶；本游戏缩为4局4壶，计分/后手/自由守卫规则一致。札幌冰面。" },
+             desc:"世锦赛：正式赛10局、每队8壶；本游戏缩为4局4壶，计分/后手/自由守卫规则一致。札幌冰壶馆慢冰弯大。" },
   olympics:{ name:"冬奥会", venue:"milan", ends:4, throws:4,
              stages:["循环赛","半决赛","铜牌赛","金牌赛"],
-             desc:"冬奥会：正式赛10局（混双8局）；本游戏缩为4局，米兰冬奥馆快冰面，弯曲更小、滑得更远。" },
+             desc:"冬奥会：正式赛10局（混双8局）；本游戏缩为4局，科尔蒂纳冬奥馆快冰面，弯曲更小、滑得更远。" },
   mixed:   { name:"混双世锦赛", venue:"beijing", ends:4, throws:3, preplace:true,
              stages:["循环赛","八强战","半决赛","决赛"],
              desc:"混双：正式赛8局、每队投5壶+预置1壶；本游戏缩为4局投3壶+预置1壶。每局开局：后手方一壶预置大本营、对方一壶预置守卫区，前3个投出的壶不能把任何壶撞出局。" },
@@ -1384,6 +1393,46 @@ function sparkle(x, y, r, color) {
   ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
 }
 
+
+function drawVenueDecor(now){
+  const v=venue, t=now/1000;
+  ctx.save(); ctx.beginPath(); ctx.rect(SHEET.x,SHEET.y,SHEET.w,SHEET.h); ctx.clip();
+  if(v==="edo"){
+    /* warm lantern glow + sakura petals drifting at edges */
+    for(let i=0;i<5;i++){const x=120+i*230,y=SHEET.y+34;const g=ctx.createRadialGradient(x,y,4,x,y,72);g.addColorStop(0,"rgba(255,170,60,.55)");g.addColorStop(1,"rgba(255,170,60,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,72,0,7);ctx.fill();
+      ctx.fillStyle="#e8382f";ctx.beginPath();ctx.ellipse(x,y,17,22,0,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2.4;ctx.stroke();ctx.fillStyle="#ffd23f";ctx.font="900 13px sans-serif";ctx.textAlign="center";ctx.fillText("茶",x,y+5);}
+    ctx.fillStyle="rgba(255,150,180,.75)";
+    for(let i=0;i<26;i++){const x=SHEET.x+((i*173+t*22)%SHEET.w),y=SHEET.y+((i*97+t*13)%SHEET.h);ctx.save();ctx.translate(x,y);ctx.rotate(i+t*.6);ctx.beginPath();ctx.ellipse(0,0,7,4,0,0,7);ctx.fill();ctx.restore();}
+    ctx.fillStyle="rgba(90,58,34,.20)";for(let x=SHEET.x;x<SHEET.x+SHEET.w;x+=86)ctx.fillRect(x,SHEET.y+SHEET.h-26,42,26);
+  }else if(v==="sapporo"){
+    /* frost patches, falling snow, pine silhouettes top edge */
+    ctx.fillStyle="rgba(255,255,255,.55)";
+    for(let i=0;i<14;i++){const x=SHEET.x+60+(i*149)%980,y=SHEET.y+50+(i*211)%560;ctx.beginPath();ctx.ellipse(x,y,58+(i%3)*22,20+(i%2)*10,i*.4,0,7);ctx.fill();}
+    ctx.fillStyle="#1d4d3a";
+    for(let i=0;i<12;i++){const x=70+i*92;ctx.beginPath();ctx.moveTo(x,SHEET.y+58);ctx.lineTo(x+20,SHEET.y+8);ctx.lineTo(x+40,SHEET.y+58);ctx.closePath();ctx.fill();ctx.fillRect(x+17,SHEET.y+52,6,14);}
+    ctx.fillStyle="rgba(255,255,255,.95)";
+    for(let i=0;i<70;i++){const x=SHEET.x+((i*131+t*16)%SHEET.w),y=SHEET.y+((i*89+t*34)%SHEET.h);ctx.beginPath();ctx.arc(x,y,2+(i%3),0,7);ctx.fill();}
+  }else if(v==="milan"){
+    /* Alps skyline + Olympic-ring colours, polished streaks */
+    ctx.fillStyle="rgba(39,65,86,.28)";ctx.beginPath();ctx.moveTo(SHEET.x,SHEET.y+92);
+    for(let i=0;i<=10;i++)ctx.lineTo(SHEET.x+i*106,SHEET.y+(i%2?18:78));
+    ctx.lineTo(SHEET.x+SHEET.w,SHEET.y+92);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.85)";
+    for(let i=1;i<10;i+=2){const x=SHEET.x+i*106;ctx.beginPath();ctx.moveTo(x-18,SHEET.y+42);ctx.lineTo(x,SHEET.y+18);ctx.lineTo(x+18,SHEET.y+42);ctx.lineTo(x+6,SHEET.y+38);ctx.lineTo(x,SHEET.y+48);ctx.lineTo(x-7,SHEET.y+38);ctx.closePath();ctx.fill();}
+    const ringCols=["#1f6fd6","#16161c","#e8382f","#ffd23f","#1d9e5f"];
+    ringCols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=5;ctx.beginPath();ctx.arc(SHEET.x+66+i*38,SHEET.y+SHEET.h-44+(i%2)*14,17,0,7);ctx.stroke();});
+    ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=3;
+    for(let i=0;i<7;i++){ctx.beginPath();ctx.moveTo(SHEET.x+80+i*140,SHEET.y+SHEET.h-30);ctx.lineTo(SHEET.x+230+i*140,SHEET.y+70);ctx.stroke();}
+  }else if(v==="beijing"){
+    /* Ice Cube bubble facade + Great Wall silhouette + red lanterns */
+    for(let i=0;i<42;i++){const x=SHEET.x+40+(i*167)%1000,y=SHEET.y+36+(i*113)%600,r=16+(i%5)*9;ctx.strokeStyle="rgba(11,107,120,.34)";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();ctx.fillStyle="rgba(255,255,255,.16)";ctx.fill();}
+    ctx.fillStyle="rgba(90,58,34,.42)";ctx.beginPath();ctx.moveTo(SHEET.x,SHEET.y+SHEET.h);
+    for(let i=0;i<=12;i++)ctx.lineTo(SHEET.x+i*88,SHEET.y+SHEET.h-34-((i*37)%38));
+    ctx.lineTo(SHEET.x+SHEET.w,SHEET.y+SHEET.h);ctx.closePath();ctx.fill();
+    for(let i=0;i<4;i++){const x=180+i*260,y=SHEET.y+30;ctx.fillStyle="#b01f18";ctx.beginPath();ctx.ellipse(x,y,15,19,0,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.stroke();ctx.fillStyle="#ffd23f";ctx.font="900 12px sans-serif";ctx.textAlign="center";ctx.fillText("福",x,y+4);}
+  }
+  ctx.restore();
+}
 function drawSheet(now) {
   /* paper surround with screentone */
   ctx.fillStyle = venueCfg().paper; ctx.fillRect(0, 0, W, H); /* washi */
@@ -1421,6 +1470,7 @@ const boards = venueCfg().boards;
   for (let i = 0; i < 6; i++) {
     if (i % 2) { ctx.fillStyle = venueCfg().band; ctx.fillRect(SHEET.x, SHEET.y + i * SHEET.h / 6, SHEET.w, SHEET.h / 6); }
   }
+  drawVenueDecor(now);
   /* diagonal cel shine: two flat white slashes with ink edges */
   for (const [sx, sw] of [[210, 120], [430, 46]]) {
     ctx.beginPath();
@@ -1839,6 +1889,7 @@ document.querySelectorAll("[data-opp]").forEach(c => c.classList.toggle("on", c.
   document.querySelectorAll("[data-venue]").forEach(c => c.classList.toggle("on", c.dataset.venue === venue));
   document.querySelectorAll("[data-event]").forEach(c => c.classList.toggle("on", c.dataset.event === gameEvent));
   const eh = $("eventHint"); if (eh) eh.textContent = eventCfg().desc + " 场馆：" + venueCfg().name + "。";
+  const vh = $("venueHint"); if (vh) vh.textContent = "🏟 " + venueCfg().name + "｜" + venueCfg().real + "｜" + venueCfg().temp + "｜" + venueCfg().speed + "｜" + venueCfg().curlTxt + "。" + venueCfg().desc;
   const ob = $("onlineBox"); if (ob) ob.style.display = opponent === "online" ? "" : "none";
   const db = $("drillBox"); if (db) db.style.display = isPractice() ? "" : "none";
   document.querySelectorAll("[data-drill]").forEach(c => c.classList.toggle("on", c.dataset.drill === practiceDrill));
@@ -2200,7 +2251,7 @@ const TUT = [
   ["规则7 · 战术提示 ","进圈壶（Draw）55–75%力度停进大本营；撞壶（Takeout）75–84%把对方壶撞走；守卫壶停在大本营前方保护自己的得分壶。最后一壶在你手里时，先想清楚：是稳稳进圈得分，还是冒险撞走对方的壶。"],
   ["AI难度","新手：误差大、常乱投。俱乐部（默认）：会进圈、会撞你的得分壶。精英：投前模拟很多条线路选最优，误差很小。传奇：几乎不失误，专打你的得分壶和守卫，贴圆心。打不过先降一档，赢了再升。"],
   ["趣味模式","经典4局4壶；闪电2局3壶得分翻倍、节奏快；混沌冰面更滑、弯曲翻倍；靶心红圈内计分壶算2分；守卫战守卫壶每只+1分。切换模式会重新开一局，规则以开赛卡片为准。"],
-  ["赛事与场馆","世锦赛/冬奥正式赛10局每队8壶，混双8局投5壶+预置1壶，大满贯多为8局；游戏缩短局数但保留标志规则。场馆冰面不同：札幌冰慢弯大，米兰冬奥馆冰快弯小，北京冰场稍快。"],
+  ["赛事与场馆","世锦赛/冬奥正式赛10局每队8壶，混双8局投5壶+预置1壶，大满贯多为8局；游戏缩短局数但保留标志规则。四个场馆长相和冰面都不同：江户茶屋标准冰，札幌雪原霜冰慢弯大，科尔蒂纳冬奥馆快冰弯小，北京冰立方气泡外墙稍快微弯。换场馆同等力度停点会变，看预计停点。"],
   ["双人/联机","同机双人：红蓝轮流操作。联机配对：WebRTC直连，交换配对码即可异地对打，房主红队客人蓝队。蓝牙网页版只能连外设、手机之间连不了，所以不用蓝牙。"],
   ["练习模式","趣味模式里选练习：进圈练贴圆心、撞壶练撞走蓝壶、守卫练停守卫区、自由8壶一轮。无限投、每壶反馈、统计成功率，先练手感再打AI。"]
 ];
