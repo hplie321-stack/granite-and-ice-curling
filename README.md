@@ -118,5 +118,7 @@ MIT — see `LICENSE`.
   stone), Grand Slam. Real formats are longer (10 ends team, 8 mixed
   doubles); the game shortens matches but keeps the defining rules.
 - Brush only animates while actually sweeping; intro card has a short
-  stone-slide animation. Watch real curling:
-  https://curlingchannel.tv and https://worldcurling.org
+  stone-slide animation. Watch real curling — paid live:
+  https://curlingchannel.tv (paid season pass); free:
+  https://www.youtube.com/@WorldCurling (free highlights/replays) and
+  https://worldcurling.org (free news/scores).
