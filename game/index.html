@@ -2559,7 +2559,7 @@ function setupDemo(kind) {
 /* ---------- main loop ---------- */
 let lastT = performance.now();
 function frame(now) {
-  
+  requestAnimationFrame(frame);
   const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now;
   if (!paused) {
     if (isTimed() && !demoFrozen && (phase === "aim" || phase === "charging" || phase === "moving")) {
