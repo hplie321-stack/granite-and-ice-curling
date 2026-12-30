@@ -63,6 +63,34 @@
   .card{ width:540px; max-width:88%; text-align:center; padding:34px 44px 30px; position:relative;
     background:var(--cream); border:4px solid var(--ink); box-shadow:10px 10px 0 var(--ink);
     animation:cardPop .38s cubic-bezier(.2,1.6,.4,1) both; }
+  /* intro animation: stone slides in, brush sweeps, house rings pulse */
+  #introAnim{ display:none; position:relative; height:118px; margin:6px 0 2px; overflow:hidden;
+    border:3.5px solid var(--ink); background:linear-gradient(#cdeffb 0 62%, #a9ddf5 62% 100%); }
+  #introAnim.show{ display:block; }
+  #introAnim .house{ position:absolute; right:26px; top:50%; width:104px; height:104px; transform:translateY(-50%);
+    border-radius:50%; background:radial-gradient(circle,#fff 0 12%,#e8382f 13% 34%,#fff 35% 58%,#1f6fd6 59% 100%);
+    border:3px solid var(--ink); animation:housePulse 1.6s ease-in-out infinite; }
+  @keyframes housePulse{ 0%,100%{ transform:translateY(-50%) scale(1);} 50%{ transform:translateY(-50%) scale(1.06);} }
+  #introAnim .stone{ position:absolute; left:8px; top:50%; width:46px; height:46px; margin-top:-23px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff, #dfe9f2 55%, #9fb4c6); border:3.5px solid var(--ink);
+    animation:stoneSlide 2.6s cubic-bezier(.25,.7,.3,1) infinite; }
+  #introAnim .stone::after{ content:""; position:absolute; left:7px; right:7px; top:11px; height:10px; border-radius:6px;
+    background:var(--red); border:2.5px solid var(--ink); }
+  @keyframes stoneSlide{ 0%{ left:6px; transform:rotate(0);} 55%{ left:calc(100% - 150px); transform:rotate(340deg);}
+    72%{ left:calc(100% - 138px); transform:rotate(360deg);} 88%,100%{ left:calc(100% - 138px); transform:rotate(360deg); opacity:1;} }
+  #introAnim .brushAnim{ position:absolute; top:38px; width:64px; height:14px; background:#12a5b8; border:3px solid var(--ink);
+    animation:brushSweep 2.6s ease-in-out infinite; }
+  #introAnim .brushAnim::before{ content:""; position:absolute; right:-34px; top:-30px; width:52px; height:7px;
+    background:#c98a4b; border:2.5px solid var(--ink); transform:rotate(-38deg); transform-origin:left center; }
+  @keyframes brushSweep{ 0%{ left:34px; transform:rotate(-8deg);} 25%{ left:120px; transform:rotate(10deg);}
+    50%{ left:210px; transform:rotate(-8deg);} 70%,100%{ left:calc(100% - 190px); transform:rotate(6deg);} }
+  #introAnim .trail{ position:absolute; left:20px; top:50%; height:5px; margin-top:16px; background:repeating-linear-gradient(90deg,var(--ink) 0 10px,transparent 10px 18px);
+    animation:trailGrow 2.6s ease-out infinite; }
+  @keyframes trailGrow{ 0%{ width:0; opacity:0;} 55%,100%{ width:calc(100% - 170px); opacity:.55;} }
+  #introAnim .introWord{ position:absolute; left:16px; bottom:8px; font-family:var(--disp); font-style:italic;
+    font-size:19px; color:var(--ink); text-shadow:2px 2px 0 var(--yellow); animation:wordPop 2.6s ease-in-out infinite; background:var(--yellow); border:2.5px solid var(--ink); padding:1px 8px; }
+  @keyframes wordPop{ 0%,45%{ transform:scale(.8) rotate(-4deg); opacity:.4;} 62%,100%{ transform:scale(1.08) rotate(-2deg); opacity:1;} }
+  @media (prefers-reduced-motion: reduce){ #introAnim *{ animation:none !important; } }
   .card::before{ content:"ドン！"; position:absolute; top:-26px; right:-14px; font-family:var(--disp);
     font-size:30px; color:var(--yellow); -webkit-text-stroke:2px var(--ink);
     text-shadow:3px 3px 0 var(--ink); transform:rotate(9deg); }
@@ -85,9 +113,9 @@
     transition:transform .1s ease, box-shadow .1s ease; }
   .btn:hover{ transform:translate(-2px,-2px) rotate(-1deg); box-shadow:8px 8px 0 var(--ink); }
   .btn:active{ transform:translate(4px,4px); box-shadow:2px 2px 0 var(--ink); }
-  aside{ flex:0 0 336px; display:flex; flex-direction:column; gap:9px; min-height:0; overflow:hidden; padding:2px 8px 8px 2px; }
+  aside{ flex:0 0 336px; display:flex; flex-direction:column; gap:9px; min-height:0; overflow-y:auto; overflow-x:hidden; padding:2px 8px 8px 2px; }
   .panel{ background:var(--cream); border:3.5px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
-    padding:10px 15px; position:relative; flex:0 1 auto; min-height:0; }
+    padding:10px 15px; position:relative; flex:0 0 auto; }
   aside .panel:nth-child(1){ transform:rotate(-.4deg); }
   aside .panel:nth-child(2){ transform:rotate(.35deg); }
   aside .panel:nth-child(3){ transform:rotate(-.3deg); }
@@ -141,8 +169,8 @@
   .chip:hover{ transform:translate(-1px,-2px) rotate(-1deg); box-shadow:4px 5px 0 var(--ink); }
   .chip.on{ background:var(--yellow); transform:rotate(-1.2deg); }
   .chip small{ display:block; font-size:9.5px; letter-spacing:.2em; margin-top:3px; text-transform:uppercase; opacity:.65; }
-  .diffrow{ display:flex; gap:8px; }
-  .controls{ display:flex; gap:10px; flex:0 0 auto; padding-right:6px; }
+  .diffrow{ display:flex; gap:8px; } .moderow{ flex-wrap:wrap; } .moderow .chip{ flex:1 1 30%; }
+  .controls{ display:flex; gap:8px; flex:0 0 auto; padding-right:6px; flex-wrap:wrap; } .controls .cbtn{ flex:1 1 30%; }
   .cbtn{ flex:1; cursor:pointer; font:inherit; font-family:var(--disp); font-size:11.5px; letter-spacing:.06em;
     text-transform:uppercase; padding:13px 4px; border:3.5px solid var(--ink); background:#fff; color:var(--ink);
     box-shadow:5px 5px 0 var(--ink); transition:transform .1s ease, box-shadow .1s ease; }
@@ -307,6 +335,32 @@
     #touchBar{display:flex;gap:7px;position:absolute;left:8px;right:8px;bottom:8px;z-index:6}
     #touchBar button{height:52px;min-height:52px;font-size:14px}
   }
+
+  /* v7 polish: fit 1600x1000 with no clipped sidebar/footer; opaque tutorial */
+  #tut{background-color:#f3e5c3;background-image:radial-gradient(rgba(22,22,28,.20) 1.4px,transparent 1.5px);background-size:12px 12px;z-index:1000;opacity:1}
+  @media (min-width:901px){
+    body{padding:6px 14px 6px;gap:5px}
+    .brand .mark{width:40px;height:40px} h1{font-size:26px} .subtitle{margin-top:4px}
+    .noren{height:13px} .stage{padding:2px 4px 3px} .stage b{font-size:12px}
+    main{gap:12px}
+    aside{flex-basis:322px;gap:6px;padding:2px 8px 4px 2px}
+    aside .panel{padding:6px 12px} .panel h3{margin-bottom:6px}
+    .team .dot{width:16px;height:16px;margin-bottom:2px} .team .total{font-size:24px}
+    .team .hammer{min-height:12px} table.ends{margin-top:5px;font-size:12.5px}
+    table.ends th,table.ends td{padding:1px 2px}
+    .status{font-size:14px;padding:6px 10px} .status-sub{font-size:12px;min-height:0;margin-top:4px}
+    .pips{margin-top:4px} .pip{width:15px;height:15px}
+    .meter-row{margin-top:6px} .spinrow{margin-top:7px} .chip{padding:4px 2px}
+    .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding-right:6px}
+    .cbtn{padding:8px 2px;font-size:10.5px;line-height:1.25}
+    footer .legend{font-size:11.5px;line-height:1.5}
+  }
+
+  @media (max-width:900px){
+    h1{font-size:16px;white-space:nowrap} .brand .mark{width:26px;height:26px}
+    .panel h3{letter-spacing:.12em} .code{white-space:nowrap} .team .name{white-space:nowrap}
+    .live-tag{display:none}
+  }
 </style>
 </head>
 <body>
@@ -337,10 +391,11 @@
 <main>
   <div class="rink-wrap">
     <canvas id="rink" width="1120" height="768"></canvas>
-    <div id="turnBanner" class="idle">🔴 你是红队 · 🔵 AI是蓝队</div>
-  <div id="touchBar"><button id="tL">←左弯</button><button id="t0">直线</button><button id="tR">右弯→</button><button id="touchThrow">按住蓄力<br>松手投壶</button><button id="touchSweep">按住扫冰🧹</button></div>
+    <div id="turnBanner" class="idle">● 你是红队 · ● AI是蓝队</div>
+  <div id="touchBar"><button id="tL">←左弯</button><button id="t0">直线</button><button id="tR">右弯→</button><button id="touchThrow">按住蓄力<br>松手投壶</button><button id="touchSweep">按住扫冰</button></div>
     <div class="overlay" id="overlay">
       <div class="card">
+        <div id="introAnim"><div class="trail"></div><div class="house"></div><div class="stone"></div><div class="brushAnim"></div><div class="introWord">开赛！</div></div>
         <div class="trophy" id="ovTrophy" style="display:none">Champion</div>
         <div class="kicker" id="ovKicker">End Complete</div>
         <h2 id="ovTitle">You score 2</h2>
@@ -348,32 +403,32 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v5</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v8</div>
       </div>
     </div>
   </div>
 
   <aside>
     <section class="panel">
-      <h3>记分牌 Scoreboard</h3><span class="live-tag">● LIVE</span>
+      <h3>① 记分牌 Scoreboard</h3><span class="live-tag">● LIVE</span>
       <div class="teams">
-        <div class="team you" id="teamYou"><div class="dot"></div><div class="name">你 YOU</div><span class="code red">🔴 红队</span><div class="total" id="totalYou">0</div><div class="hammer" id="hammerYou">HAMMER</div></div>
+        <div class="team you" id="teamYou"><div class="dot"></div><div class="name">你 YOU</div><span class="code red">RED 红队</span><div class="total" id="totalYou">0</div><div class="hammer" id="hammerYou">HAMMER</div></div>
         <div class="vs">VS</div>
-        <div class="team ai" id="teamAi"><div class="dot"></div><div class="name">AI对手</div><span class="code blu">🔵 蓝队</span><div class="total" id="totalAi">0</div><div class="hammer" id="hammerAi"></div></div>
+        <div class="team ai" id="teamAi"><div class="dot"></div><div class="name">AI对手</div><span class="code blu">BLU 蓝队</span><div class="total" id="totalAi">0</div><div class="hammer" id="hammerAi"></div></div>
       </div>
       <table class="ends" id="endsTable"></table>
     </section>
 
     <section class="panel">
-      <h3>实况吐槽 Live</h3><span class="deadpan"><b></b></span>
+      <h3>② 实况 Live</h3><span class="deadpan"><b></b></span>
       <div class="status" id="status">Your throw</div>
       <div class="status-sub" id="statusSub">喂喂，先瞄准。按住 <b>Space</b> 蓄力，松手投壶——别把茶杯一起扔出去。</div>
-      <div class="pips" id="pipsYou"><span class="lbl">🔴你</span></div>
-      <div class="pips" id="pipsAi"><span class="lbl">🔵AI</span></div>
+      <div class="pips" id="pipsYou"><span class="lbl">你</span></div>
+      <div class="pips" id="pipsAi"><span class="lbl">AI</span></div>
     </section>
 
     <section class="panel">
-      <h3>投壶 Delivery</h3>
+      <h3>③ 投壶 Delivery</h3>
       <div class="meter-row"><span class="mlabel">WEIGHT</span>
         <div class="meter"><div class="drawmark" title="Draw weight"></div><div class="fill" id="powerFill"></div></div>
         <span id="powerVal">0%</span></div>
@@ -389,16 +444,75 @@
     </section>
 
     <section class="panel">
-      <h3>对手 Opponent</h3>
+      <h3>④ AI难度 Difficulty</h3>
       <div class="diffrow">
-        <div class="chip" data-diff="0">Rookie<small>gentle</small></div>
-        <div class="chip on" data-diff="1">Club<small>steady</small></div>
-        <div class="chip" data-diff="2">Elite<small> ruthless</small></div>
+        <div class="chip" data-diff="0">新手<small>Rookie</small></div>
+        <div class="chip on" data-diff="1">俱乐部<small>Club</small></div>
+        <div class="chip" data-diff="2">精英<small>Elite</small></div>
+        <div class="chip" data-diff="3">传奇<small>Legend</small></div>
+      </div>
+      <h3 style="margin-top:12px">⑤ 趣味模式 Modes</h3>
+      <div class="diffrow moderow">
+        <div class="chip on" data-mode="classic">经典<small>4局·4壶</small></div>
+        <div class="chip" data-mode="blitz">闪电<small>2局·双倍分</small></div>
+        <div class="chip" data-mode="chaos">混沌冰面<small>弯曲翻倍</small></div>
+        <div class="chip" data-mode="target">靶心<small>红圈双倍</small></div>
+        <div class="chip" data-mode="guard">守卫战<small>守卫壶+1</small></div>
+        <div class="chip" data-mode="practice">练习<small>无限投·练手感</small></div>
+      </div>
+      <div id="modeHint" style="font-size:12px;line-height:1.5;margin-top:7px;opacity:.85"></div>
+      <div id="drillBox" style="display:none">
+        <h3 style="margin-top:10px">练习项目 Drill</h3>
+        <div class="diffrow moderow">
+          <div class="chip on" data-drill="draw">进圈<small>贴圆心</small></div>
+          <div class="chip" data-drill="takeout">撞壶<small>撞走蓝壶</small></div>
+          <div class="chip" data-drill="guard">守卫<small>停守卫区</small></div>
+          <div class="chip" data-drill="free">自由<small>8壶一轮</small></div>
+        </div>
+        <div id="practiceStats" style="font-size:12.5px;line-height:1.6;margin-top:7px;font-weight:800"></div>
+        <button class="cbtn" id="practiceReset" style="width:100%;margin-top:6px">清空重练</button>
+      </div>
+      <h3 style="margin-top:12px">⑥ 对手/联机 Opponent</h3>
+      <div class="diffrow">
+        <div class="chip on" data-opp="ai">AI对手</div>
+        <div class="chip" data-opp="local">同机双人</div>
+        <div class="chip" data-opp="online">联机配对</div>
+      </div>
+      <div id="onlineBox" style="display:none;margin-top:8px">
+        <div style="font-size:12px;line-height:1.55">联机用 WebRTC 直连（蓝牙网页版只能连外设、手机之间连不了，所以不用蓝牙）。
+        房主点「创建房间」把配对码发给朋友；朋友粘贴后点「加入」把回复码发回；房主粘贴回复码点「完成配对」。</div>
+        <textarea id="onlineCode" rows="3" style="width:100%;margin-top:6px;font-size:11px" placeholder="配对码粘贴到这里"></textarea>
+        <div class="diffrow" style="margin-top:6px">
+          <button class="cbtn" id="hostBtn">创建房间</button>
+          <button class="cbtn" id="joinBtn">加入</button>
+          <button class="cbtn" id="finishBtn">完成配对</button>
+        </div>
+        <div id="onlineStatus" style="font-size:12px;margin-top:6px;font-weight:800">未连接</div>
+      </div>
+      <h3 style="margin-top:12px">⑦ 场馆 Venue</h3>
+      <div class="diffrow moderow">
+        <div class="chip on" data-venue="edo">江户茶屋<small>标准冰</small></div>
+        <div class="chip" data-venue="sapporo">札幌雪原<small>冰慢·弯大</small></div>
+        <div class="chip" data-venue="milan">米兰冬奥馆<small>冰快·弯小</small></div>
+        <div class="chip" data-venue="beijing">北京冰场<small>冰稍快</small></div>
+      </div>
+      <h3 style="margin-top:12px">⑧ 赛事 Event</h3>
+      <div class="diffrow moderow">
+        <div class="chip on" data-event="edo">江户大赛<small>4局</small></div>
+        <div class="chip" data-event="worlds">世锦赛<small>淘汰赛制</small></div>
+        <div class="chip" data-event="olympics">冬奥会<small>米兰冰面</small></div>
+        <div class="chip" data-event="mixed">混双世锦赛<small>预置壶</small></div>
+        <div class="chip" data-event="slam">大满贯<small>3局短赛</small></div>
+      </div>
+      <div id="eventHint" style="font-size:12px;line-height:1.5;margin-top:7px;opacity:.85"></div>
+      <div style="font-size:12px;line-height:1.7;margin-top:8px;font-weight:800">
+        看真比赛：<a href="https://curlingchannel.tv" target="_blank" rel="noopener">The Curling Channel</a> ·
+        <a href="https://worldcurling.org" target="_blank" rel="noopener">World Curling 世界冰壶官网</a>
       </div>
     </section>
 
     <div class="controls">
-      <button class="cbtn light" id="tutBtn">📖 新手教程</button><button class="cbtn light" id="rulesBtn">🏆 完整规则</button><button class="cbtn light" id="easyBtn">简单模式：开</button><button class="cbtn light" id="pauseBtn">Pause</button>
+      <button class="cbtn light" id="tutBtn">新手教程</button><button class="cbtn light" id="rulesBtn">完整规则</button><button class="cbtn light" id="easyBtn">简单模式：开</button><button class="cbtn light" id="pauseBtn">Pause</button>
       <button class="cbtn light" id="muteBtn">Sound</button>
       <button class="cbtn" id="restartBtn">再来一局 New Match</button>
     </div>
@@ -412,7 +526,7 @@
 </div></div>
 
 <footer>
-  <div class="legend">🎯瞄准 鼠标/<kbd>↑</kbd><kbd>↓</kbd>微调 · 💪按住<kbd>空格</kbd>/鼠标蓄力松手投（55–75%进圈） · 🌀<kbd>Q</kbd>左弯 <kbd>W</kbd>直线 <kbd>E</kbd>右弯 · 🧹滑行时按住鼠标/<kbd>Shift</kbd>/<kbd>S</kbd>扫冰 · <kbd>P</kbd>暂停 <kbd>R</kbd>重开 <kbd>M</kbd>静音<br>📱手机：手指拖动瞄准 · 按住红色按钮蓄力松手投 · 滑行时按住扫冰按钮</div>
+  <div class="legend">瞄准 鼠标/方向键微调 · 按住<kbd>空格</kbd>/鼠标蓄力松手投（55–75%进圈） · <kbd>Q</kbd>左弯 <kbd>W</kbd>直线 <kbd>E</kbd>右弯 · 滑行时按住鼠标/<kbd>Shift</kbd>/<kbd>S</kbd>扫冰 · <kbd>P</kbd>暂停 <kbd>R</kbd>重开 <kbd>M</kbd>静音<br>手机：手指拖动瞄准 · 按住红色按钮蓄力松手投 · 滑行时按住扫冰按钮</div>
 </footer>
 
 <script>
@@ -435,7 +549,7 @@ const SHEET = { x: 34, y: 46, w: 1052, h: 676 };
 const MIDY = SHEET.y + SHEET.h / 2;                 // 340
 const HACK = { x: 128, y: MIDY };
 const HOUSE = { x: 884, y: MIDY, r: 132 };          // 12-foot ring
-const RINGS = [132, 88, 46, 17];
+const RINGS = [132, 92, 54, 24];   // 12ft blue / 8ft white / 4ft red / button white — four distinct rings
 const HOG_X = 618;                                  // far hog line
 const TEE_X = HOUSE.x;
 const BACK_X = HOUSE.x + 168;                       // back line
@@ -443,17 +557,78 @@ const STONE_R = 19;
 const FRICTION = 96;                                // px/s^2 on clean ice
 const SWEPT_FRICTION = 54;                          // px/s^2 while sweeping hard
 const CURL = 14;                                  // lateral accel from rotation
-const THROWS_PER_TEAM = 4;
+const THROWS_PER_TEAM = 4;   // classic defaults; modes override via modeCfg()
 const TOTAL_ENDS = 4;
+const MODES = {
+  classic:{ name:"经典", ends:4, throws:4, scoreMul:1, curlMul:1,   fricMul:1,    aiWait:1.15, chargeMul:1,
+            desc:"经典：4局，每方4壶，标准计分/后手/线规。" },
+  blitz:  { name:"闪电", ends:2, throws:3, scoreMul:2, curlMul:1,   fricMul:1,    aiWait:0.55, chargeMul:1.5,
+            desc:"闪电：只打2局、每方3壶，蓄力更快、AI出手更快，每局得分翻倍。打平加局。" },
+  chaos:  { name:"混沌冰面", ends:4, throws:4, scoreMul:1, curlMul:2.2, fricMul:0.78, aiWait:0.9, chargeMul:1.15,
+            desc:"混沌冰面：冰更滑（摩擦-22%）、弯曲翻倍多。虚线预计停点按混沌冰面算，照样可读。" },
+  target: { name:"靶心", ends:3, throws:4, scoreMul:1, curlMul:1,   fricMul:1,    aiWait:1.0, chargeMul:1, buttonDouble:true,
+            desc:"靶心：3局。计分壶停进红圈（4英尺圈）以内算2分，圈外计分壶算1分。贴圆心最值钱。" },
+  guard:  { name:"守卫战", ends:4, throws:4, scoreMul:1, curlMul:1,   fricMul:1,    aiWait:1.0, chargeMul:1, guardBonus:true,
+            desc:"守卫战：大本营照常计分，另外每局结束时，停在大本营正前方守卫区的壶，每只给主人+1分。守卫也能赢分，别乱撞。" },
+  practice:{ name:"练习", ends:1, throws:8, scoreMul:1, curlMul:1, fricMul:1, aiWait:0, chargeMul:1, practice:true,
+            desc:"练习模式：没有对手、没有比分压力，无限投。选项目：进圈贴圆心、撞壶撞走蓝壶、守卫停守卫区、自由8壶一轮。每壶给反馈和统计。" }
+};
+let gameMode = "classic";
+const VENUES = {
+  edo:     { name:"江户茶屋", fricMul:1,    curlMul:1,    ice:"#cdeffb", band:"#a9ddf5", paper:"#f3e5c3",
+             banner:"★ 江户冰上大赛 GRANITE & ICE — SHEET A ★",
+             boards:[["茶屋 ICE★COLA","#8a5a33","#fff6e0"],["GRANITE AIR 空运","#274156","#fff"],["江户电视台 MANGA TV","#e8382f","#fff"],["扫帚堂 PEBBLE","#fff6e0","#16161c"]] },
+  sapporo: { name:"札幌雪原", fricMul:1.08, curlMul:1.25, ice:"#e8f6ff", band:"#c4e6f7", paper:"#eef3f0",
+             banner:"★ 札幌雪原冰场 SAPPORO — SHEET B ★",
+             boards:[["北海道牛奶","#fff","#274156"],["雪祭 SNOW FEST","#146b7d","#fff"],["札幌拉面横丁","#e8382f","#fff"],["粉雪 POWDER","#fff6e0","#16161c"]] },
+  milan:   { name:"米兰冬奥馆", fricMul:0.93, curlMul:0.85, ice:"#d8f0ff", band:"#b7dcf5", paper:"#f0ead8",
+             banner:"★ 米兰冬奥冰壶馆 MILANO — SHEET A ★",
+             boards:[["MILANO 2026 冬奥","#274156","#ffd23f"],["意式浓缩 ESPRESSO","#5a3a22","#fff"],["大教堂 DUOMO","#fff","#16161c"],["时尚之都 FASHION","#e8382f","#fff"]] },
+  beijing: { name:"北京冰场", fricMul:0.97, curlMul:0.95, ice:"#d2efff", band:"#aedcf7", paper:"#f5ecd7",
+             banner:"★ 北京冰场 BEIJING — SHEET A ★",
+             boards:[["北京冰场","#b01f18","#ffd23f"],["冰雪运动","#146b7d","#fff"],["京味茶馆","#8a5a33","#fff6e0"],["GRANITE & ICE","#274156","#fff"]] }
+};
+let venue = "edo";
+const venueCfg = () => VENUES[venue];
+/* International-event presets. Real formats: Worlds/Olympics team = 10 ends,
+   8 stones/team; mixed doubles = 8 ends, 5 delivered + 1 pre-positioned each;
+   Grand Slam tour events commonly 8 ends. Game keeps short matches but keeps
+   the defining rules (mixed-doubles pre-positioned stones + no removal early). */
+const EVENTS = {
+  edo:     { name:"江户大赛", venue:null, desc:"江户大赛：4局淘汰之路（小组→八强→半决赛→决赛）。" },
+  worlds:  { name:"世锦赛", venue:"sapporo", ends:4, throws:4,
+             stages:["循环赛","八强战","半决赛","决赛"],
+             desc:"世锦赛：正式赛10局、每队8壶；本游戏缩为4局4壶，计分/后手/自由守卫规则一致。札幌冰面。" },
+  olympics:{ name:"冬奥会", venue:"milan", ends:4, throws:4,
+             stages:["循环赛","半决赛","铜牌赛","金牌赛"],
+             desc:"冬奥会：正式赛10局（混双8局）；本游戏缩为4局，米兰冬奥馆快冰面，弯曲更小、滑得更远。" },
+  mixed:   { name:"混双世锦赛", venue:"beijing", ends:4, throws:3, preplace:true,
+             stages:["循环赛","八强战","半决赛","决赛"],
+             desc:"混双：正式赛8局、每队投5壶+预置1壶；本游戏缩为4局投3壶+预置1壶。每局开局：后手方一壶预置大本营、对方一壶预置守卫区，前3个投出的壶不能把任何壶撞出局。" },
+  slam:    { name:"大满贯", venue:"edo", ends:3, throws:4,
+             stages:["八强战","半决赛","决赛"],
+             desc:"大满贯（巡回赛）：正式赛多为8局短赛制；本游戏3局决胜，节奏更快。" }
+};
+let gameEvent = "edo";
+const eventCfg = () => EVENTS[gameEvent];
+let opponent = "ai";            // ai | local (hotseat) | online (WebRTC)
+let onlineRole = null, peerConn = null, dataChan = null;
+const modeCfg = () => MODES[gameMode];
+const totalEnds = () => eventCfg().ends || modeCfg().ends;
+const throwsPerTeam = () => eventCfg().throws || modeCfg().throws;
+const fricBase = () => FRICTION * modeCfg().fricMul * venueCfg().fricMul;
+const sweptFric = () => SWEPT_FRICTION * modeCfg().fricMul * venueCfg().fricMul;
+const curlBase = () => CURL * modeCfg().curlMul * venueCfg().curlMul;
 
 const TEAMS = {
   you: { name: "You",      handle: "#e8382f", handleDark: "#b01f18", handleLight: "#ff7a5c" },
   ai:  { name: "AI Rival", handle: "#12a5b8", handleDark: "#0b6b78", handleLight: "#7fe0ea" }
 };
 const DIFFS = [
-  { name: "Rookie", angleErr: 0.030, powerErr: 0.085, takeout: 0.25 },
-  { name: "Club",   angleErr: 0.016, powerErr: 0.045, takeout: 0.55 },
-  { name: "Elite",  angleErr: 0.007, powerErr: 0.020, takeout: 0.85 }
+  { name: "新手 Rookie",   angleErr: 0.022, powerErr: 0.060, takeout: 0.45, search: 6,   smart: 0.25 },
+  { name: "俱乐部 Club",   angleErr: 0.010, powerErr: 0.028, takeout: 0.78, search: 28,  smart: 0.65 },
+  { name: "精英 Elite",    angleErr: 0.004, powerErr: 0.012, takeout: 0.95, search: 90,  smart: 0.92 },
+  { name: "传奇 Legend",   angleErr: 0.0015, powerErr: 0.005, takeout: 1.0, search: 220, smart: 1.0 }
 ];
 
 /* ---------- state ---------- */
@@ -467,9 +642,15 @@ let aimAngle = 0, power = 0, chargeDir = 1, spin = 0;
 let sweepPower = 0, lastMouse = null, mouse = { x: HOUSE.x, y: MIDY };
 let activeStone = null, aiTimer = 0, aiPlan = null;
 let message = "", messageUntil = 0;
-let difficulty = 0;
+let difficulty = 1;   // default Club — Rookie was far too weak
 let easyMode = true, sweepHold = false, chargeSource = null, chargePointerId = null, chargeStartedAt = 0;
 let countingIds = new Set();
+let preThrowStones = [];
+let lastSweepSend = 0;
+let practiceDrill = "draw";
+let practiceStats = { attempts: 0, success: 0, best: null };
+let lastPracticeMsg = "";
+const isPractice = () => !!modeCfg().practice;
 let confetti = [];
 const demo = new URLSearchParams(location.search).get("demo");
 
@@ -545,9 +726,11 @@ function setPhase(next){
   }
   phase = next; return true;
 }
-const isPlayerTurn = () => currentTeam() === "you" && (phase === "aim" || phase === "charging");
-const canSweep = () => phase === "moving" && !!activeStone && activeStone.team === "you";
-const isAiActing = () => phase === "aiWait" || (phase === "moving" && !!activeStone && activeStone.team === "ai");
+const isHumanTeam = t => t === "you" && opponent !== "online" || opponent === "local" && t === "ai" ||
+  opponent === "online" && ((onlineRole === "host" && t === "you") || (onlineRole === "guest" && t === "ai"));
+const isPlayerTurn = () => isHumanTeam(currentTeam()) && (phase === "aim" || phase === "charging");
+const canSweep = () => phase === "moving" && !!activeStone && isHumanTeam(activeStone.team);
+const isAiActing = () => opponent === "ai" && (phase === "aiWait" || (phase === "moving" && !!activeStone && activeStone.team === "ai"));
 function stonesLeft(team) {
   let left = 0;
   for (let i = throwIndex; i < order.length; i++) if (order[i] === team) left++;
@@ -561,29 +744,70 @@ function makeStone(x, y, team, sp) {
 /* ---------- match flow ---------- */
 function buildOrder() {
   order = [];
+  if (isPractice()) { for (let i = 0; i < throwsPerTeam(); i++) order.push("you"); return; }
   const first = other(hammer);               // non-hammer throws first, hammer last
-  for (let i = 0; i < THROWS_PER_TEAM * 2; i++) order.push(i % 2 === 0 ? first : hammer);
+  for (let i = 0; i < throwsPerTeam() * 2; i++) order.push(i % 2 === 0 ? first : hammer);
 }
 const STAGES = ["Round Robin", "Quarterfinal", "Semifinal", "Final"];
-function stageName(e) { return e > TOTAL_ENDS ? "Extra End" : STAGES[e - 1]; }
+function stageName(e) { if (e > totalEnds()) return "Extra End 加局"; const st = eventCfg().stages; return st ? st[Math.min(e - 1, st.length - 1)] : (totalEnds() === 4 ? STAGES[e - 1] : "第" + e + "局"); }
 function startMatch() {
   end = 1; hammer = "you"; scores = { you: [], ai: [] };
   countingIds.clear(); confetti = [];
   stones = []; sweepMarks = []; throwIndex = 0; activeStone = null; buildOrder();
   setPhase("intro");
-  say("江户冰上大赛，开幕。", "四局定金牌。解说先声明：本台预算只够买一壶茶，比赛请认真打。");
+  say("江户冰上大赛，开幕。", modeCfg().name + "模式 · " + totalEnds() + "局定胜负。解说先声明：本台预算只够买一壶茶，比赛请认真打。");
   showOverlay({
     trophy: false, kicker: "★ 江户冰上大赛 · 对阵表 ★",
     title: "Match Card 对阵",
     vs: true,
-    text: "夺金之路：小组赛→八强→半决赛→决赛。后手先归红队。输了没有安慰奖，只有凉掉的茶。",
+    text: modeCfg().desc + (isPractice() ? " 选好练习项目点开赛。" : " AI难度：" + DIFFS[difficulty].name + "。后手先归红队。输了没有安慰奖，只有凉掉的茶。"),
     btn: "开赛 Start →"
   });
   refreshUI();
 }
+function setupPracticeAttempt() {
+  if (practiceDrill === "takeout") {
+    const target = makeStone(HOUSE.x - 10, MIDY, "ai", 0); target.id = "practice-target";
+    stones.push(target);
+  }
+}
+function practiceFeedback(thrown) {
+  practiceStats.attempts++;
+  let ok = false, msg = "";
+  const d = thrown ? dist(thrown, HOUSE) : 9999;
+  if (practiceDrill === "takeout") {
+    ok = !stones.some(o => o.id === "practice-target" && dist(o, HOUSE) <= HOUSE.r + STONE_R);
+    msg = ok ? "撞走了！蓝壶已不在大本营" : "蓝壶还在圈里，再大力一点（75–84%）";
+  } else if (practiceDrill === "guard") {
+    ok = !!thrown && thrown.x >= HOG_X - STONE_R && thrown.x < HOUSE.x - HOUSE.r - STONE_R && Math.abs(thrown.y - MIDY) <= HOUSE.r;
+    msg = ok ? "守卫到位，停在守卫区" : "没停进守卫区：太轻没过线，太重进圈了";
+  } else {
+    ok = !!thrown && d <= HOUSE.r + STONE_R;
+    if (thrown && (practiceStats.best === null || d < practiceStats.best)) practiceStats.best = Math.round(d);
+    msg = !thrown ? "壶出界/没过线" : d <= RINGS[3] + STONE_R ? "贴圆心！完美一壶" :
+          d <= RINGS[2] + STONE_R ? "进红圈，很准" : ok ? "进圈了，离圆心 " + Math.round(d) : "没进圈，离圆心 " + Math.round(d);
+  }
+  if (ok) practiceStats.success++;
+  const rate = Math.round(practiceStats.success / practiceStats.attempts * 100);
+  lastPracticeMsg = msg;
+  say("练习反馈：" + msg, "已投 " + practiceStats.attempts + " 壶 · 成功 " + practiceStats.success +
+      "（" + rate + "%）" + (practiceStats.best !== null ? " · 最近离圆心 " + practiceStats.best : "") + "。继续投，练到手熟。");
+  const el = $("practiceStats");
+  if (el) el.textContent = "已投 " + practiceStats.attempts + " · 成功 " + practiceStats.success + "（" + rate + "%）" +
+    (practiceStats.best !== null ? " · 最佳距离 " + practiceStats.best : "");
+}
 function startEnd() {
   stones = []; sweepMarks = []; throwIndex = 0; activeStone = null;
-  countingIds.clear(); hideOverlay(); buildOrder(); beginTurn();
+  countingIds.clear(); hideOverlay(); buildOrder();
+  if (isPractice()) setupPracticeAttempt();
+  else if (eventCfg().preplace) {
+    // mixed doubles: hammer team's stone pre-positioned in house (back of
+    // 4-foot), other team's stone pre-positioned as centre guard
+    const houseStone = makeStone(HOUSE.x + RINGS[2] - STONE_R, MIDY, hammer, 0);
+    const guardStone = makeStone((HOG_X + HOUSE.x - HOUSE.r) / 2, MIDY, other(hammer), 0);
+    stones.push(houseStone, guardStone);
+  }
+  beginTurn();
   refreshUI();
 }
 function beginTurn() {
@@ -592,12 +816,16 @@ function beginTurn() {
   if (throwIndex >= order.length) { finishEnd(); return; }
   const team = currentTeam();
   const last = throwIndex === order.length - 1;
-  if (team === "you") {
+  if (isHumanTeam(team)) {
     setPhase("aim"); aimAngle = Math.atan2(HOUSE.y - HACK.y, HOUSE.x - HACK.x);
-    say(last ? "最后一壶，后手在你。喂，这球是认真的吗" : "轮到你了。别紧张，冰不会跑",
-        "①鼠标瞄准（↑↓微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力到55–75%松手。虚线圈=预计停点。");
+    const who = team === "you" ? "红队" : "蓝队";
+    say(isPractice() && lastPracticeMsg ? "上一壶：" + lastPracticeMsg + "。继续练" : last ? "最后一壶，后手在" + who + "。喂，这球是认真的吗" : "轮到" + who + "了。别紧张，冰不会跑",
+        "①鼠标瞄准（方向键微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力到55–75%松手。虚线圈=预计停点。");
+  } else if (opponent === "online") {
+    setPhase("aiWait"); aiPlan = null;
+    say("等联机对手投壶…", "对方投出后壶会自动同步到你的冰面。");
   } else {
-    setPhase("aiWait"); aiTimer = 1.15; aiPlan = planAiThrow();
+    setPhase("aiWait"); aiTimer = modeCfg().aiWait; aiPlan = planAiThrow();
     say(last ? "对手握后手。它那张脸，毫无波动" : "对手在读冰。读了半天，冰也没说话",
         "盯着它的线路。等你的壶滑起来，猛刷鼠标扫冰——扫帚也是武器。");
   }
@@ -605,50 +833,131 @@ function beginTurn() {
 }
 function deliver(team, angle, speed, sp) {
   if (!demoFrozen) {
-    if (team === "you" && phase !== "charging") return;   // player: only on intentional release
-    if (team === "ai" && phase !== "aiWait") return;      // AI: only from its waiting state
+    if (isHumanTeam(team) && phase !== "charging") return; // human: only on intentional release
+    if (!isHumanTeam(team) && phase !== "aiWait") return;  // AI / remote: only from waiting state
   }
+  preThrowStones = stones.map(o => ({ id: o.id, x: o.x, y: o.y, team: o.team, spin: o.spin }));
   const s = makeStone(HACK.x, HACK.y, team, sp);
   s.vx = Math.cos(angle) * speed; s.vy = Math.sin(angle) * speed;
   stones.push(s); activeStone = s; setPhase("moving"); sweepPower = 0;
-  say(team === "you" ? "出去了！扫！扫出火星子！" : "对手的壶在滑。嗯，就这么滑着",
-      team === "you" ? "按住<b>鼠标/Shift/S</b>扫冰（或快速刷鼠标）：壶走得更远更直。"
+  say(isHumanTeam(team) ? "出去了！扫！扫出火星子！" : "对手的壶在滑。嗯，就这么滑着",
+      isHumanTeam(team) ? "按住<b>鼠标/Shift/S</b>扫冰（或快速刷鼠标）：壶走得更远更直。"
                      : "不许扫对手的壶。忍住，记下它的力度，下一壶还回去。");
   sfx.release(); refreshUI();
 }
 function playerRelease() {
-  if (phase !== "charging" || currentTeam() !== "you") return;
+  if (phase !== "charging" || !isHumanTeam(currentTeam())) return;
   const speed = 205 + power * 2.55;          // ~67% = draw to the button
-  deliver("you", aimAngle, speed, spin);
+  if (opponent === "online") netSend({ t: "throw", team: currentTeam(), angle: aimAngle, power, spin });
+  deliver(currentTeam(), aimAngle, speed, spin);
   power = 0;
 }
 
 /* ---------- AI ---------- */
+/* Strong AI: before throwing it simulates many candidate lines
+   (draw / takeout / guard / freeze) with the same friction, curl and
+   collision model as the real game, scores the resulting position,
+   and plays the best one it found. Difficulty = how many lines it
+   searches, how often it picks the best, and its execution error.
+   Rookie searches few lines and often picks a mediocre one;
+   Legend searches hundreds and executes almost perfectly. */
+function simulateThrow(angle, speed, sp) {
+  const sim = stones.map(o => ({ x: o.x, y: o.y, vx: 0, vy: 0, team: o.team, spin: o.spin }));
+  sim.push({ x: HACK.x, y: HACK.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, team: "ai", spin: sp });
+  const h = 1 / 120;
+  for (let step = 0; step < 1500; step++) {
+    let anyMoving = false;
+    for (const o of sim) {
+      const v = Math.hypot(o.vx, o.vy);
+      if (v <= 2.5) { o.vx = 0; o.vy = 0; continue; }
+      anyMoving = true;
+      const curlAmt = o.spin * curlBase() * clamp(v / 330, 0, 1);
+      const px = -o.vy / v, py = o.vx / v;
+      o.vx += px * curlAmt * h; o.vy += py * curlAmt * h;
+      const ns = Math.max(0, v - fricBase() * h), cur = Math.hypot(o.vx, o.vy);
+      o.vx *= ns / cur; o.vy *= ns / cur;
+      o.x += o.vx * h; o.y += o.vy * h;
+    }
+    for (let i = 0; i < sim.length; i++) for (let j = i + 1; j < sim.length; j++) {
+      const a = sim[i], b = sim[j];
+      const dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy), min = STONE_R * 2;
+      if (dd === 0 || dd >= min) continue;
+      const nx = dx / dd, ny = dy / dd, overlap = (min - dd) / 2;
+      a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
+      const rvn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (rvn >= 0) continue;
+      const impulse = -(1 + 0.94) * rvn / 2;
+      a.vx -= impulse * nx; a.vy -= impulse * ny;
+      b.vx += impulse * nx; b.vy += impulse * ny;
+      b.spin += a.spin * 0.25;
+    }
+    if (!anyMoving) break;
+  }
+  // same removal rules as settleThrow: out of bounds / short of hog line
+  return sim.filter(o => o.y >= SHEET.y - 6 && o.y <= SHEET.y + SHEET.h + 6 &&
+                         o.x <= BACK_X + STONE_R && o.x >= HOG_X - STONE_R);
+}
+function evaluatePosition(sim) {
+  const inHouse = sim.filter(o => dist(o, HOUSE) <= HOUSE.r + STONE_R)
+                     .sort((a, b) => dist(a, HOUSE) - dist(b, HOUSE));
+  let value = 0;
+  if (inHouse.length) {
+    const winner = inHouse[0].team;
+    let pts = 0;
+    for (const o of inHouse) {
+      if (o.team !== winner) break;
+      pts += modeCfg().buttonDouble && dist(o, HOUSE) <= RINGS[2] + STONE_R ? 2 : 1;
+    }
+    value += (winner === "ai" ? 1 : -1) * pts * 100 * modeCfg().scoreMul;
+    value += (winner === "ai" ? 1 : -1) * (60 - Math.min(60, dist(inHouse[0], HOUSE))) * 0.6;
+  }
+  for (const o of sim) {
+    const dHouse = dist(o, HOUSE);
+    if (dHouse <= HOUSE.r + STONE_R)
+      value += (o.team === "ai" ? 1 : -1) * (26 - dHouse * 0.14);       // stones in house
+    else if (o.x < HOUSE.x - HOUSE.r - STONE_R && Math.abs(o.y - MIDY) <= HOUSE.r)
+      value += (o.team === "ai" ? 1 : -1) * (modeCfg().guardBonus ? 95 : 9); // guard
+  }
+  return value;
+}
 function planAiThrow() {
   const d = DIFFS[difficulty];
-  const inHouse = stones.filter(s => dist(s, HOUSE) <= HOUSE.r + STONE_R);
-  const yours = inHouse.filter(s => s.team === "you").sort((a, b) => dist(a, HOUSE) - dist(b, HOUSE));
-  const mine  = inHouse.filter(s => s.team === "ai").sort((a, b) => dist(a, HOUSE) - dist(b, HOUSE));
-  const iAmShot = mine.length && (!yours.length || dist(mine[0], HOUSE) < dist(yours[0], HOUSE));
-  let target, kind;
-  if (yours.length && !iAmShot && Math.random() < d.takeout) {
-    target = { x: yours[0].x, y: yours[0].y }; kind = "takeout";
-  } else if (mine.length && iAmShot && Math.random() < 0.6) {
-    target = { x: HOUSE.x - 118, y: MIDY + (mine[0].y > MIDY ? -34 : 34) }; kind = "guard";
-  } else {
-    target = { x: HOUSE.x + (Math.random() - 0.5) * 36, y: HOUSE.y + (Math.random() - 0.5) * 56 };
-    kind = "draw";
+  const candidates = [];
+  const addTarget = (tx, ty, speedMul, kind) => {
+    for (const sp of [-1, 0, 1]) {
+      const travel = Math.hypot(tx - HACK.x, ty - HACK.y);
+      const speed = Math.sqrt(2 * fricBase() * travel) * speedMul;
+      const drift = sp * 44 * modeCfg().curlMul * venueCfg().curlMul * (speed / 380);
+      const angle = Math.atan2(ty - drift - HACK.y, tx - HACK.x);
+      candidates.push({ angle, speed, spin: sp, kind });
+    }
+  };
+  // draws: grid over the house, denser near the button
+  for (const dx of [-70, -40, -15, 0, 15, 40, 70])
+    for (const dy of [-80, -50, -25, 0, 25, 50, 80])
+      addTarget(HOUSE.x + dx, HOUSE.y + dy, 1.0, "draw");
+  // takeouts / peels on every player stone in play, several weights
+  for (const o of stones.filter(o => o.team === "you")) {
+    for (const mul of [1.07, 1.15, 1.26]) addTarget(o.x, o.y, mul, "takeout");
+    addTarget(o.x - STONE_R * 2 - 4, o.y, 1.0, "freeze");   // freeze in front of it
   }
-  const sp = Math.random() < 0.5 ? -1 : 1;
-  const travel = Math.hypot(target.x - HACK.x, target.y - HACK.y);
-  // speed to arrive: draws stop at target, takeouts arrive with pace
-  let speed = Math.sqrt(2 * FRICTION * travel) * (kind === "takeout" ? 1.16 : 1.0);
-  // aim off to allow for curl (stone drifts toward spin side)
-  const drift = sp * 44;
-  let angle = Math.atan2(target.y - drift - HACK.y, target.x - HACK.x);
-  angle += (Math.random() + Math.random() - 1) * d.angleErr;
-  speed *= 1 + (Math.random() + Math.random() - 1) * d.powerErr;
-  return { angle, speed, spin: sp, kind };
+  // guards in front of the house
+  for (const gx of [HOUSE.x - 165, HOUSE.x - 140])
+    for (const gy of [-70, -35, 0, 35, 70]) addTarget(gx, MIDY + gy, 1.0, "guard");
+
+  // search a difficulty-sized subset, keep the best lines found
+  const pool = candidates.slice();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const searched = pool.slice(0, Math.min(d.search, pool.length))
+    .map(c => ({ ...c, value: evaluatePosition(simulateThrow(c.angle, c.speed, c.spin)) }))
+    .sort((a, b) => b.value - a.value);
+  // smart < 1: sometimes settle for a worse line (that's the weakness)
+  let pick = searched[0];
+  if (Math.random() > d.smart && searched.length > 4)
+    pick = searched[Math.floor(Math.random() * Math.min(searched.length, 12))];
+  const angle = pick.angle + (Math.random() + Math.random() - 1) * d.angleErr;
+  const speed = pick.speed * (1 + (Math.random() + Math.random() - 1) * d.powerErr);
+  return { angle, speed, spin: pick.spin, kind: pick.kind };
 }
 
 /* ---------- physics ---------- */
@@ -658,10 +967,10 @@ function stepPhysics(dt) {
     for (const s of stones) {
       const sp = Math.hypot(s.vx, s.vy);
       if (sp <= 0) continue;
-      const sweeping = s === activeStone && s.team === "you" && sweepPower > 0.12;
-      const fric = sweeping ? FRICTION - (FRICTION - SWEPT_FRICTION) * sweepPower : FRICTION;
+      const sweeping = s === activeStone && sweepPower > 0.12 && (isHumanTeam(s.team) || opponent === "online");
+      const fric = sweeping ? fricBase() - (fricBase() - sweptFric()) * sweepPower : fricBase();
       // curl: lateral acceleration, reduced while sweeping
-      const curlAmt = s.spin * CURL * clamp(sp / 330, 0, 1) * (sweeping ? 1 - 0.65 * sweepPower : 1);
+      const curlAmt = s.spin * curlBase() * clamp(sp / 330, 0, 1) * (sweeping ? 1 - 0.65 * sweepPower : 1);
       const px = -s.vy / sp, py = s.vx / sp;
       s.vx += px * curlAmt * h; s.vy += py * curlAmt * h;
       const ns = Math.max(0, sp - fric * h);
@@ -690,8 +999,8 @@ function stepPhysics(dt) {
   if (activeStone && Math.hypot(activeStone.vx, activeStone.vy) > 4) {
     activeStone.trail.push({ x: activeStone.x, y: activeStone.y });
     if (activeStone.trail.length > 220) activeStone.trail.shift();
-    if (activeStone.team === "you" && sweepPower > 0.12) {
-      sweepMarks.push({ x: activeStone.x + 26, y: activeStone.y, w: 30 + sweepPower * 26, a: 0.16 + sweepPower * 0.3 });
+    if ((isHumanTeam(activeStone.team) || opponent === "online") && sweepPower > 0.12) {
+      sweepMarks.push({ x: activeStone.x + 26, y: activeStone.y, w: 34 + sweepPower * 30, a: 0.30 + sweepPower * 0.45 });
       if (sweepMarks.length > 400) sweepMarks.shift();
       if (Math.random() < 0.3) sfx.sweep();
     }
@@ -707,6 +1016,24 @@ function stepPhysics(dt) {
 }
 function settleThrow() {
   if (phase !== "moving") return;  // settle exactly once per throw
+  if (eventCfg().preplace && throwIndex < 3) {
+    // mixed doubles: no stone may be removed before the 4th delivered stone
+    for (const pre of preThrowStones)
+      if (!stones.some(o => o.id === pre.id)) {
+        const restored = makeStone(pre.x, pre.y, pre.team, pre.spin); restored.id = pre.id;
+        stones.push(restored); flash("混双规则：前3壶不能撞出局，壶已放回");
+      }
+  }
+  if (isPractice()) {
+    const thrown = activeStone && stones.includes(activeStone) && activeStone.x >= HOG_X - STONE_R ? activeStone : null;
+    stones = stones.filter(o => o.x >= HOG_X - STONE_R);
+    practiceFeedback(thrown && stones.includes(thrown) ? thrown : null);
+    activeStone = null; sweepPower = 0; throwIndex++;
+    if (practiceDrill === "free" && throwIndex < order.length) { beginTurn(); return; }
+    // drills repeat single-shot; free resets after 8
+    stones = []; sweepMarks = []; throwIndex = 0; buildOrder(); setupPracticeAttempt(); beginTurn();
+    return;
+  }
   // hog-line rule (simplified, self-consistent): a stone that stops
   // short of the far hog line is removed; guards live beyond it.
   const before = stones.length;
@@ -715,25 +1042,38 @@ function settleThrow() {
   activeStone = null; sweepPower = 0;
   throwIndex++;
   if (throwIndex >= order.length) finishEnd(); else beginTurn();
+  if (opponent === "online" && onlineRole === "host") netSend({ t: "sync", state: netState() });
+}
+function guardCount(team) {
+  // guard zone: past hog line, in front of house, within house width
+  return stones.filter(s => s.team === team && s.x >= HOG_X - STONE_R &&
+    s.x < HOUSE.x - HOUSE.r - STONE_R && Math.abs(s.y - MIDY) <= HOUSE.r).length;
 }
 function scoreEnd() {
   const inHouse = stones.filter(s => dist(s, HOUSE) <= HOUSE.r + STONE_R)
                         .sort((a, b) => dist(a, HOUSE) - dist(b, HOUSE));
-  if (!inHouse.length) return { team: null, points: 0, counting: [] };
+  const guardYou = modeCfg().guardBonus ? guardCount("you") : 0;
+  const guardAi  = modeCfg().guardBonus ? guardCount("ai") : 0;
+  if (!inHouse.length) return { team: null, points: 0, counting: [], guardYou, guardAi };
   const winner = inHouse[0].team;
   const counting = [];
   for (const s of inHouse) { if (s.team === winner) counting.push(s); else break; }
-  return { team: winner, points: counting.length, counting };
+  let points = counting.length;
+  if (modeCfg().buttonDouble)
+    points = counting.reduce((sum, s) => sum + (dist(s, HOUSE) <= RINGS[2] + STONE_R ? 2 : 1), 0);
+  return { team: winner, points, counting, guardYou, guardAi };
 }
 function finishEnd() {
   const res = scoreEnd();
-  scores.you[end - 1] = res.team === "you" ? res.points : 0;
-  scores.ai[end - 1]  = res.team === "ai"  ? res.points : 0;
+  const gainedYou = (res.team === "you" ? res.points * modeCfg().scoreMul : 0) + res.guardYou;
+  const gainedAi  = (res.team === "ai"  ? res.points * modeCfg().scoreMul : 0) + res.guardAi;
+  scores.you[end - 1] = gainedYou;
+  scores.ai[end - 1]  = gainedAi;
   countingIds = new Set(res.counting.map(s => s.id));
   const tied = total("you") === total("ai");
-  const matchOver = end >= TOTAL_ENDS && !tied;
-  // hammer: scoring team gives it up; blank end keeps it
-  if (res.team) hammer = other(res.team);
+  const matchOver = end >= totalEnds() && !tied;
+  // hammer: team that gained more this end gives it up; level end keeps it
+  if (gainedYou !== gainedAi) hammer = gainedYou > gainedAi ? "ai" : "you";
   if (matchOver) {
     setPhase("final");
     const youWin = total("you") > total("ai");
@@ -756,14 +1096,16 @@ function finishEnd() {
     say(youWin ? "冠军。茶，热的，归你了" : "输了。茶凉了，自己热去", "最终比分 " + total("you") + " — " + total("ai") + "。按 <b>R</b> 再来一局，不服就打回来。");
   } else {
     setPhase("endScore");
-    const extra = end >= TOTAL_ENDS && tied;
+    const extra = end >= totalEnds() && tied;
     showOverlay({
       trophy: false,
       kicker: extra ? "Tied — Extra End" : stageName(end) + " Complete",
-      title: res.team ? (res.team === "you" ? "You score " + res.points : "AI Rival scores " + res.points)
-                      : "Blank end — no score",
-      text: (res.team ? "Closest to the button takes it: " + res.points + " counting stone" + (res.points > 1 ? "s" : "") + " (ringed in gold). "
-                      : "No stone in the house. ") +
+      title: "本局得分 +" + gainedYou + " — +" + gainedAi,
+      text: (res.team ? (res.team === "you" ? "你的壶离圆心最近" : "AI的壶离圆心最近") + "，计分壶已圈金边" +
+              (modeCfg().scoreMul > 1 ? "，闪电模式翻倍" : "") +
+              (modeCfg().buttonDouble ? "，红圈内计分壶算2分" : "") + "。 "
+                      : "大本营里没有壶。 ") +
+            (modeCfg().guardBonus ? "守卫壶奖励：你+" + res.guardYou + "，AI+" + res.guardAi + "。 " : "") +
             (extra ? "Dead level — one extra end decides the gold medal. "
                    : "Advancing to the " + stageName(end + 1) + ". Hammer: " + (hammer === "you" ? "RED (You)" : "BLU (AI Rival)") + "."),
       btn: extra ? "Play the Extra End →" : "Start the " + stageName(end + 1) + " →"
@@ -781,6 +1123,7 @@ function showOverlay(o) {
   $("ovKicker").textContent = o.kicker;
   $("ovTitle").textContent = o.title;
   $("ovScore").innerHTML = '<span class="r">' + total("you") + '</span> — <span class="t">' + total("ai") + "</span>";
+  $("introAnim").classList.toggle("show", !!o.vs);
   const vsEl = $("ovVs");
   if (o.vs) {
     vsEl.style.display = "flex";
@@ -819,6 +1162,10 @@ function ovBtnGo(e) {
   ovBtnLock = now;
   if (e) { e.preventDefault(); e.stopPropagation(); }
   ensureAudio();
+  if (opponent === "online" && phase === "intro" && (!dataChan || dataChan.readyState !== "open")) {
+    flash("联机还没连上，先完成配对"); netStatus("未连接：先完成配对再开赛"); return;
+  }
+  if (opponent === "online" && e && e.isTrusted) netSend({ t: "next" });
   if (phase === "final") startMatch();
   else if (phase === "intro") startEnd();
   else if (phase === "endScore") { end++; startEnd(); }
@@ -912,14 +1259,14 @@ function sparkle(x, y, r, color) {
 
 function drawSheet(now) {
   /* paper surround with screentone */
-  ctx.fillStyle = "#f3e5c3"; ctx.fillRect(0, 0, W, H); /* washi */
+  ctx.fillStyle = venueCfg().paper; ctx.fillRect(0, 0, W, H); /* washi */
   ctx.fillStyle = screenTone("rgba(22,22,28,.20)", 9, 1.5); ctx.fillRect(0, 0, W, H);
   /* top banner: black bar, white manga lettering */
   ctx.fillStyle = INK; ctx.fillRect(0, 0, W, 34);
   ctx.fillStyle = "#ffd23f"; ctx.fillRect(0, 34, W, 5);
   ctx.fillStyle = "#fffdf4"; ctx.textAlign = "center";
   ctx.font = "900 italic 16px 'Arial Black',sans-serif";
-  ctx.fillText("★ 江户冰上大赛 GRANITE & ICE — SHEET A ★", W / 2, 23);
+  ctx.fillText(venueCfg().banner, W / 2, 23);
   /* broadcast LIVE bug, top-left of the banner */
   ctx.fillStyle = "#e8382f"; ctx.fillRect(12, 6, 74, 22);
   ctx.strokeStyle = "#fffdf4"; ctx.lineWidth = 2.4; ctx.strokeRect(12, 6, 74, 22);
@@ -930,8 +1277,7 @@ function drawSheet(now) {
   ctx.fillText(stageName(end).toUpperCase(), W - 14, 22);
   ctx.textAlign = "center";
   /* arena ad boards along the bottom (fictional manga sponsors) */
-  const boards = [["茶屋 ICE★COLA", "#8a5a33", "#fff6e0"], ["GRANITE AIR 空运", "#274156", "#fff"],
-                  ["江户电视台 MANGA TV", "#e8382f", "#fff"], ["扫帚堂 PEBBLE", "#fff6e0", INK]];
+const boards = venueCfg().boards;
   let bx = SHEET.x;
   const bw = [252, 252, 300, 232];
   boards.forEach((b, i) => {
@@ -944,9 +1290,9 @@ function drawSheet(now) {
   /* ice: flat cel sky-blue with hard shade bands (anime background) */
   ctx.save();
   ctx.beginPath(); ctx.rect(SHEET.x, SHEET.y, SHEET.w, SHEET.h); ctx.clip();
-  ctx.fillStyle = "#cdeffb"; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
+  ctx.fillStyle = venueCfg().ice; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
   for (let i = 0; i < 6; i++) {
-    if (i % 2) { ctx.fillStyle = "#a9ddf5"; ctx.fillRect(SHEET.x, SHEET.y + i * SHEET.h / 6, SHEET.w, SHEET.h / 6); }
+    if (i % 2) { ctx.fillStyle = venueCfg().band; ctx.fillRect(SHEET.x, SHEET.y + i * SHEET.h / 6, SHEET.w, SHEET.h / 6); }
   }
   /* diagonal cel shine: two flat white slashes with ink edges */
   for (const [sx, sw] of [[210, 120], [430, 46]]) {
@@ -977,7 +1323,9 @@ function drawSheet(now) {
   for (const m of sweepMarks) {
     ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1.8, 0.55);
     ctx.beginPath(); ctx.arc(0, 0, m.w, 0, 7);
-    ctx.fillStyle = "rgba(255,255,255," + (m.a * 0.85) + ")"; ctx.fill(); ctx.restore();
+    ctx.fillStyle = "rgba(18,165,184," + (m.a * 0.55) + ")"; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, m.w * 0.62, 0, 7);
+    ctx.fillStyle = "rgba(255,255,255," + Math.min(0.92, m.a + 0.25) + ")"; ctx.fill(); ctx.restore();
     ctx.strokeStyle = "rgba(22,22,28," + (m.a * 0.55) + ")"; ctx.lineWidth = 1.6;
     for (let k = -2; k <= 2; k++) {
       ctx.beginPath(); ctx.moveTo(m.x - m.w * 1.3, m.y + k * 6);
@@ -1039,7 +1387,7 @@ function drawHouse(now) {
     ctx.restore();
     inkCircle(HOUSE.x, HOUSE.y, RINGS[i], null, i === 0 ? 5 : 4, 20 + i);
   }
-  inkCircle(HOUSE.x, HOUSE.y, 7, INK, 3, 31);
+  inkCircle(HOUSE.x, HOUSE.y, 8, INK, 3, 31);
   ctx.fillStyle = "#fffdf4"; ctx.beginPath(); ctx.arc(HOUSE.x - 2, HOUSE.y - 2, 2, 0, 7); ctx.fill();
   /* sparkles around the house, twinkling in steps like anime */
   const tw = Math.floor(now / 420) % 2;
@@ -1100,7 +1448,7 @@ function drawStone(s, ghost) {
   /* identity label on every stone: red = you, blue/teal = AI */
   ctx.save();
   ctx.font = "900 12px 'Trebuchet MS',sans-serif"; ctx.textAlign = "center";
-  const tag = s.team === "you" ? "🔴你" : "🔵AI";
+  const tag = s.team === "you" ? "你 RED" : opponent === "local" ? "玩家2 BLU" : opponent === "online" ? "对手 BLU" : "AI BLU";
   const tw2 = ctx.measureText(tag).width + 12;
   inkRect(s.x - tw2/2, s.y - STONE_R - 24, tw2, 18, s.team === "you" ? "#e8382f" : "#0b7f96", 2.4);
   ctx.fillStyle = "#fff"; ctx.fillText(tag, s.x, s.y - STONE_R - 10.5);
@@ -1139,9 +1487,9 @@ function predictedPath(angle, speed, sp) {
   const pts = [], h = 1 / 60;
   for (let i = 0; i < 520; i++) {
     const v = Math.hypot(vx, vy); if (v <= 0) break;
-    const curlAmt = sp * CURL * clamp(v / 330, 0, 1);
+    const curlAmt = sp * curlBase() * clamp(v / 330, 0, 1);
     const pvx = vx, pvy = vy; vx += (-pvy / v) * curlAmt * h; vy += (pvx / v) * curlAmt * h;
-    const ns = Math.max(0, v - FRICTION * h), cur = Math.hypot(vx, vy);
+    const ns = Math.max(0, v - fricBase() * h), cur = Math.hypot(vx, vy);
     vx *= ns / cur; vy *= ns / cur; x += vx * h; y += vy * h;
     if (i % 7 === 0) pts.push({ x, y });
     if (x > BACK_X + 30 || y < SHEET.y || y > SHEET.y + SHEET.h) break;
@@ -1160,7 +1508,7 @@ function drawAim() {
     const big = (i + march) % 3 === 0;
     inkCircle(p.x, p.y, big ? 5 : 3.4, big ? "#ffd23f" : "#fffdf4", 2.2, i);
   });
-  drawStone({ id: "ghost", x: stop.x, y: stop.y, team: "you", angle: spin * 0.7 }, true);
+  drawStone({ id: "ghost", x: stop.x, y: stop.y, team: currentTeam() || "you", angle: spin * 0.7 }, true);
   ctx.beginPath(); ctx.arc(stop.x, stop.y, STONE_R + 8, 0, 7);
   ctx.setLineDash([9, 7]); ctx.lineDashOffset = -performance.now() / 30;
   ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
@@ -1170,7 +1518,7 @@ function drawAim() {
   inkRect(stop.x - slw/2, stop.y - STONE_R - 44, slw, 26, "#ffd23f", 3);
   ctx.fillStyle = INK; ctx.fillText(stopLabel, stop.x, stop.y - STONE_R - 26);
   /* stone in the hack + bold manga arrow + シュッ */
-  drawStone({ id: "hack", x: HACK.x, y: HACK.y, team: "you", angle: spin * 0.7 }, false);
+  drawStone({ id: "hack", x: HACK.x, y: HACK.y, team: currentTeam() || "you", angle: spin * 0.7 }, false);
   speedLines(HACK.x - 30, HACK.y, 1, 66, 62, 6, performance.now(), "rgba(22,22,28,.8)");
   const ax = HACK.x + Math.cos(aimAngle) * 62, ay = HACK.y + Math.sin(aimAngle) * 62;
   ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = "round";
@@ -1189,16 +1537,19 @@ function drawAim() {
   inkCircle(mouse.x, mouse.y, 17, null, 3, 9);
 }
 function drawBroom(now) {
-  if (!activeStone || activeStone.team !== "you") return;
+  if (!activeStone || !(isHumanTeam(activeStone.team) || opponent === "online")) return;
   if (phase !== "moving" && demo !== "sweep") return;
   const s = activeStone;
-  const scrub = Math.sin(now / 55) * (10 + sweepPower * 22);
+  const sweepingNow = sweepPower > 0.12 || demo === "sweep";
+  /* brush is STILL unless actually sweeping: no scrub, arcs or chips */
+  const scrub = sweepingNow ? Math.sin(now / 55) * (6 + sweepPower * 26) : 0;
   const bx = s.x + 44, by = s.y + scrub;
-  /* motion arcs trailing the brush */
-  ctx.strokeStyle = "rgba(22,22,28,.65)"; ctx.lineCap = "round";
-  for (let i = 0; i < 3; i++) {
-    ctx.lineWidth = 2.6 - i * 0.5;
-    ctx.beginPath(); ctx.arc(bx - 6 - i * 13, by, 30 + i * 9, -0.9, 0.9); ctx.stroke();
+  if (sweepingNow) {
+    ctx.strokeStyle = "rgba(22,22,28,.65)"; ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      ctx.lineWidth = 2.6 - i * 0.5;
+      ctx.beginPath(); ctx.arc(bx - 6 - i * 13, by, 30 + i * 9, -0.9, 0.9); ctx.stroke();
+    }
   }
   /* handle: flat wood, ink outline */
   ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = "round";
@@ -1210,11 +1561,11 @@ function drawBroom(now) {
   inkRect(-31, -9, 62, 16, "#12a5b8", 3.2);
   ctx.fillStyle = "#e8382f"; ctx.fillRect(-31, -9, 62, 5);
   ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.lineCap = "round";
-  for (let i = -27; i <= 27; i += 6) line(i, 7, i + Math.sin(now / 40 + i) * 4, 17);
+  for (let i = -27; i <= 27; i += 6) line(i, 7, i + (sweepingNow ? Math.sin(now / 40 + i) * 4 : 0), 17);
   ctx.restore();
-  /* ice chips: white ink-outlined shards flying off */
+  /* ice chips only while sweeping */
   const tt = now / 1000;
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; sweepingNow && i < 16; i++) {
     const ph = (tt * 2.1 + i / 16) % 1;
     const px = bx - 10 - ph * (52 + (i % 5) * 14);
     const py = by + 10 + Math.sin(i * 2.7) * 14 - ph * ph * 36;
@@ -1225,7 +1576,7 @@ function drawBroom(now) {
   }
   if (sweepPower <= 0.12 && phase === "moving") {
     ctx.font = "900 17px 'Trebuchet MS',sans-serif"; ctx.textAlign = "center";
-    const pl = "🧹 按住鼠标 / Shift 扫冰！";
+    const pl = "按住鼠标 / Shift 扫冰！";
     const pw = ctx.measureText(pl).width + 24;
     inkRect(bx + 6 - pw/2, by - 78, pw, 30, "#fffdf4", 3);
     ctx.fillStyle = "#b01f18"; ctx.fillText(pl, bx + 6, by - 57);
@@ -1249,7 +1600,7 @@ function draw(now) {
         const f = i / s.trail.length;
         ctx.strokeStyle = s.team === "you" ? "rgba(232,56,47," + (0.10 + f * 0.4) + ")"
                                             : "rgba(18,165,184," + (0.10 + f * 0.4) + ")";
-        ctx.lineWidth = 2 + f * 11; ctx.lineCap = "round";
+        ctx.lineWidth = 3 + f * 15; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(s.trail[i - 1].x, s.trail[i - 1].y);
         ctx.lineTo(s.trail[i].x, s.trail[i].y); ctx.stroke();
       }
@@ -1257,7 +1608,7 @@ function draw(now) {
   }
   const sorted = [...stones].sort((a, b) => a.y - b.y);
   for (const s of sorted) drawStone(s, false);
-  if ((phase === "aim" || phase === "charging") && currentTeam() === "you") drawAim();
+  if ((phase === "aim" || phase === "charging") && isHumanTeam(currentTeam())) drawAim();
   if (phase === "aiWait" && aiPlan) {
     drawStone({ id: "aihack", x: HACK.x, y: HACK.y, team: "ai", angle: aiPlan.spin * 0.7 }, false);
     const { pts } = predictedPath(aiPlan.angle, aiPlan.speed, aiPlan.spin);
@@ -1307,17 +1658,17 @@ function refreshUI() {
   $("totalAi").textContent = total("ai");
   $("hammerYou").textContent = hammer === "you" ? "● HAMMER" : "";
   $("hammerAi").textContent = hammer === "ai" ? "● HAMMER" : "";
-  $("endPill").innerHTML = "END <b>" + end + "</b> / " + TOTAL_ENDS + (end > TOTAL_ENDS ? " · EXTRA" : "");
+  $("endPill").innerHTML = "END <b>" + end + "</b> / " + totalEnds() + (end > totalEnds() ? " · EXTRA" : "");
   $("hammerPill").innerHTML = "Hammer: <b>" + (hammer === "you" ? "You" : "AI Rival") + "</b>";
   $("diffPill").innerHTML = "AI · <b>" + DIFFS[difficulty].name + "</b>";
   document.querySelectorAll("#bracket .stage").forEach(el => {
     const s = Number(el.dataset.stage);
-    el.classList.toggle("done", s < Math.min(end, TOTAL_ENDS) || phase === "final");
-    el.classList.toggle("now", s === Math.min(end, TOTAL_ENDS) && phase !== "final");
+    el.style.display = s <= totalEnds() ? "" : "none"; el.classList.toggle("done", s < Math.min(end, totalEnds()) || phase === "final");
+    el.classList.toggle("now", s === Math.min(end, totalEnds()) && phase !== "final");
   });
   // ends table
   let html = "<tr><th></th>";
-  const cols = Math.max(TOTAL_ENDS, end);
+  const cols = Math.max(totalEnds(), end);
   for (let i = 1; i <= cols; i++) html += "<th>E" + i + "</th>";
   html += "<th>TOT</th></tr>";
   for (const t of ["you", "ai"]) {
@@ -1334,7 +1685,7 @@ function refreshUI() {
     const el = $(t === "you" ? "pipsYou" : "pipsAi");
     el.querySelectorAll(".pip").forEach(n => n.remove());
     const left = phase === "endScore" || phase === "final" ? 0 : stonesLeft(t);
-    for (let i = 0; i < THROWS_PER_TEAM; i++) {
+    for (let i = 0; i < throwsPerTeam(); i++) {
       const p = document.createElement("div");
       p.className = "pip " + t + (i < left ? " left" : "") +
         (i === 0 && left > 0 && currentTeam() === t && (phase === "aim" || phase === "charging" || phase === "aiWait") ? " next" : "");
@@ -1347,17 +1698,38 @@ function refreshUI() {
   $("spinR").classList.toggle("on", spin === 1);
   document.querySelectorAll("[data-diff]").forEach(c =>
     c.classList.toggle("on", Number(c.dataset.diff) === difficulty));
+  document.querySelectorAll("[data-mode]").forEach(c =>
+    c.classList.toggle("on", c.dataset.mode === gameMode));
+  const mh = $("modeHint"); if (mh) mh.textContent = modeCfg().desc;
+  document.querySelectorAll("[data-drill]").forEach(c => c.onclick = () => {
+  practiceDrill = c.dataset.drill; practiceStats = { attempts: 0, success: 0, best: null };
+  const el = $("practiceStats"); if (el) el.textContent = "";
+  demoFrozen = false; startMatch(); flash("练习项目：" + c.textContent.trim());
+});
+$("practiceReset").onclick = () => { practiceStats = { attempts: 0, success: 0, best: null };
+  const el = $("practiceStats"); if (el) el.textContent = ""; startMatch(); };
+document.querySelectorAll("[data-opp]").forEach(c => c.classList.toggle("on", c.dataset.opp === opponent));
+  document.querySelectorAll("[data-venue]").forEach(c => c.classList.toggle("on", c.dataset.venue === venue));
+  document.querySelectorAll("[data-event]").forEach(c => c.classList.toggle("on", c.dataset.event === gameEvent));
+  const eh = $("eventHint"); if (eh) eh.textContent = eventCfg().desc + " 场馆：" + venueCfg().name + "。";
+  const ob = $("onlineBox"); if (ob) ob.style.display = opponent === "online" ? "" : "none";
+  const db = $("drillBox"); if (db) db.style.display = isPractice() ? "" : "none";
+  document.querySelectorAll("[data-drill]").forEach(c => c.classList.toggle("on", c.dataset.drill === practiceDrill));
+  const aiName = document.querySelector("#teamAi .name");
+  if (aiName) aiName.textContent = opponent === "local" ? "玩家2" : opponent === "online" ? "联机对手" : "AI对手";
   // identity / turn banner + control locking
   const banner = $("turnBanner");
-  let cls = "idle", txt = "🔴 你是红队 · 🔵 AI是蓝队";
-  if (phase === "aim" || phase === "charging") { cls="you"; txt = phase==="charging" ? "🔴 你（红队）蓄力中 — 松手才投壶" : "🔴 轮到你（红队）— 瞄准投壶"; }
-  else if (phase === "aiWait") { cls="ai"; txt = '🔵 AI对手（蓝队）行动中<span class="dots">…</span> 请等待'; }
+  let cls = "idle", txt = "● 你是红队 · ● AI是蓝队";
+  if (phase === "aim" || phase === "charging") { const who = currentTeam() === "you" ? "红队" : "蓝队";
+    cls = currentTeam() === "you" ? "you" : "ai";
+    txt = phase==="charging" ? "● " + who + "蓄力中 — 松手才投壶" : "● 轮到" + who + " — 瞄准投壶"; }
+  else if (phase === "aiWait") { cls="ai"; txt = opponent === "online" ? '● 等联机对手（蓝队）投壶<span class="dots">…</span>' : '● AI对手（蓝队）行动中<span class="dots">…</span> 请等待'; }
   else if (phase === "moving" && activeStone) {
-    if (activeStone.team === "you") { cls="you"; txt="🔴 你的壶滑行中 — 按住扫冰"; }
-    else { cls="ai"; txt='🔵 AI的壶滑行中<span class="dots">…</span> 不能操作'; }
+    if (activeStone.team === "you") { cls="you"; txt="● 你的壶滑行中 — 按住扫冰"; }
+    else { cls="ai"; txt = opponent === "online" ? '● 对手的壶滑行中<span class="dots">…</span>' : opponent === "local" ? '● 蓝队的壶滑行中 — 按住扫冰' : '● AI的壶滑行中<span class="dots">…</span> 不能操作'; }
   }
-  else if (phase === "endScore") txt = "🏆 本局结束 — 看计分";
-  else if (phase === "final") txt = "🏆 比赛结束";
+  else if (phase === "endScore") txt = "本局结束 — 看计分";
+  else if (phase === "final") txt = "比赛结束";
   banner.className = cls; banner.innerHTML = txt;
   $("teamYou").classList.toggle("turn-now", cls === "you");
   $("teamAi").classList.toggle("turn-now", cls === "ai");
@@ -1373,7 +1745,7 @@ function refreshMeters() {
   $("sweepFill").style.width = Math.round(sweepPower * 100) + "%";
   $("sweepVal").textContent = Math.round(sweepPower * 100) + "%";
   $("powerHint").textContent = phase !== "charging" ? "力度参考：55–75% 进圈 · 75–84% 撞壶 · 85%+ 冲出界"
-    : power < 55 ? "太轻了，还没到圈…" : power <= 75 ? "✅ 进圈力度，松手！" : power <= 84 ? "撞壶力度！" : "⚠️ 太大力，会冲出界！";
+    : power < 55 ? "太轻了，还没到圈…" : power <= 75 ? "进圈力度，松手！" : power <= 84 ? "撞壶力度！" : "太大力，会冲出界！";
 }
 
 /* ---------- input ---------- */
@@ -1401,7 +1773,7 @@ window.addEventListener("mouseup", () => { sweepHold = false; if (chargeSource =
 let chargingKey = false;
 function startCharge(src, pointerId) {
   if (paused || demoFrozen) return;
-  if (phase !== "aim" || currentTeam() !== "you") return;
+  if (phase !== "aim" || !isHumanTeam(currentTeam())) return;
   if (!setPhase("charging")) return;
   power = 0; chargeDir = 1; chargeSource = src || "key";
   chargePointerId = (pointerId === undefined ? null : pointerId);
@@ -1443,8 +1815,104 @@ $("spin0").onclick = () => { if(isPlayerTurn()){spin = 0; refreshUI();} };
 $("spinR").onclick = () => { if(isPlayerTurn()){spin = 1; refreshUI();} };
 document.querySelectorAll("[data-diff]").forEach(c => c.onclick = () => {
   difficulty = Number(c.dataset.diff); refreshUI();
-  flash("AI difficulty: " + DIFFS[difficulty].name);
+  flash("AI难度：" + DIFFS[difficulty].name);
 });
+document.querySelectorAll("[data-mode]").forEach(c => c.onclick = () => {
+  if (c.dataset.mode === gameMode) return;
+  gameMode = c.dataset.mode; demoFrozen = false; paused = false;
+  $("pauseBtn").textContent = "Pause";
+  startMatch();   // mode changes ends/throws/scoring: restart clean, never mid-end
+  flash("模式：" + modeCfg().name);
+});
+
+document.querySelectorAll("[data-opp]").forEach(c => c.onclick = () => {
+  opponent = c.dataset.opp; demoFrozen = false; startMatch();
+  flash(opponent === "local" ? "同机双人：红蓝轮流用同一套操作" : opponent === "online" ? "联机配对：按面板步骤交换配对码" : "AI对手");
+});
+document.querySelectorAll("[data-venue]").forEach(c => c.onclick = () => {
+  venue = c.dataset.venue; demoFrozen = false; startMatch();
+  flash("场馆：" + venueCfg().name);
+});
+document.querySelectorAll("[data-event]").forEach(c => c.onclick = () => {
+  gameEvent = c.dataset.event;
+  if (eventCfg().venue) venue = eventCfg().venue;
+  demoFrozen = false; startMatch();
+  flash("赛事：" + eventCfg().name);
+});
+/* ---- online pairing: WebRTC data channel, manual code exchange ----
+   Web Bluetooth cannot do phone-to-phone (browser is BLE central only,
+   no peripheral/advertising, no Safari), so pairing uses WebRTC:
+   host/guest exchange SDP codes via any chat app, then play peer-to-peer.
+   Host is red + authoritative for settled positions; guest is blue. */
+function netSend(msg) { if (dataChan && dataChan.readyState === "open") dataChan.send(JSON.stringify(msg)); }
+function netState() {
+  return { stones: stones.map(o => ({ team: o.team, x: o.x, y: o.y, spin: o.spin })),
+           scores, end, hammer, throwIndex, mode: gameMode, venue, event: gameEvent };
+}
+function netStatus(t) { const el = $("onlineStatus"); if (el) el.textContent = t; }
+function setupDataChan(dc) {
+  dataChan = dc;
+  dc.onopen = () => { netStatus("已连接！你是" + (onlineRole === "host" ? "房主（红队）" : "客人（蓝队）"));
+    if (onlineRole === "host") { netSend({ t: "config", mode: gameMode, venue, event: gameEvent }); startMatch(); } };
+  dc.onclose = () => netStatus("连接已断开");
+  dc.onmessage = e => {
+    let msg; try { msg = JSON.parse(e.data); } catch { return; }
+    if (msg.t === "config" && onlineRole === "guest") {
+      gameMode = msg.mode; venue = msg.venue; gameEvent = msg.event; startMatch();
+    } else if (msg.t === "throw" && phase === "aiWait") {
+      deliver(msg.team, msg.angle, 205 + msg.power * 2.55, msg.spin);
+    } else if (msg.t === "sweep" && phase === "moving") {
+      sweepPower = clamp(msg.v || 0, 0, 1);
+    } else if (msg.t === "sync" && onlineRole === "guest" && phase !== "aim" && phase !== "charging") {
+      const st = msg.state;
+      stones = st.stones.map(o => { const n = makeStone(o.x, o.y, o.team, o.spin); return n; });
+      scores = st.scores; end = st.end; hammer = st.hammer; throwIndex = st.throwIndex;
+      refreshUI();
+    } else if (msg.t === "next") { ovBtnGo(); }
+  };
+}
+function newPeer() {
+  peerConn = new RTCPeerConnection({ iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] });
+  peerConn.ondatachannel = e => setupDataChan(e.channel);
+  peerConn.onconnectionstatechange = () => netStatus("连接状态：" + peerConn.connectionState +
+    (peerConn.connectionState === "failed" ? "（此网络可能需要TURN中继，换网络或用同机双人）" : ""));
+  return peerConn;
+}
+function waitIce(pc) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === "complete") return res();
+    const to = setTimeout(res, 4000);
+    pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === "complete") { clearTimeout(to); res(); } };
+  });
+}
+const encodeCode = obj => btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+const decodeCode = str => JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
+async function hostCreate() {
+  opponent = "online"; onlineRole = "host"; newPeer();
+  setupDataChan(peerConn.createDataChannel("curling"));
+  await peerConn.setLocalDescription(await peerConn.createOffer());
+  await waitIce(peerConn);
+  $("onlineCode").value = encodeCode(peerConn.localDescription);
+  netStatus("把配对码发给朋友，等他把回复码发回来");
+  refreshUI(); return $("onlineCode").value;
+}
+async function guestJoin(code) {
+  opponent = "online"; onlineRole = "guest"; newPeer();
+  await peerConn.setRemoteDescription(decodeCode(code || $("onlineCode").value));
+  await peerConn.setLocalDescription(await peerConn.createAnswer());
+  await waitIce(peerConn);
+  $("onlineCode").value = encodeCode(peerConn.localDescription);
+  netStatus("把回复码发回房主，等房主完成配对");
+  refreshUI(); return $("onlineCode").value;
+}
+async function hostFinish(code) {
+  await peerConn.setRemoteDescription(decodeCode(code || $("onlineCode").value));
+  netStatus("配对完成，连接中…");
+}
+$("hostBtn").onclick = () => hostCreate().catch(e => netStatus("创建失败：" + e.message));
+$("joinBtn").onclick = () => guestJoin().catch(e => netStatus("加入失败：配对码不对？"));
+$("finishBtn").onclick = () => hostFinish().catch(e => netStatus("完成失败：回复码不对？"));
+
 function togglePause() {
   if (!paused) cancelCharge();
   paused = !paused;
@@ -1465,8 +1933,8 @@ function setupDemo(kind) {
   if (kind === "aim") {
     end = 2; hammer = "you"; scores = { you: [2], ai: [1] };
     buildOrder(); throwIndex = 5;                       // your 3rd stone, hammer end
-    place("ai", HOUSE.x - 14, HOUSE.y - 38, 0.9);
-    place("you", HOUSE.x + 34, HOUSE.y + 30, 2.4);
+    place("ai", HOUSE.x - 30, HOUSE.y - 58, 0.9);
+    place("you", HOUSE.x + 58, HOUSE.y + 44, 2.4);
     place("ai", HOUSE.x - 152, HOUSE.y - 52, 1.7);      // guard
     place("you", HOUSE.x - 96, HOUSE.y + 74, 0.2);
     place("ai", HOUSE.x + 72, HOUSE.y - 66, 2.9);
@@ -1486,7 +1954,7 @@ function setupDemo(kind) {
     // a long, glossy swept path behind the runner
     for (let i = 0; i < 46; i++) {
       const t = i / 45, x = 170 + t * 360, y = MIDY + 16 - t * 44 + Math.sin(t * 9) * 7;
-      sweepMarks.push({ x, y, w: 34 + t * 18, a: 0.22 + t * 0.34 });
+      sweepMarks.push({ x, y, w: 40 + t * 22, a: 0.42 + t * 0.42 });
       runner.trail.push({ x: x - 24, y });
     }
     phase = "moving"; sweepPower = 0.86; power = 71;
@@ -1535,21 +2003,24 @@ function frame(now) {
   const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now;
   if (!paused) {
     if (phase === "charging" && !demoFrozen) {
-      power += chargeDir * dt * (easyMode ? 34 : 55);
+      power += chargeDir * dt * (easyMode ? 34 : 55) * modeCfg().chargeMul;
       if (power >= 100) { power = 100; chargeDir = -1; }
       if (power <= 0) { power = 0; chargeDir = 1; }
     }
     if (phase === "aiWait" && !demoFrozen) {
       aiTimer -= dt;
-      if (aiTimer <= 0 && aiPlan) deliver("ai", aiPlan.angle, aiPlan.speed, aiPlan.spin);
+      if (opponent === "ai" && aiTimer <= 0 && aiPlan) deliver("ai", aiPlan.angle, aiPlan.speed, aiPlan.spin);
     }
-    if ((phase === "aim" || phase === "charging") && currentTeam() === "you") {
+    if ((phase === "aim" || phase === "charging") && isHumanTeam(currentTeam())) {
       if (keysDown.has("arrowup") || keysDown.has("arrowleft")) aimAngle = clamp(aimAngle - dt * 0.055, -0.34, 0.34);
       if (keysDown.has("arrowdown") || keysDown.has("arrowright")) aimAngle = clamp(aimAngle + dt * 0.055, -0.34, 0.34);
     }
     if (phase === "moving") {
       if (canSweep() && (sweepHold || keysDown.has("shift") || keysDown.has("s") || keysDown.has(" ")))
         sweepPower = clamp(sweepPower + dt * 2.4, 0, 1);
+      if (opponent === "online" && canSweep() && now - lastSweepSend > 150) {
+        lastSweepSend = now; netSend({ t: "sweep", v: sweepPower });
+      }
       if (!demoFrozen) sweepPower = Math.max(0, sweepPower - dt * 0.55);
       if (!demoFrozen) stepPhysics(dt);
     }
@@ -1588,18 +2059,23 @@ syncTouchSpin();
 
 /* ---------- tutorial + easy mode ---------- */
 const TUT = [
-  ["第1步 · 瞄准 🎯","移动鼠标/手指拖动瞄准，虚线圈是壶预计停下的位置。方向键 ↑↓ 可以一点点微调，特别准。"],
-  ["第2步 · 选弯曲 🌀","按 Q 壶向左弯，W 走直线，E 向右弯。想绕过对方的壶，就用弯曲。"],
-  ["第3步 · 蓄力投壶 💪","按住空格/鼠标/红色投壶按钮蓄力，松手投出。55–75% 是进圈力度，75–84% 撞对方壶，85%以上冲出界。蓄力时瞄准锁定，不会手抖。"],
-  ["第4步 · 扫冰 🧹","壶滑行时按住鼠标/Shift/扫冰按钮扫冰，壶会滑得更远、更直。快停了还差一点？扫！"],
+  ["第1步 · 瞄准 ","移动鼠标/手指拖动瞄准，虚线圈是壶预计停下的位置。方向键 可以一点点微调，特别准。"],
+  ["第2步 · 选弯曲 ","按 Q 壶向左弯，W 走直线，E 向右弯。想绕过对方的壶，就用弯曲。"],
+  ["第3步 · 蓄力投壶 ","按住空格/鼠标/红色投壶按钮蓄力，松手投出。55–75% 是进圈力度，75–84% 撞对方壶，85%以上冲出界。蓄力时瞄准锁定，不会手抖。"],
+  ["第4步 · 扫冰 ","壶滑行时按住鼠标/Shift/扫冰按钮扫冰，壶会滑得更远、更直。快停了还差一点？扫！"],
   ["怎么得分 🏆","你和电脑轮流投，每局各4个壶。谁的壶离圆心最近谁得分，有几个壶比对方最近的还近，就得几分。没过线或出界的壶作废。一共4局，总分高者赢。"],
-  ["规则1 · 身份与轮次 🔴🔵","你是🔴红队，AI是🔵蓝队，壶上都有标注。双方交替投壶，每局（End）各投4个壶。顶部横幅显示现在是谁的回合：红横幅=你操作，蓝横幅=AI行动中，你的按钮会被锁定，不能抢投。"],
-  ["规则2 · 后手 Hammer 🔨","后手就是本局最后一个投壶的人，最占便宜。第一局后手归你。之后：上一局得分的一方，下一局失去后手（对方后手）；上一局没人得分（空局 Blank End），后手不变。"],
+  ["规则1 · 身份与轮次 ●●","你是●红队，AI是●蓝队，壶上都有标注。双方交替投壶，每局（End）各投4个壶。顶部横幅显示现在是谁的回合：红横幅=你操作，蓝横幅=AI行动中，你的按钮会被锁定，不能抢投。"],
+  ["规则2 · 后手 Hammer ","后手就是本局最后一个投壶的人，最占便宜。第一局后手归你。之后：上一局得分的一方，下一局失去后手（对方后手）；上一局没人得分（空局 Blank End），后手不变。"],
   ["规则3 · 计分 Scoring 🏆","一局全部投完才计分，只有一方能得分。先看谁的壶离圆心（Button）最近，离得最近的一方得分；得几分=它有几个壶比对方最近的那个壶还要近。例如你的3个壶都比AI最近的壶近，你得3分。壶必须压到大本营（House）最外圈才算进圈。"],
-  ["规则4 · 线规 Hog/Back Line 📏","壶停下时没完全越过远端红线（Hog Line），直接没收移出——所以太轻的壶作废。壶完全穿过后线（Back Line）或滑出侧边，也移出。停在大本营前方的壶叫守卫壶（Guard），可以挡住对方进攻路线。"],
-  ["规则5 · 扫冰 Sweeping 🧹","只能扫自己正在滑行的壶，不能扫AI的壶。扫冰减少摩擦：壶滑得更远、弯曲更小。扫太猛会把本来停在圈里的壶扫出界，力度要控制。"],
-  ["规则6 · 局制与胜负 🏅","本游戏共4局（小组赛→八强→半决赛→决赛），总分高者赢；4局打平进入加局（Extra End），加局得分者直接获胜。正式国际比赛（世锦赛/冬奥）是每队4人、每人2壶共8壶、打10局；本游戏简化为每方4壶、4局，计分/后手/线规与国际规则一致。"],
-  ["规则7 · 战术提示 🎯","进圈壶（Draw）55–75%力度停进大本营；撞壶（Takeout）75–84%把对方壶撞走；守卫壶停在大本营前方保护自己的得分壶。最后一壶在你手里时，先想清楚：是稳稳进圈得分，还是冒险撞走对方的壶。"]
+  ["规则4 · 线规 Hog/Back Line ","壶停下时没完全越过远端红线（Hog Line），直接没收移出——所以太轻的壶作废。壶完全穿过后线（Back Line）或滑出侧边，也移出。停在大本营前方的壶叫守卫壶（Guard），可以挡住对方进攻路线。"],
+  ["规则5 · 扫冰 Sweeping ","只能扫自己正在滑行的壶，不能扫AI的壶。扫冰减少摩擦：壶滑得更远、弯曲更小。扫太猛会把本来停在圈里的壶扫出界，力度要控制。"],
+  ["规则6 · 局制与胜负 ","本游戏共4局（小组赛→八强→半决赛→决赛），总分高者赢；4局打平进入加局（Extra End），加局得分者直接获胜。正式国际比赛（世锦赛/冬奥）是每队4人、每人2壶共8壶、打10局；本游戏简化为每方4壶、4局，计分/后手/线规与国际规则一致。"],
+  ["规则7 · 战术提示 ","进圈壶（Draw）55–75%力度停进大本营；撞壶（Takeout）75–84%把对方壶撞走；守卫壶停在大本营前方保护自己的得分壶。最后一壶在你手里时，先想清楚：是稳稳进圈得分，还是冒险撞走对方的壶。"],
+  ["AI难度","新手：误差大、常乱投。俱乐部（默认）：会进圈、会撞你的得分壶。精英：投前模拟很多条线路选最优，误差很小。传奇：几乎不失误，专打你的得分壶和守卫，贴圆心。打不过先降一档，赢了再升。"],
+  ["趣味模式","经典4局4壶；闪电2局3壶得分翻倍、节奏快；混沌冰面更滑、弯曲翻倍；靶心红圈内计分壶算2分；守卫战守卫壶每只+1分。切换模式会重新开一局，规则以开赛卡片为准。"],
+  ["赛事与场馆","世锦赛/冬奥正式赛10局每队8壶，混双8局投5壶+预置1壶，大满贯多为8局；游戏缩短局数但保留标志规则。场馆冰面不同：札幌冰慢弯大，米兰冬奥馆冰快弯小，北京冰场稍快。"],
+  ["双人/联机","同机双人：红蓝轮流操作。联机配对：WebRTC直连，交换配对码即可异地对打，房主红队客人蓝队。蓝牙网页版只能连外设、手机之间连不了，所以不用蓝牙。"],
+  ["练习模式","趣味模式里选练习：进圈练贴圆心、撞壶练撞走蓝壶、守卫练停守卫区、自由8壶一轮。无限投、每壶反馈、统计成功率，先练手感再打AI。"]
 ];
 const RULES_START = 5;
 let tutI = 0;
@@ -1614,8 +2090,32 @@ $("tutPrev").onclick = () => showTut(tutI-1);
 $("tutClose").onclick = () => { $("tut").style.display = "none"; };
 $("easyBtn").onclick = () => { easyMode = !easyMode;
   $("easyBtn").textContent = "简单模式：" + (easyMode ? "开" : "关");
-  if (easyMode) { difficulty = 0; refreshUI(); }
-  flash(easyMode ? "简单模式开：蓄力变慢，对手变弱" : "简单模式关"); };
+  flash(easyMode ? "简单模式开：只让蓄力变慢，AI难度不变" : "简单模式关：蓄力全速"); };
+
+
+/* automation hook for verification (state read + real input path) */
+window.__curling = {
+  state: () => ({ phase, end, hammer, throwIndex, difficulty, mode: gameMode,
+                  scores: JSON.parse(JSON.stringify(scores)), opponent, venue, event: gameEvent, onlineRole,
+                  totalYou: total("you"), totalAi: total("ai"),
+                  stones: stones.map(o => ({ team: o.team, x: Math.round(o.x), y: Math.round(o.y) })),
+                  overlay: $("overlay").classList.contains("show"),
+                  ovTitle: $("ovTitle").textContent, ovScore: $("ovScore").textContent.trim() }),
+  setDifficulty: i => { difficulty = i; refreshUI(); },
+  setOpponent: o => { opponent = o; startMatch(); }, setDrill: d2 => { practiceDrill = d2; }, practice: () => practiceStats,
+  setVenue: v => { venue = v; startMatch(); },
+  setEvent: e2 => { gameEvent = e2; if (eventCfg().venue) venue = eventCfg().venue; startMatch(); },
+  hostCreate, guestJoin, hostFinish,
+  setMode: m => { gameMode = m; startMatch(); },
+  start: () => { if (phase === "intro" || phase === "endScore" || phase === "final") ovBtnGo(); },
+  throwPlayer: (powerPct, angle, sp) => {
+    if (phase !== "aim" || !isHumanTeam(currentTeam())) return false;
+    aimAngle = angle || 0; spin = sp || 0;
+    startCharge("key"); power = powerPct; chargeStartedAt = performance.now() - 500;
+    releaseCharge("key"); return phase === "moving";
+  },
+  aiPlanMs: () => { const t = performance.now(); const p = planAiThrow(); return { ms: Math.round(performance.now() - t), kind: p.kind }; }
+};
 
 /* ---------- boot ---------- */
 if (demo && ["aim", "sweep", "score", "final"].includes(demo)) setupDemo(demo);
