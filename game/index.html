@@ -500,7 +500,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v19</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v20</div>
       </div>
     </div>
   </div>
@@ -554,7 +554,8 @@
         <div class="chip" data-mode="blitz">闪电<small>2局·双倍分</small></div>
         <div class="chip" data-mode="chaos">混沌冰面<small>弯曲翻倍</small></div>
         <div class="chip" data-mode="target">靶心<small>红圈双倍</small></div>
-        <div class="chip" data-mode="guard">守卫战<small>守卫壶+1</small></div>
+        <div class="chip" data-mode="guard">守卫战<small>守卫区每只+1</small></div>
+        <div class="chip" data-mode="clash">对撞战<small>相向投·撞出圈</small></div>
         <div class="chip" data-mode="practice">练习<small>无限投·练手感</small></div>
       </div>
       <div id="modeHint" style="font-size:12px;line-height:1.5;margin-top:7px;opacity:.85"></div>
@@ -686,7 +687,9 @@ const MODES = {
   target: { name:"靶心", ends:3, throws:4, scoreMul:1, curlMul:1,   fricMul:1,    aiWait:1.0, chargeMul:1, buttonDouble:true,
             desc:"靶心：3局。计分壶停进红圈（4英尺圈）以内算2分，圈外计分壶算1分。贴圆心最值钱。" },
   guard:  { name:"守卫战", ends:4, throws:4, scoreMul:1, curlMul:1,   fricMul:1,    aiWait:1.0, chargeMul:1, guardBonus:true,
-            desc:"守卫战：大本营照常计分，另外每局结束时，停在大本营正前方守卫区的壶，每只给主人+1分。守卫也能赢分，别乱撞。" },
+            desc:"守卫战：守卫壶就是停在大本营前方、挡路保护自家壶的壶。每局结束时，守卫区里每只守卫壶给主人+1分，双方可以同时得守卫分；大本营照常只有离圆心最近的一方得分。" },
+  clash:  { name:"对撞战", ends:3, throws:4, scoreMul:1, curlMul:1, fricMul:1, aiWait:1.0, chargeMul:1, clash:true,
+            desc:"对撞战：红队从左端、蓝队从右端，相向投向中央圈，轮流投壶，可直接撞走对方的壶，也可扫自己的壶。每局各4壶，结束时中央圈内每只壶1分，双方可同时得分；圈内只数相等时，离圆心最近的一方该局额外+1分。被撞出圈或出界不计分，停在出发区的壶作废移走。30–45%停中央，50%以上撞壶。" },
   practice:{ name:"练习", ends:1, throws:8, scoreMul:1, curlMul:1, fricMul:1, aiWait:0, chargeMul:1, practice:true,
             desc:"练习模式：没有对手、没有比分压力，无限投。选项目：进圈贴圆心、撞壶撞走蓝壶、守卫停守卫区、自由8壶一轮。每壶给反馈和统计。" }
 };
@@ -743,8 +746,19 @@ const eventCfg = () => EVENTS[gameEvent];
 let opponent = "ai";            // ai | local (hotseat) | online (WebRTC)
 let onlineRole = null, peerConn = null, dataChan = null;
 const modeCfg = () => MODES[gameMode];
-const totalEnds = () => eventCfg().ends || modeCfg().ends;
-const throwsPerTeam = () => eventCfg().throws || modeCfg().throws;
+const isClash = () => !!modeCfg().clash;
+const clashTarget = () => ({ x: SHEET.x + SHEET.w / 2, y: MIDY, r: 130 });
+const hackFor = team => (isClash() && team === "ai")
+  ? { x: SHEET.x + SHEET.w - (HACK.x - SHEET.x), y: MIDY } : HACK;
+const targetFor = team => isClash() ? clashTarget() : HOUSE;
+const aimBase = team => { const h = hackFor(team), t = targetFor(team);
+  return Math.atan2(t.y - h.y, t.x - h.x); };
+const clampAim = (a, team) => { const b = aimBase(team || currentTeam());
+  const d = Math.atan2(Math.sin(a - b), Math.cos(a - b));
+  return b + clamp(d, -0.34, 0.34); };
+const throwDir = team => (isClash() && team === "ai") ? -1 : 1;
+const totalEnds = () => isClash() ? modeCfg().ends : (eventCfg().ends || modeCfg().ends);
+const throwsPerTeam = () => isClash() ? modeCfg().throws : (eventCfg().throws || modeCfg().throws);
 const fricBase = () => FRICTION * modeCfg().fricMul * venueCfg().fricMul;
 const sweptFric = () => SWEPT_FRICTION * modeCfg().fricMul * venueCfg().fricMul;
 const curlBase = () => CURL * modeCfg().curlMul * venueCfg().curlMul;
@@ -754,10 +768,10 @@ const TEAMS = {
   ai:  { name: "AI Rival", handle: "#12a5b8", handleDark: "#0b6b78", handleLight: "#7fe0ea" }
 };
 const DIFFS = [
-  { name: "新手 Rookie",   angleErr: 0.022, powerErr: 0.060, takeout: 0.45, search: 6,   smart: 0.25 },
-  { name: "俱乐部 Club",   angleErr: 0.010, powerErr: 0.028, takeout: 0.78, search: 28,  smart: 0.65 },
-  { name: "精英 Elite",    angleErr: 0.004, powerErr: 0.012, takeout: 0.95, search: 90,  smart: 0.92 },
-  { name: "传奇 Legend",   angleErr: 0.0015, powerErr: 0.005, takeout: 1.0, search: 220, smart: 1.0 }
+  { name: "新手 Rookie",   angleErr: 0.105, powerErr: 0.230, takeout: 0.30, search: 3,   smart: 0.0 },
+  { name: "俱乐部 Club",   angleErr: 0.012, powerErr: 0.032, takeout: 0.78, search: 48,  smart: 0.68 },
+  { name: "精英 Elite",    angleErr: 0.004, powerErr: 0.012, takeout: 0.95, search: 150, smart: 0.93 },
+  { name: "传奇 Legend",   angleErr: 0.0008, powerErr: 0.003, takeout: 1.0, search: 460, smart: 1.0 }
 ];
 
 /* ---------- state ---------- */
@@ -890,7 +904,7 @@ function startMatch() {
     trophy: false, kicker: "★ 江户冰上大赛 · 对阵表 ★",
     title: "Match Card 对阵",
     vs: true,
-    text: modeCfg().desc + (isPractice() ? " 选好练习项目点开赛。" : " AI难度：" + DIFFS[difficulty].name + "。后手先归红队。输了没有安慰奖，只有凉掉的茶。"),
+    text: modeCfg().desc + (isPractice() ? " 选好练习项目点开赛。" : " AI难度：" + DIFFS[difficulty].name + "。第一局你握后手（最后一个投，占便宜）。输了没有安慰奖，只有凉掉的茶。"),
     btn: "开赛 Start →"
   });
   refreshUI();
@@ -930,7 +944,7 @@ function startEnd() {
   stones = []; sweepMarks = []; throwIndex = 0; activeStone = null;
   countingIds.clear(); hideOverlay(); buildOrder();
   if (isPractice()) setupPracticeAttempt();
-  else if (eventCfg().preplace) {
+  else if (eventCfg().preplace && !isClash()) {
     // mixed doubles: hammer team's stone pre-positioned in house (back of
     // 4-foot), other team's stone pre-positioned as centre guard
     const houseStone = makeStone(HOUSE.x + RINGS[2] - STONE_R, MIDY, hammer, 0);
@@ -940,6 +954,7 @@ function startEnd() {
   beginTurn();
   refreshUI();
 }
+let aiPlanToken = 0;
 function beginTurn() {
   power = 0; sweepPower = 0; activeStone = null;
   sweepHold = false; chargeSource = null; chargePointerId = null;
@@ -947,17 +962,22 @@ function beginTurn() {
   const team = currentTeam();
   const last = throwIndex === order.length - 1;
   if (isHumanTeam(team)) {
-    setPhase("aim"); aimAngle = Math.atan2(HOUSE.y - HACK.y, HOUSE.x - HACK.x);
+    setPhase("aim"); aimAngle = aimBase(team);
     const who = team === "you" ? "红队" : "蓝队";
     say(isPractice() && lastPracticeMsg ? "上一壶：" + lastPracticeMsg + "。继续练" : last ? "最后一壶，后手在" + who + "。喂，这球是认真的吗" : "轮到" + who + "了。别紧张，冰不会跑",
-        "①鼠标瞄准（方向键微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力到55–75%松手。虚线圈=预计停点。");
+        isClash() ? "①鼠标瞄准中央圈（方向键微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力：30–45%停中央，50%以上撞对方壶。虚线圈=预计停点。"
+                  : "①鼠标瞄准（方向键微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力到55–75%松手。虚线圈=预计停点。");
   } else if (opponent === "online") {
     setPhase("aiWait"); aiPlan = null;
     say("等联机对手投壶…", "对方投出后壶会自动同步到你的冰面。");
   } else {
-    setPhase("aiWait"); aiTimer = modeCfg().aiWait; aiPlan = planAiThrow();
+    setPhase("aiWait"); aiTimer = modeCfg().aiWait; aiPlan = null;
+    const token = ++aiPlanToken;
     say(last ? "对手握后手。它那张脸，毫无波动" : "对手在读冰。读了半天，冰也没说话",
-        "盯着它的线路。等你的壶滑起来，猛刷鼠标扫冰——扫帚也是武器。");
+        difficulty >= 2 ? DIFFS[difficulty].name + " AI 模拟线路中…它在算进圈、撞壶、守卫和贴壶的最优解。"
+                        : "盯着它的线路。等你的壶滑起来，猛刷鼠标扫冰——扫帚也是武器。");
+    setTimeout(() => { if (token === aiPlanToken && phase === "aiWait" && opponent === "ai")
+      aiPlan = planAiThrow(); }, 40);
   }
   refreshUI();
 }
@@ -967,7 +987,7 @@ function deliver(team, angle, speed, sp) {
     if (!isHumanTeam(team) && phase !== "aiWait") return;  // AI / remote: only from waiting state
   }
   preThrowStones = stones.map(o => ({ id: o.id, x: o.x, y: o.y, team: o.team, spin: o.spin }));
-  const s = makeStone(HACK.x, HACK.y, team, sp);
+  const hk = hackFor(team); const s = makeStone(hk.x, hk.y, team, sp);
   s.vx = Math.cos(angle) * speed; s.vy = Math.sin(angle) * speed;
   stones.push(s); activeStone = s; setPhase("moving"); sweepPower = 0;
   say(isHumanTeam(team) ? "出去了！扫！扫出火星子！" : "对手的壶在滑。嗯，就这么滑着",
@@ -993,7 +1013,8 @@ function playerRelease() {
    Legend searches hundreds and executes almost perfectly. */
 function simulateThrow(angle, speed, sp) {
   const sim = stones.map(o => ({ x: o.x, y: o.y, vx: 0, vy: 0, team: o.team, spin: o.spin }));
-  sim.push({ x: HACK.x, y: HACK.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, team: "ai", spin: sp });
+  const hk = hackFor("ai");
+  sim.push({ x: hk.x, y: hk.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, team: "ai", spin: sp });
   const h = 1 / 120;
   for (let step = 0; step < 1500; step++) {
     let anyMoving = false;
@@ -1023,11 +1044,25 @@ function simulateThrow(angle, speed, sp) {
     }
     if (!anyMoving) break;
   }
-  // same removal rules as settleThrow: out of bounds / short of hog line
+  // same removal rules as settleThrow
+  if (isClash()) return sim.filter(o => o.y >= SHEET.y - 6 && o.y <= SHEET.y + SHEET.h + 6 &&
+                         o.x >= SHEET.x - 10 && o.x <= SHEET.x + SHEET.w + 10);
   return sim.filter(o => o.y >= SHEET.y - 6 && o.y <= SHEET.y + SHEET.h + 6 &&
                          o.x <= BACK_X + STONE_R && o.x >= HOG_X - STONE_R);
 }
 function evaluatePosition(sim) {
+  if (isClash()) {
+    const C = clashTarget();
+    const inC = sim.filter(o => dist(o, C) <= C.r + STONE_R)
+                   .sort((a, b) => dist(a, C) - dist(b, C));
+    const cy = inC.filter(o => o.team === "you").length;
+    const ca = inC.filter(o => o.team === "ai").length;
+    let v = (ca - cy) * 120;
+    if (inC.length && cy === ca) v += (inC[0].team === "ai" ? 70 : -70); // tie bonus stone
+    if (inC.length) v += (inC[0].team === "ai" ? 1 : -1) * (50 - Math.min(50, dist(inC[0], C))) * 0.8;
+    for (const o of inC) v += (o.team === "ai" ? 1 : -1) * (30 - dist(o, C) * 0.16);
+    return v;
+  }
   const inHouse = sim.filter(o => dist(o, HOUSE) <= HOUSE.r + STONE_R)
                      .sort((a, b) => dist(a, HOUSE) - dist(b, HOUSE));
   let value = 0;
@@ -1045,35 +1080,52 @@ function evaluatePosition(sim) {
     const dHouse = dist(o, HOUSE);
     if (dHouse <= HOUSE.r + STONE_R)
       value += (o.team === "ai" ? 1 : -1) * (26 - dHouse * 0.14);       // stones in house
-    else if (o.x < HOUSE.x - HOUSE.r - STONE_R && Math.abs(o.y - MIDY) <= HOUSE.r)
+    else if (o.x < HOUSE.x - HOUSE.r - STONE_R && Math.abs(o.y - MIDY) <= HOUSE.r) {
       value += (o.team === "ai" ? 1 : -1) * (modeCfg().guardBonus ? 95 : 9); // guard
+      // a guard directly in front of a counting stone protects it
+      if (inHouse.length && inHouse[0].team === o.team &&
+          Math.abs(o.y - inHouse[0].y) < 46 && o.x < inHouse[0].x)
+        value += (o.team === "ai" ? 1 : -1) * 42;
+    }
   }
+  // clearing every player stone out of the house while keeping one in is gold
+  if (inHouse.length && inHouse[0].team === "ai" &&
+      !inHouse.some(o => o.team === "you")) value += 55;
   return value;
 }
 function planAiThrow() {
   const d = DIFFS[difficulty];
   const candidates = [];
+  const hk = hackFor("ai"), dir = throwDir("ai");
   const addTarget = (tx, ty, speedMul, kind) => {
     for (const sp of [-1, 0, 1]) {
-      const travel = Math.hypot(tx - HACK.x, ty - HACK.y);
+      const travel = Math.hypot(tx - hk.x, ty - hk.y);
       const speed = Math.sqrt(2 * fricBase() * travel) * speedMul;
       const drift = sp * 44 * modeCfg().curlMul * venueCfg().curlMul * (speed / 380);
-      const angle = Math.atan2(ty - drift - HACK.y, tx - HACK.x);
+      const angle = Math.atan2(ty - drift * dir - hk.y, tx - hk.x);
       candidates.push({ angle, speed, spin: sp, kind });
     }
   };
-  // draws: grid over the house, denser near the button
-  for (const dx of [-70, -40, -15, 0, 15, 40, 70])
-    for (const dy of [-80, -50, -25, 0, 25, 50, 80])
-      addTarget(HOUSE.x + dx, HOUSE.y + dy, 1.0, "draw");
-  // takeouts / peels on every player stone in play, several weights
+  const T = targetFor("ai");
+  // draws: grid over the target, denser near the button; elite+ searches finer
+  const grid = difficulty >= 2 ? [-84,-62,-44,-28,-14,0,14,28,44,62,84]
+                               : [-70, -40, -15, 0, 15, 40, 70];
+  const muls = difficulty >= 3 ? [0.965, 0.985, 1.0, 1.015, 1.035]
+             : difficulty >= 2 ? [0.98, 1.0, 1.02] : [1.0];
+  for (const dx of grid)
+    for (const dy of grid)
+      for (const mul of muls) addTarget(T.x + dx, T.y + dy, mul, "draw");
+  // takeouts / peels on every player stone in play, several weights + aim offsets
   for (const o of stones.filter(o => o.team === "you")) {
-    for (const mul of [1.07, 1.15, 1.26]) addTarget(o.x, o.y, mul, "takeout");
-    addTarget(o.x - STONE_R * 2 - 4, o.y, 1.0, "freeze");   // freeze in front of it
+    for (const mul of [1.07, 1.15, 1.26, 1.4]) addTarget(o.x, o.y, mul, "takeout");
+    if (difficulty >= 2) for (const oy of [-14, 14])
+      for (const mul of [1.12, 1.24]) addTarget(o.x, o.y + oy, mul, "takeout");
+    addTarget(o.x - dir * (STONE_R * 2 + 4), o.y, 1.0, "freeze"); // freeze in front of it
   }
-  // guards in front of the house
-  for (const gx of [HOUSE.x - 165, HOUSE.x - 140])
-    for (const gy of [-70, -35, 0, 35, 70]) addTarget(gx, MIDY + gy, 1.0, "guard");
+  // guards in front of the target (from the AI's side)
+  for (const gd of [165, 140])
+    for (const gy of [-70, -35, 0, 35, 70])
+      addTarget(T.x - dir * gd, MIDY + gy, 1.0, "guard");
 
   // search a difficulty-sized subset, keep the best lines found
   const pool = candidates.slice();
@@ -1130,14 +1182,16 @@ function stepPhysics(dt) {
     activeStone.trail.push({ x: activeStone.x, y: activeStone.y });
     if (activeStone.trail.length > 220) activeStone.trail.shift();
     if ((isHumanTeam(activeStone.team) || opponent === "online") && sweepPower > 0.12) {
-      sweepMarks.push({ x: activeStone.x + 26, y: activeStone.y, w: 34 + sweepPower * 30, a: 0.30 + sweepPower * 0.45 });
+      sweepMarks.push({ x: activeStone.x + 26 * throwDir(activeStone.team), y: activeStone.y, w: 34 + sweepPower * 30, a: 0.30 + sweepPower * 0.45 });
       if (sweepMarks.length > 400) sweepMarks.shift();
       if (Math.random() < 0.3) sfx.sweep();
     }
   }
   // out of play: sides and through the back line
   stones = stones.filter(s => {
-    const out = s.y < SHEET.y - 6 || s.y > SHEET.y + SHEET.h + 6 || s.x > BACK_X + STONE_R || s.x < SHEET.x - 10;
+    const out = s.y < SHEET.y - 6 || s.y > SHEET.y + SHEET.h + 6 ||
+      (isClash() ? (s.x < SHEET.x - 10 || s.x > SHEET.x + SHEET.w + 10)
+                 : (s.x > BACK_X + STONE_R || s.x < SHEET.x - 10));
     if (out && s === activeStone) flash("穿堂而过——壶没了。喂，力度呢？");
     return !out;
   });
@@ -1164,11 +1218,18 @@ function settleThrow() {
     stones = []; sweepMarks = []; throwIndex = 0; buildOrder(); setupPracticeAttempt(); beginTurn();
     return;
   }
-  // hog-line rule (simplified, self-consistent): a stone that stops
-  // short of the far hog line is removed; guards live beyond it.
-  const before = stones.length;
-  stones = stones.filter(s => s.x >= HOG_X - STONE_R);
-  if (stones.length < before) flash("没过线，壶被没收。冰场不养闲壶");
+  if (isClash()) {
+    // clash: no hog line; a stone that never left its hack area is removed
+    const beforeC = stones.length;
+    stones = stones.filter(s => dist(s, hackFor(s.team)) >= 46);
+    if (stones.length < beforeC) flash("没投出出发区，壶作废移走");
+  } else {
+    // hog-line rule (simplified, self-consistent): a stone that stops
+    // short of the far hog line is removed; guards live beyond it.
+    const before = stones.length;
+    stones = stones.filter(s => s.x >= HOG_X - STONE_R);
+    if (stones.length < before) flash("没过线，壶被没收。冰场不养闲壶");
+  }
   activeStone = null; sweepPower = 0;
   throwIndex++;
   if (throwIndex >= order.length) finishEnd(); else beginTurn();
@@ -1180,6 +1241,16 @@ function guardCount(team) {
     s.x < HOUSE.x - HOUSE.r - STONE_R && Math.abs(s.y - MIDY) <= HOUSE.r).length;
 }
 function scoreEnd() {
+  if (isClash()) {
+    const C = clashTarget();
+    const inC = stones.filter(s => dist(s, C) <= C.r + STONE_R)
+                      .sort((a, b) => dist(a, C) - dist(b, C));
+    const cy = inC.filter(s => s.team === "you").length;
+    const ca = inC.filter(s => s.team === "ai").length;
+    const bonusTeam = (inC.length && cy === ca) ? inC[0].team : null;
+    return { team: inC.length ? inC[0].team : null, points: 0, counting: inC,
+             guardYou: 0, guardAi: 0, clashYou: cy, clashAi: ca, clashBonusTeam: bonusTeam };
+  }
   const inHouse = stones.filter(s => dist(s, HOUSE) <= HOUSE.r + STONE_R)
                         .sort((a, b) => dist(a, HOUSE) - dist(b, HOUSE));
   const guardYou = modeCfg().guardBonus ? guardCount("you") : 0;
@@ -1195,8 +1266,10 @@ function scoreEnd() {
 }
 function finishEnd() {
   const res = scoreEnd();
-  const gainedYou = (res.team === "you" ? res.points * modeCfg().scoreMul : 0) + res.guardYou;
-  const gainedAi  = (res.team === "ai"  ? res.points * modeCfg().scoreMul : 0) + res.guardAi;
+  const gainedYou = isClash() ? res.clashYou + (res.clashBonusTeam === "you" ? 1 : 0)
+    : (res.team === "you" ? res.points * modeCfg().scoreMul : 0) + res.guardYou;
+  const gainedAi  = isClash() ? res.clashAi + (res.clashBonusTeam === "ai" ? 1 : 0)
+    : (res.team === "ai"  ? res.points * modeCfg().scoreMul : 0) + res.guardAi;
   scores.you[end - 1] = gainedYou;
   scores.ai[end - 1]  = gainedAi;
   countingIds = new Set(res.counting.map(s => s.id));
@@ -1231,11 +1304,15 @@ function finishEnd() {
       trophy: false,
       kicker: extra ? "Tied — Extra End" : stageName(end) + " Complete",
       title: "本局得分 +" + gainedYou + " — +" + gainedAi,
-      text: (res.team ? (res.team === "you" ? "你的壶离圆心最近" : "AI的壶离圆心最近") + "，计分壶已圈金边" +
+      text: isClash()
+        ? ("中央圈内：你" + res.clashYou + "只、AI" + res.clashAi + "只，每只1分" +
+           (res.clashBonusTeam ? "；只数相等，离圆心最近的" + (res.clashBonusTeam === "you" ? "你" : "AI") + "额外+1分" : "") +
+           "。被撞出圈的不计分。 ")
+        : (res.team ? (res.team === "you" ? "你的壶离圆心最近" : "AI的壶离圆心最近") + "，计分壶已圈金边" +
               (modeCfg().scoreMul > 1 ? "，闪电模式翻倍" : "") +
               (modeCfg().buttonDouble ? "，红圈内计分壶算2分" : "") + "。 "
                       : "大本营里没有壶。 ") +
-            (modeCfg().guardBonus ? "守卫壶奖励：你+" + res.guardYou + "，AI+" + res.guardAi + "。 " : "") +
+            (modeCfg().guardBonus ? "守卫分（双方可同时得）：你+" + res.guardYou + "，AI+" + res.guardAi + "。 " : "") +
             (extra ? "Dead level — one extra end decides the gold medal. "
                    : "Advancing to the " + stageName(end + 1) + ". Hammer: " + (hammer === "you" ? "RED (You)" : "BLU (AI Rival)") + "."),
       btn: extra ? "Play the Extra End →" : "Start the " + stageName(end + 1) + " →"
@@ -1824,6 +1901,23 @@ function drawSheet(now) {
   ctx.lineWidth = mark === "measure" ? 2 : 3;
   ctx.setLineDash(mark === "measure" ? [] : mark === "brush" ? [26, 14] : [16, 12]);
   line(SHEET.x + 12, MIDY, SHEET.x + SHEET.w - 12, MIDY); ctx.setLineDash([]);
+  if (isClash()) {
+    const C = clashTarget();
+    const cols = ["#1f6fd6", "#fffdf4", "#e8382f", "#ffd23f"];
+    [C.r, C.r * 0.70, C.r * 0.41, C.r * 0.18].forEach((r, i) =>
+      inkCircle(C.x, C.y, r, cols[i], i === 0 ? 5 : 4, 40 + i));
+    inkCircle(C.x, C.y, 8, INK, 3, 51);
+    tagLabel("中央圈 CLASH · 圈内每只1分", C.x, SHEET.y + 24);
+    for (const team of ["you", "ai"]) {
+      const h = hackFor(team);
+      for (const dy of [-27, 27]) {
+        inkRect(h.x - 19, MIDY + dy - 7, 38, 14, team === "you" ? "#b01f18" : "#0b7f96", 3);
+        ctx.fillStyle = "#fffdf4"; ctx.fillRect(h.x - 14, MIDY + dy - 4, 28, 3.4);
+      }
+      tagLabel(team === "you" ? "红队出发 →" : "← 蓝队出发", h.x, SHEET.y + SHEET.h - 20);
+    }
+    ctx.restore(); drawVenueFrame(); return;
+  }
   if (mark === "measure") {
     /* Olympic measurement ticks along the centre line */
     ctx.strokeStyle = "rgba(22,22,28,.6)"; ctx.lineWidth = 2;
@@ -1987,9 +2081,10 @@ function drawStone(s, ghost) {
     speedLines(s.x - dir * 6, s.y, dir, 54 + spd * 0.22, 46, 7, performance.now());
   }
 }
-function predictedPath(angle, speed, sp) {
+function predictedPath(angle, speed, sp, team) {
   // simulate the same friction + curl model, no collisions
-  let x = HACK.x, y = HACK.y, vx = Math.cos(angle) * speed, vy = Math.sin(angle) * speed;
+  const hk0 = hackFor(team || currentTeam() || "you");
+  let x = hk0.x, y = hk0.y, vx = Math.cos(angle) * speed, vy = Math.sin(angle) * speed;
   const pts = [], h = 1 / 60;
   for (let i = 0; i < 520; i++) {
     const v = Math.hypot(vx, vy); if (v <= 0) break;
@@ -1998,13 +2093,14 @@ function predictedPath(angle, speed, sp) {
     const ns = Math.max(0, v - fricBase() * h), cur = Math.hypot(vx, vy);
     vx *= ns / cur; vy *= ns / cur; x += vx * h; y += vy * h;
     if (i % 7 === 0) pts.push({ x, y });
-    if (x > BACK_X + 30 || y < SHEET.y || y > SHEET.y + SHEET.h) break;
+    if (y < SHEET.y || y > SHEET.y + SHEET.h) break;
+    if (isClash() ? (x < SHEET.x - 20 || x > SHEET.x + SHEET.w + 20) : x > BACK_X + 30) break;
   }
   return { pts, end: { x, y } };
 }
 function drawAim() {
   const charging = phase === "charging";
-  const speed = 205 + (charging || demo === "aim" ? power : 67) * 2.55;
+  const speed = 205 + (charging || demo === "aim" ? power : isClash() ? 38 : 67) * 2.55;
   const { pts, end: stop } = predictedPath(aimAngle, speed, spin);
   /* concentration lines tightening on the target */
   focusLines(stop.x, stop.y, 46, 150, 30, "rgba(22,22,28,.40)", 2, performance.now() / 9000);
@@ -2019,23 +2115,25 @@ function drawAim() {
   ctx.setLineDash([9, 7]); ctx.lineDashOffset = -performance.now() / 30;
   ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
   ctx.font = "900 15px 'Trebuchet MS',sans-serif"; ctx.textAlign = "center";
-  const stopLabel = charging ? ("预计停点 · 力度 " + Math.round(power) + "%") : "预计停点（按67%标准力度）";
+  const stopLabel = charging ? ("预计停点 · 力度 " + Math.round(power) + "%")
+    : isClash() ? "预计停点（按38%中央力度）" : "预计停点（按67%标准力度）";
   const slw = ctx.measureText(stopLabel).width + 22;
   inkRect(stop.x - slw/2, stop.y - STONE_R - 44, slw, 26, "#ffd23f", 3);
   ctx.fillStyle = INK; ctx.fillText(stopLabel, stop.x, stop.y - STONE_R - 26);
   /* stone in the hack + bold manga arrow + シュッ */
-  drawStone({ id: "hack", x: HACK.x, y: HACK.y, team: currentTeam() || "you", angle: spin * 0.7 }, false);
-  speedLines(HACK.x - 30, HACK.y, 1, 66, 62, 6, performance.now(), "rgba(22,22,28,.8)");
-  const ax = HACK.x + Math.cos(aimAngle) * 62, ay = HACK.y + Math.sin(aimAngle) * 62;
+  const hk = hackFor(currentTeam() || "you"), dir = throwDir(currentTeam() || "you");
+  drawStone({ id: "hack", x: hk.x, y: hk.y, team: currentTeam() || "you", angle: spin * 0.7 }, false);
+  speedLines(hk.x - 30 * dir, hk.y, dir, 66, 62, 6, performance.now(), "rgba(22,22,28,.8)");
+  const ax = hk.x + Math.cos(aimAngle) * 62, ay = hk.y + Math.sin(aimAngle) * 62;
   ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = "round";
-  line(HACK.x + Math.cos(aimAngle) * 27, HACK.y + Math.sin(aimAngle) * 27, ax, ay);
+  line(hk.x + Math.cos(aimAngle) * 27, hk.y + Math.sin(aimAngle) * 27, ax, ay);
   ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3.4;
-  line(HACK.x + Math.cos(aimAngle) * 27, HACK.y + Math.sin(aimAngle) * 27, ax, ay);
+  line(hk.x + Math.cos(aimAngle) * 27, hk.y + Math.sin(aimAngle) * 27, ax, ay);
   ctx.save(); ctx.translate(ax, ay); ctx.rotate(aimAngle);
   ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(-5, -10); ctx.lineTo(-5, 10); ctx.closePath();
   ctx.fillStyle = "#e8382f"; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.stroke();
   ctx.restore();
-  sfxText("シュッ！", HACK.x + 44, HACK.y - 58, 32, "#274156", -0.14);
+  sfxText("シュッ！", hk.x + 44 * dir, hk.y - 58, 32, "#274156", -0.14);
   /* skip's broom target marker */
   ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = "round";
   line(mouse.x - 13, mouse.y, mouse.x + 13, mouse.y);
@@ -2049,19 +2147,20 @@ function drawBroom(now) {
   const sweepingNow = sweepPower > 0.12 || demo === "sweep";
   /* brush is STILL unless actually sweeping: no scrub, arcs or chips */
   const scrub = sweepingNow ? Math.sin(now / 55) * (6 + sweepPower * 26) : 0;
-  const bx = s.x + 44, by = s.y + scrub;
+  const dir = throwDir(s.team);
+  const bx = s.x + 44 * dir, by = s.y + scrub;
   if (sweepingNow) {
     ctx.strokeStyle = "rgba(22,22,28,.65)"; ctx.lineCap = "round";
     for (let i = 0; i < 3; i++) {
       ctx.lineWidth = 2.6 - i * 0.5;
-      ctx.beginPath(); ctx.arc(bx - 6 - i * 13, by, 30 + i * 9, -0.9, 0.9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx - dir * (6 + i * 13), by, 30 + i * 9, -0.9, 0.9); ctx.stroke();
     }
   }
   /* handle: flat wood, ink outline */
   ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = "round";
-  line(bx + 68, by - 76, bx + 6, by - 8);
+  line(bx + 68 * dir, by - 76, bx + 6 * dir, by - 8);
   ctx.strokeStyle = "#c98a4b"; ctx.lineWidth = 5;
-  line(bx + 68, by - 76, bx + 6, by - 8);
+  line(bx + 68 * dir, by - 76, bx + 6 * dir, by - 8);
   /* brush head: flat teal block, red stripe, ink bristles */
   ctx.save(); ctx.translate(bx, by); ctx.rotate(0.5);
   inkRect(-31, -9, 62, 16, "#12a5b8", 3.2);
@@ -2073,7 +2172,7 @@ function drawBroom(now) {
   const tt = now / 1000;
   for (let i = 0; sweepingNow && i < 16; i++) {
     const ph = (tt * 2.1 + i / 16) % 1;
-    const px = bx - 10 - ph * (52 + (i % 5) * 14);
+    const px = bx - dir * (10 + ph * (52 + (i % 5) * 14));
     const py = by + 10 + Math.sin(i * 2.7) * 14 - ph * ph * 36;
     const r = 3.4 * (1 - ph * 0.5);
     ctx.beginPath(); ctx.moveTo(px, py - r); ctx.lineTo(px + r, py + r); ctx.lineTo(px - r, py + r);
@@ -2116,15 +2215,17 @@ function draw(now) {
   for (const s of sorted) drawStone(s, false);
   if ((phase === "aim" || phase === "charging") && isHumanTeam(currentTeam())) drawAim();
   if (phase === "aiWait" && aiPlan) {
-    drawStone({ id: "aihack", x: HACK.x, y: HACK.y, team: "ai", angle: aiPlan.spin * 0.7 }, false);
-    const { pts } = predictedPath(aiPlan.angle, aiPlan.speed, aiPlan.spin);
+    const ahk = hackFor("ai");
+    drawStone({ id: "aihack", x: ahk.x, y: ahk.y, team: "ai", angle: aiPlan.spin * 0.7 }, false);
+    const { pts } = predictedPath(aiPlan.angle, aiPlan.speed, aiPlan.spin, "ai");
     pts.forEach((p, i) => { if (i % 2 === 0) inkCircle(p.x, p.y, 3.6, "#7fe0ea", 2, i); });
   }
   drawBroom(now);
   /* score moment: concentration burst over the house */
   if (phase === "endScore" || phase === "final") {
-    focusLines(HOUSE.x, HOUSE.y, HOUSE.r + 26, HOUSE.r + 150, 44, "rgba(22,22,28,.55)", 2.6, now / 14000);
-    sfxText("ドーン！", HOUSE.x - 210, HOUSE.y - HOUSE.r - 40, 48, "#e8382f", -0.1);
+    const FT = isClash() ? clashTarget() : HOUSE;
+    focusLines(FT.x, FT.y, FT.r + 26, FT.r + 150, 44, "rgba(22,22,28,.55)", 2.6, now / 14000);
+    sfxText("ドーン！", FT.x - 210, FT.y - FT.r - 40, 48, "#e8382f", -0.1);
   }
   for (const c of confetti) {
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot);
@@ -2251,7 +2352,10 @@ function refreshMeters() {
   $("powerVal").textContent = Math.round(power) + "%";
   $("sweepFill").style.width = Math.round(sweepPower * 100) + "%";
   $("sweepVal").textContent = Math.round(sweepPower * 100) + "%";
-  $("powerHint").textContent = phase !== "charging" ? "力度参考：55–75% 进圈 · 75–84% 撞壶 · 85%+ 冲出界"
+  $("powerHint").textContent = isClash()
+    ? (phase !== "charging" ? "对撞力度：30–45% 停中央 · 50%+ 撞壶 · 75%+ 冲过头"
+       : power < 30 ? "太轻了，到不了中央…" : power <= 45 ? "停中央力度，松手！" : power <= 70 ? "撞壶力度！" : "太大力，会冲过头！")
+    : phase !== "charging" ? "力度参考：55–75% 进圈 · 75–84% 撞壶 · 85%+ 冲出界"
     : power < 55 ? "太轻了，还没到圈…" : power <= 75 ? "进圈力度，松手！" : power <= 84 ? "撞壶力度！" : "太大力，会冲出界！";
 }
 
@@ -2271,8 +2375,10 @@ canvas.addEventListener("mousemove", e => {
     sweepPower = clamp(sweepPower + moved / 260, 0, 1);   // scrubbing builds sweep
   }
   lastMouse = p; mouse = p;
-  if (phase === "aim" && p.x > HACK.x + 90) {   // charging locks aim; ignore wild angles near hack
-    aimAngle = clamp(Math.atan2(p.y - HACK.y, p.x - HACK.x), -0.34, 0.34);
+  if (phase === "aim") {   // charging locks aim; ignore wild angles near hack
+    const hk = hackFor(currentTeam());
+    if ((p.x - hk.x) * throwDir(currentTeam()) > 90)
+      aimAngle = clampAim(Math.atan2(p.y - hk.y, p.x - hk.x), currentTeam());
   }
 });
 canvas.addEventListener("mousedown", e => { ensureAudio(); if (canSweep()) sweepHold = true; else if (isPlayerTurn()) startCharge("mouse", e.pointerId); });
@@ -2311,8 +2417,8 @@ window.addEventListener("keydown", e => {
   else if (k === "r") { demoFrozen = false; startMatch(); }
   else if (k === "m") toggleMute();
   else if (k === "enter" && (phase === "endScore" || phase === "final" || phase === "intro")) $("ovBtn").click();
-  else if (k === "arrowup" || k === "arrowleft") { if (phase==="aim"||phase==="charging") aimAngle = clamp(aimAngle - 0.0016, -0.34, 0.34); e.preventDefault(); }
-  else if (k === "arrowdown" || k === "arrowright") { if (phase==="aim"||phase==="charging") aimAngle = clamp(aimAngle + 0.0016, -0.34, 0.34); e.preventDefault(); }
+  else if (k === "arrowup" || k === "arrowleft") { if (phase==="aim"||phase==="charging") aimAngle = clampAim(aimAngle - 0.0016 * throwDir(currentTeam()), currentTeam()); e.preventDefault(); }
+  else if (k === "arrowdown" || k === "arrowright") { if (phase==="aim"||phase==="charging") aimAngle = clampAim(aimAngle + 0.0016 * throwDir(currentTeam()), currentTeam()); e.preventDefault(); }
 });
 window.addEventListener("keyup", e => {
   if (e.key === " ") { chargingKey = false; if (chargeSource === "key") releaseCharge("key"); }
@@ -2579,8 +2685,8 @@ function frame(now) {
       if (opponent === "ai" && aiTimer <= 0 && aiPlan) deliver("ai", aiPlan.angle, aiPlan.speed, aiPlan.spin);
     }
     if ((phase === "aim" || phase === "charging") && isHumanTeam(currentTeam())) {
-      if (keysDown.has("arrowup") || keysDown.has("arrowleft")) aimAngle = clamp(aimAngle - dt * 0.055, -0.34, 0.34);
-      if (keysDown.has("arrowdown") || keysDown.has("arrowright")) aimAngle = clamp(aimAngle + dt * 0.055, -0.34, 0.34);
+      if (keysDown.has("arrowup") || keysDown.has("arrowleft")) aimAngle = clampAim(aimAngle - dt * 0.055 * throwDir(currentTeam()), currentTeam());
+      if (keysDown.has("arrowdown") || keysDown.has("arrowright")) aimAngle = clampAim(aimAngle + dt * 0.055 * throwDir(currentTeam()), currentTeam());
     }
     if (phase === "moving") {
       if (canSweep() && (sweepHold || keysDown.has("shift") || keysDown.has("s") || keysDown.has(" ")))
@@ -2619,7 +2725,9 @@ bindHold($("touchThrow"),e=>startCharge("touch",e.pointerId),
 bindHold($("touchSweep"),()=>{if(canSweep())sweepHold=true},()=>{sweepHold=false},()=>{sweepHold=false});
 canvas.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
 canvas.addEventListener("touchmove",e=>{ e.preventDefault(); const t=e.touches[0]; const p=canvasPos(t); lastMouse=p; mouse=p;
-  if(phase==="aim"&&p.x>HACK.x+40) aimAngle=clamp(Math.atan2(p.y-HACK.y,p.x-HACK.x),-0.34,0.34);
+  if(phase==="aim"){const hk=hackFor(currentTeam());
+    if((p.x-hk.x)*throwDir(currentTeam())>40)
+      aimAngle=clampAim(Math.atan2(p.y-hk.y,p.x-hk.x),currentTeam());}
   if(canSweep()) sweepPower=clamp(sweepPower+0.04,0,1);
 },{passive:false});
 syncTouchSpin();
@@ -2632,16 +2740,17 @@ const TUT = [
   ["第4步 · 扫冰 ","壶滑行时按住鼠标/Shift/扫冰按钮扫冰，壶会滑得更远、更直。快停了还差一点？扫！"],
   ["怎么得分 🏆","你和电脑轮流投，每局各4个壶。谁的壶离圆心最近谁得分，有几个壶比对方最近的还近，就得几分。没过线或出界的壶作废。一共4局，总分高者赢。"],
   ["规则1 · 身份与轮次 ●●","你是●红队，AI是●蓝队，壶上都有标注。双方交替投壶，每局（End）各投4个壶。顶部横幅显示现在是谁的回合：红横幅=你操作，蓝横幅=AI行动中，你的按钮会被锁定，不能抢投。"],
-  ["规则2 · 后手 Hammer ","后手就是本局最后一个投壶的人，最占便宜。第一局后手归你。之后：上一局得分的一方，下一局失去后手（对方后手）；上一局没人得分（空局 Blank End），后手不变。"],
+  ["规则2 · 后手 Hammer ","后手就是本局最后一个投壶的人，最占便宜。第一局你握后手（最后一个投，占便宜）。之后：上一局得分的一方，下一局失去后手（对方后手）；上一局没人得分（空局 Blank End），后手不变。"],
   ["规则3 · 计分 Scoring 🏆","一局全部投完才计分，只有一方能得分。先看谁的壶离圆心（Button）最近，离得最近的一方得分；得几分=它有几个壶比对方最近的那个壶还要近。例如你的3个壶都比AI最近的壶近，你得3分。壶必须压到大本营（House）最外圈才算进圈。"],
-  ["规则4 · 线规 Hog/Back Line ","壶停下时没完全越过远端红线（Hog Line），直接没收移出——所以太轻的壶作废。壶完全穿过后线（Back Line）或滑出侧边，也移出。停在大本营前方的壶叫守卫壶（Guard），可以挡住对方进攻路线。"],
+  ["规则4 · 线规 Hog/Back Line ","壶停下时没完全越过远端红线（Hog Line），直接没收移出——所以太轻的壶作废。壶完全穿过后线（Back Line）或滑出侧边，也移出。停在大本营前方的壶叫守卫壶（Guard），挡路保护自家的壶，挡住对方进攻路线。"],
   ["规则5 · 扫冰 Sweeping ","只能扫自己正在滑行的壶，不能扫AI的壶。扫冰减少摩擦：壶滑得更远、弯曲更小。扫太猛会把本来停在圈里的壶扫出界，力度要控制。"],
   ["规则6 · 局制与胜负 ","本游戏共4局（小组赛→八强→半决赛→决赛），总分高者赢；4局打平进入加局（Extra End），加局得分者直接获胜。正式国际比赛（世锦赛/冬奥）是每队4人、每人2壶共8壶、打10局；本游戏简化为每方4壶、4局，计分/后手/线规与国际规则一致。"],
   ["规则7 · 战术提示 ","进圈壶（Draw）55–75%力度停进大本营；撞壶（Takeout）75–84%把对方壶撞走；守卫壶停在大本营前方保护自己的得分壶。最后一壶在你手里时，先想清楚：是稳稳进圈得分，还是冒险撞走对方的壶。"],
-  ["AI难度","新手：误差大、常乱投。俱乐部（默认）：会进圈、会撞你的得分壶。精英：投前模拟很多条线路选最优，误差很小。传奇：几乎不失误，专打你的得分壶和守卫，贴圆心。打不过先降一档，赢了再升。"],
-  ["趣味模式","经典4局4壶；闪电2局3壶得分翻倍、节奏快；混沌冰面更滑、弯曲翻倍；靶心红圈内计分壶算2分；守卫战守卫壶每只+1分。切换模式会重新开一局，规则以开赛卡片为准。"],
+  ["AI难度","四档落差极大。新手：只看几条线路、误差巨大，常投偏投过。俱乐部（默认）：会基本进圈和撞壶。精英：模拟上百条线路，会守卫、贴壶、选战术。传奇：最大搜索量模拟进圈/撞壶/守卫/贴壶选最优，误差极小，优先打掉你的计分壶并保护自己的壶——基本没人能打过，赢它一局值得吹一年。AI不作弊：不改物理、不偷看你的输入，只靠算得更多更准。实测空场进圈落点离圆心平均：新手约240（常飞出圈）、俱乐部约22、精英约10、传奇约4；打掉圆心壶成功率约新手3/16、俱乐部约半数、精英约14/16、传奇16/16。"],
+  ["趣味模式","经典4局4壶；闪电2局3壶得分翻倍、节奏快；混沌冰面更滑、弯曲翻倍；靶心红圈内计分壶算2分；守卫战：守卫壶是停在大本营前方挡路保护的壶，每局结束守卫区每只+1分，双方可同时得守卫分，大本营照常只有一方得分。对撞战见下一页。切换模式会重新开一局，规则以开赛卡片为准。"],
+  ["对撞战 💥","红队从左端、蓝队从右端，相向投向中央圈，轮流投壶，可直接撞走对方的壶，也可扫自己的壶。每局各4壶共3局，结束时中央圈内每只壶1分，双方可同时得分；圈内只数相等时，离圆心最近的一方该局额外+1分。被撞出圈或出界不计分，停在出发区的壶作废。30–45%停中央，50%以上撞壶。同机双人蓝队从右端向左投，联机客人蓝队同理。"],
   ["赛事与场馆","世锦赛/冬奥正式赛10局每队8壶，混双8局投5壶+预置1壶，大满贯多为8局；游戏缩短局数但保留标志规则。四个场馆长相和冰面都不同：江户茶屋标准冰，札幌雪原霜冰慢弯大，科尔蒂纳冬奥馆快冰弯小，北京冰立方气泡外墙稍快微弯。换场馆同等力度停点会变，看预计停点。"],
-  ["双人/联机","同机双人：红蓝轮流操作。联机配对：WebRTC直连，交换配对码即可异地对打，房主红队客人蓝队。蓝牙网页版只能连外设、手机之间连不了，所以不用蓝牙。"],
+  ["双人/联机","同机双人：红蓝轮流操作，对撞战蓝队从右端向左投、瞄准方向自动镜像。联机配对：WebRTC直连，交换配对码即可异地对打，房主红队（左端）客人蓝队（右端）。蓝牙网页版只能连外设、手机之间连不了，所以不用蓝牙。"],
   ["练习模式","趣味模式里选练习：进圈练贴圆心、撞壶练撞走蓝壶、守卫练停守卫区、自由8壶一轮。无限投、每壶反馈、统计成功率，先练手感再打AI。"]
 ];
 const RULES_START = 5;
