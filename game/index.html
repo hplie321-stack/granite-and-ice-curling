@@ -2,10 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Granite &amp; Ice — Championship Curling</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0;
+    -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none;
+    -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; -webkit-user-drag:none; }
+  html,body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; overscroll-behavior:none; }
+  ::selection{ background:transparent; }
+  canvas,button,.chip,.cbtn,.btn,#touchBar,#touchBar button{ touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   :root{
     --ink:#1c1712; --paper:#f3e5c3; --cream:#fffaf0; --wood:#8a5a33; --indigo:#274156;
     --red:#e8382f; --blue:#1f6fd6; --teal:#12a5b8; --yellow:#ffd23f; --sky:#bfe8f5;
@@ -216,6 +221,19 @@
   #powerHint{font-size:12.5px;margin-top:3px}
  footer .legend{font-size:14px;font-weight:800;text-align:center;width:100%}
 
+  #turnBanner{position:absolute;top:8px;left:50%;transform:translateX(-50%) rotate(-.5deg);z-index:7;
+    padding:8px 20px;border:3.5px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+    font-weight:900;font-size:19px;letter-spacing:.04em;white-space:nowrap;pointer-events:none;background:#fff}
+  #turnBanner.you{background:var(--red);color:#fff}
+  #turnBanner.ai{background:#0b7f96;color:#fff}
+  #turnBanner.idle{background:var(--yellow);color:var(--ink)}
+  #turnBanner .dots{display:inline-block;min-width:1.4em;text-align:left}
+  #turnBanner.ai .dots{animation:aiDots 1s steps(4) infinite}
+  @keyframes aiDots{0%{opacity:.2}50%{opacity:1}100%{opacity:.2}}
+  .team.turn-now{outline:4px solid var(--yellow);outline-offset:3px;background:#fff3c4}
+  .chip.locked{opacity:.38;pointer-events:none;filter:grayscale(.6)}
+  #touchBar button:disabled{opacity:.38;filter:grayscale(.7);box-shadow:1px 1px 0 var(--ink)}
+  @media (max-width:900px){#turnBanner{font-size:15px;padding:6px 12px;top:6px}}
   /* mobile adaptation */
   #touchBar{display:none}
   canvas{touch-action:none;-webkit-tap-highlight-color:transparent}
@@ -312,6 +330,7 @@
 <main>
   <div class="rink-wrap">
     <canvas id="rink" width="1120" height="768"></canvas>
+    <div id="turnBanner" class="idle">🔴 你是红队 · 🔵 AI是蓝队</div>
     <div class="overlay" id="overlay">
       <div class="card">
         <div class="trophy" id="ovTrophy" style="display:none">Champion</div>
@@ -331,9 +350,9 @@
     <section class="panel">
       <h3>记分牌 Scoreboard</h3><span class="live-tag">● LIVE</span>
       <div class="teams">
-        <div class="team you"><div class="dot"></div><div class="name">YOU</div><span class="code red">RED</span><div class="total" id="totalYou">0</div><div class="hammer" id="hammerYou">HAMMER</div></div>
+        <div class="team you" id="teamYou"><div class="dot"></div><div class="name">你 YOU</div><span class="code red">🔴 红队</span><div class="total" id="totalYou">0</div><div class="hammer" id="hammerYou">HAMMER</div></div>
         <div class="vs">VS</div>
-        <div class="team ai"><div class="dot"></div><div class="name">AI RIVAL</div><span class="code blu">BLU</span><div class="total" id="totalAi">0</div><div class="hammer" id="hammerAi"></div></div>
+        <div class="team ai" id="teamAi"><div class="dot"></div><div class="name">AI对手</div><span class="code blu">🔵 蓝队</span><div class="total" id="totalAi">0</div><div class="hammer" id="hammerAi"></div></div>
       </div>
       <table class="ends" id="endsTable"></table>
     </section>
@@ -342,8 +361,8 @@
       <h3>实况吐槽 Live</h3><span class="deadpan"><b></b></span>
       <div class="status" id="status">Your throw</div>
       <div class="status-sub" id="statusSub">喂喂，先瞄准。按住 <b>Space</b> 蓄力，松手投壶——别把茶杯一起扔出去。</div>
-      <div class="pips" id="pipsYou"><span class="lbl">YOU</span></div>
-      <div class="pips" id="pipsAi"><span class="lbl">AI&nbsp;&nbsp;</span></div>
+      <div class="pips" id="pipsYou"><span class="lbl">🔴你</span></div>
+      <div class="pips" id="pipsAi"><span class="lbl">🔵AI</span></div>
     </section>
 
     <section class="panel">
@@ -372,7 +391,7 @@
     </section>
 
     <div class="controls">
-      <button class="cbtn light" id="tutBtn">📖 新手教程</button><button class="cbtn light" id="easyBtn">简单模式：开</button><button class="cbtn light" id="pauseBtn">Pause</button>
+      <button class="cbtn light" id="tutBtn">📖 新手教程</button><button class="cbtn light" id="rulesBtn">🏆 完整规则</button><button class="cbtn light" id="easyBtn">简单模式：开</button><button class="cbtn light" id="pauseBtn">Pause</button>
       <button class="cbtn light" id="muteBtn">Sound</button>
       <button class="cbtn" id="restartBtn">再来一局 New Match</button>
     </div>
@@ -391,6 +410,10 @@
 
 <script>
 "use strict";
+/* Mobile: no text selection / copy popup / long-press callout anywhere in game */
+["contextmenu","selectstart","dragstart"].forEach(ev =>
+  document.addEventListener(ev, e => e.preventDefault(), {capture:true}));
+document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
 /* ============================================================
    GRANITE & ICE — a complete, original, offline curling game.
    Player vs AI · 4 ends (+ extra end if tied) · hammer rules ·
@@ -438,7 +461,7 @@ let sweepPower = 0, lastMouse = null, mouse = { x: HOUSE.x, y: MIDY };
 let activeStone = null, aiTimer = 0, aiPlan = null;
 let message = "", messageUntil = 0;
 let difficulty = 0;
-let easyMode = true, sweepHold = false, chargeSource = null;
+let easyMode = true, sweepHold = false, chargeSource = null, chargePointerId = null, chargeStartedAt = 0;
 let countingIds = new Set();
 let confetti = [];
 const demo = new URLSearchParams(location.search).get("demo");
@@ -497,6 +520,27 @@ const total = t => scores[t].reduce((s, n) => s + (n || 0), 0);
 function say(main, sub) { $("status").textContent = main; if (sub !== undefined) $("statusSub").innerHTML = sub; }
 function flash(text) { message = text; messageUntil = performance.now() + 2400; }
 function currentTeam() { return order[throwIndex]; }
+/* ---- strict turn state machine ----
+   intro -> aim|aiWait ; aim -> charging ; charging -> aim(cancel)|moving ;
+   aiWait -> moving ; moving -> aim|aiWait|endScore|final ;
+   endScore -> aim|aiWait ; final -> intro ; any -> intro (restart) */
+const PHASE_NEXT = {
+  intro:["aim","aiWait","intro"], aim:["charging","intro"],
+  charging:["aim","moving","intro"], aiWait:["moving","intro"],
+  moving:["aim","aiWait","endScore","final","intro"],
+  endScore:["aim","aiWait","intro"], final:["intro"]
+};
+function setPhase(next){
+  if (demoFrozen) { phase = next; return true; }
+  if (phase === next) return true;
+  if (!(PHASE_NEXT[phase] || []).includes(next)) {
+    console.warn("[curling] illegal transition", phase, "->", next); return false;
+  }
+  phase = next; return true;
+}
+const isPlayerTurn = () => currentTeam() === "you" && (phase === "aim" || phase === "charging");
+const canSweep = () => phase === "moving" && !!activeStone && activeStone.team === "you";
+const isAiActing = () => phase === "aiWait" || (phase === "moving" && !!activeStone && activeStone.team === "ai");
 function stonesLeft(team) {
   let left = 0;
   for (let i = throwIndex; i < order.length; i++) if (order[i] === team) left++;
@@ -519,7 +563,7 @@ function startMatch() {
   end = 1; hammer = "you"; scores = { you: [], ai: [] };
   countingIds.clear(); confetti = [];
   stones = []; sweepMarks = []; throwIndex = 0; activeStone = null; buildOrder();
-  phase = "intro";
+  setPhase("intro");
   say("江户冰上大赛，开幕。", "四局定金牌。解说先声明：本台预算只够买一壶茶，比赛请认真打。");
   showOverlay({
     trophy: false, kicker: "★ 江户冰上大赛 · 对阵表 ★",
@@ -537,30 +581,36 @@ function startEnd() {
 }
 function beginTurn() {
   power = 0; sweepPower = 0; activeStone = null;
+  sweepHold = false; chargeSource = null; chargePointerId = null;
   if (throwIndex >= order.length) { finishEnd(); return; }
   const team = currentTeam();
   const last = throwIndex === order.length - 1;
   if (team === "you") {
-    phase = "aim"; aimAngle = Math.atan2(HOUSE.y - HACK.y, HOUSE.x - HACK.x);
+    setPhase("aim"); aimAngle = Math.atan2(HOUSE.y - HACK.y, HOUSE.x - HACK.x);
     say(last ? "最后一壶，后手在你。喂，这球是认真的吗" : "轮到你了。别紧张，冰不会跑",
         "①鼠标瞄准（↑↓微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力到55–75%松手。虚线圈=预计停点。");
   } else {
-    phase = "aiWait"; aiTimer = 1.15; aiPlan = planAiThrow();
+    setPhase("aiWait"); aiTimer = 1.15; aiPlan = planAiThrow();
     say(last ? "对手握后手。它那张脸，毫无波动" : "对手在读冰。读了半天，冰也没说话",
         "盯着它的线路。等你的壶滑起来，猛刷鼠标扫冰——扫帚也是武器。");
   }
   refreshUI();
 }
 function deliver(team, angle, speed, sp) {
+  if (!demoFrozen) {
+    if (team === "you" && phase !== "charging") return;   // player: only on intentional release
+    if (team === "ai" && phase !== "aiWait") return;      // AI: only from its waiting state
+  }
   const s = makeStone(HACK.x, HACK.y, team, sp);
   s.vx = Math.cos(angle) * speed; s.vy = Math.sin(angle) * speed;
-  stones.push(s); activeStone = s; phase = "moving"; sweepPower = 0;
+  stones.push(s); activeStone = s; setPhase("moving"); sweepPower = 0;
   say(team === "you" ? "出去了！扫！扫出火星子！" : "对手的壶在滑。嗯，就这么滑着",
       team === "you" ? "按住<b>鼠标/Shift/S</b>扫冰（或快速刷鼠标）：壶走得更远更直。"
                      : "不许扫对手的壶。忍住，记下它的力度，下一壶还回去。");
   sfx.release(); refreshUI();
 }
 function playerRelease() {
+  if (phase !== "charging" || currentTeam() !== "you") return;
   const speed = 205 + power * 2.55;          // ~67% = draw to the button
   deliver("you", aimAngle, speed, spin);
   power = 0;
@@ -649,6 +699,7 @@ function stepPhysics(dt) {
   if (phase === "moving" && !anyMoving && !demoFrozen) settleThrow();
 }
 function settleThrow() {
+  if (phase !== "moving") return;  // settle exactly once per throw
   // hog-line rule (simplified, self-consistent): a stone that stops
   // short of the far hog line is removed; guards live beyond it.
   const before = stones.length;
@@ -677,7 +728,7 @@ function finishEnd() {
   // hammer: scoring team gives it up; blank end keeps it
   if (res.team) hammer = other(res.team);
   if (matchOver) {
-    phase = "final";
+    setPhase("final");
     const youWin = total("you") > total("ai");
     showOverlay({
       trophy: true, kicker: "★ Final · Gold Medal Match ★",
@@ -697,7 +748,7 @@ function finishEnd() {
     sfx.champion();
     say(youWin ? "冠军。茶，热的，归你了" : "输了。茶凉了，自己热去", "最终比分 " + total("you") + " — " + total("ai") + "。按 <b>R</b> 再来一局，不服就打回来。");
   } else {
-    phase = "endScore";
+    setPhase("endScore");
     const extra = end >= TOTAL_ENDS && tied;
     showOverlay({
       trophy: false,
@@ -1019,6 +1070,20 @@ function drawStone(s, ghost) {
   ctx.save(); ctx.translate(s.x - 8, s.y - 11); ctx.rotate(-0.55);
   ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(0, 0, 7, 3, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.restore();
+  /* identity label on every stone: red = you, blue/teal = AI */
+  ctx.save();
+  ctx.font = "900 12px 'Trebuchet MS',sans-serif"; ctx.textAlign = "center";
+  const tag = s.team === "you" ? "🔴你" : "🔵AI";
+  const tw2 = ctx.measureText(tag).width + 12;
+  inkRect(s.x - tw2/2, s.y - STONE_R - 24, tw2, 18, s.team === "you" ? "#e8382f" : "#0b7f96", 2.4);
+  ctx.fillStyle = "#fff"; ctx.fillText(tag, s.x, s.y - STONE_R - 10.5);
+  ctx.restore();
+  if (activeStone && s.id === activeStone.id && phase === "moving") {
+    ctx.save(); ctx.beginPath();
+    ctx.arc(s.x, s.y, STONE_R + 7 + Math.sin(performance.now()/180)*2.5, 0, 7);
+    ctx.strokeStyle = s.team === "you" ? "#e8382f" : "#0b7f96"; ctx.lineWidth = 4;
+    ctx.setLineDash([8,6]); ctx.stroke(); ctx.restore();
+  }
   /* counting stone: yellow starburst + concentration lines, no glow */
   if (countingIds.has(s.id)) {
     const now = performance.now(), rot = now / 2400;
@@ -1255,6 +1320,25 @@ function refreshUI() {
   $("spinR").classList.toggle("on", spin === 1);
   document.querySelectorAll("[data-diff]").forEach(c =>
     c.classList.toggle("on", Number(c.dataset.diff) === difficulty));
+  // identity / turn banner + control locking
+  const banner = $("turnBanner");
+  let cls = "idle", txt = "🔴 你是红队 · 🔵 AI是蓝队";
+  if (phase === "aim" || phase === "charging") { cls="you"; txt = phase==="charging" ? "🔴 你（红队）蓄力中 — 松手才投壶" : "🔴 轮到你（红队）— 瞄准投壶"; }
+  else if (phase === "aiWait") { cls="ai"; txt = '🔵 AI对手（蓝队）行动中<span class="dots">…</span> 请等待'; }
+  else if (phase === "moving" && activeStone) {
+    if (activeStone.team === "you") { cls="you"; txt="🔴 你的壶滑行中 — 按住扫冰"; }
+    else { cls="ai"; txt='🔵 AI的壶滑行中<span class="dots">…</span> 不能操作'; }
+  }
+  else if (phase === "endScore") txt = "🏆 本局结束 — 看计分";
+  else if (phase === "final") txt = "🏆 比赛结束";
+  banner.className = cls; banner.innerHTML = txt;
+  $("teamYou").classList.toggle("turn-now", cls === "you");
+  $("teamAi").classList.toggle("turn-now", cls === "ai");
+  const aimLocked = !isPlayerTurn();
+  ["tL","t0","tR","touchThrow"].forEach(id => { const el=$(id); if(el) el.disabled = aimLocked; });
+  const sw = $("touchSweep"); if (sw) sw.disabled = !canSweep();
+  ["spinL","spin0","spinR"].forEach(id => $(id).classList.toggle("locked", aimLocked));
+  canvas.style.cursor = isAiActing() ? "not-allowed" : (canSweep() ? "pointer" : "crosshair");
 }
 function refreshMeters() {
   $("powerFill").style.width = power + "%";
@@ -1276,7 +1360,7 @@ function canvasPos(e) {
 }
 canvas.addEventListener("mousemove", e => {
   const p = canvasPos(e);
-  if (phase === "moving" && activeStone && activeStone.team === "you" && lastMouse) {
+  if (canSweep() && lastMouse) {
     const moved = Math.hypot(p.x - lastMouse.x, p.y - lastMouse.y);
     sweepPower = clamp(sweepPower + moved / 260, 0, 1);   // scrubbing builds sweep
   }
@@ -1285,26 +1369,38 @@ canvas.addEventListener("mousemove", e => {
     aimAngle = clamp(Math.atan2(p.y - HACK.y, p.x - HACK.x), -0.34, 0.34);
   }
 });
-canvas.addEventListener("mousedown", e => { ensureAudio(); if (phase === "moving") sweepHold = true; else startCharge("mouse"); });
-window.addEventListener("mouseup", () => { sweepHold = false; if (chargeSource === "mouse") releaseCharge(); });
+canvas.addEventListener("mousedown", e => { ensureAudio(); if (canSweep()) sweepHold = true; else if (isPlayerTurn()) startCharge("mouse", e.pointerId); });
+window.addEventListener("mouseup", () => { sweepHold = false; if (chargeSource === "mouse") releaseCharge("mouse"); });
 let chargingKey = false;
-function startCharge(src) {
+function startCharge(src, pointerId) {
   if (paused || demoFrozen) return;
-  if (phase === "aim" && currentTeam() === "you") { phase = "charging"; power = 0; chargeDir = 1; chargeSource = src || "key"; }
+  if (phase !== "aim" || currentTeam() !== "you") return;
+  if (!setPhase("charging")) return;
+  power = 0; chargeDir = 1; chargeSource = src || "key";
+  chargePointerId = (pointerId === undefined ? null : pointerId);
+  chargeStartedAt = performance.now(); refreshUI();
 }
-function releaseCharge() {
+function cancelCharge() {  // interruption NEVER throws: back to aiming
+  if (phase !== "charging") return;
+  chargeSource = null; chargePointerId = null; power = 0; setPhase("aim"); refreshUI();
+}
+function releaseCharge(src, pointerId) {
   if (phase !== "charging" || paused) return;
-  chargeSource = null;
-  if (power < 4) { phase = "aim"; power = 0; return; }  // misclick cancels, no throw
+  if (src && chargeSource && src !== chargeSource) return;              // mismatched input can't release
+  if (chargePointerId !== null && pointerId !== undefined && pointerId !== chargePointerId) return;
+  if (performance.now() - chargeStartedAt < 120 || power < 4) { cancelCharge(); return; } // tap/misclick
+  chargeSource = null; chargePointerId = null;
   playerRelease();
 }
+window.addEventListener("blur", cancelCharge);
+document.addEventListener("visibilitychange", () => { if (document.hidden) cancelCharge(); });
 window.addEventListener("keydown", e => {
   ensureAudio();
   const k = e.key.toLowerCase();
   if (k === " " || k === "spacebar") { e.preventDefault(); if (!chargingKey) { chargingKey = true; startCharge("key"); } }
-  else if (k === "q") { spin = -1; refreshUI(); }
-  else if (k === "w") { spin = 0; refreshUI(); }
-  else if (k === "e") { spin = 1; refreshUI(); }
+  else if (k === "q") { if(isPlayerTurn()){spin = -1; refreshUI();} }
+  else if (k === "w") { if(isPlayerTurn()){spin = 0; refreshUI();} }
+  else if (k === "e") { if(isPlayerTurn()){spin = 1; refreshUI();} }
   else if (k === "p") togglePause();
   else if (k === "r") { demoFrozen = false; startMatch(); }
   else if (k === "m") toggleMute();
@@ -1313,16 +1409,17 @@ window.addEventListener("keydown", e => {
   else if (k === "arrowdown" || k === "arrowright") { if (phase==="aim"||phase==="charging") aimAngle = clamp(aimAngle + 0.0016, -0.34, 0.34); e.preventDefault(); }
 });
 window.addEventListener("keyup", e => {
-  if (e.key === " ") { chargingKey = false; if (chargeSource === "key") releaseCharge(); }
+  if (e.key === " ") { chargingKey = false; if (chargeSource === "key") releaseCharge("key"); }
 });
-$("spinL").onclick = () => { spin = -1; refreshUI(); };
-$("spin0").onclick = () => { spin = 0; refreshUI(); };
-$("spinR").onclick = () => { spin = 1; refreshUI(); };
+$("spinL").onclick = () => { if(isPlayerTurn()){spin = -1; refreshUI();} };
+$("spin0").onclick = () => { if(isPlayerTurn()){spin = 0; refreshUI();} };
+$("spinR").onclick = () => { if(isPlayerTurn()){spin = 1; refreshUI();} };
 document.querySelectorAll("[data-diff]").forEach(c => c.onclick = () => {
   difficulty = Number(c.dataset.diff); refreshUI();
   flash("AI difficulty: " + DIFFS[difficulty].name);
 });
 function togglePause() {
+  if (!paused) cancelCharge();
   paused = !paused;
   $("pauseBtn").textContent = paused ? "Resume" : "Pause";
 }
@@ -1424,7 +1521,7 @@ function frame(now) {
       if (keysDown.has("arrowdown") || keysDown.has("arrowright")) aimAngle = clamp(aimAngle + dt * 0.055, -0.34, 0.34);
     }
     if (phase === "moving") {
-      if (sweepHold || keysDown.has("shift") || keysDown.has("s") || keysDown.has(" "))
+      if (canSweep() && (sweepHold || keysDown.has("shift") || keysDown.has("s") || keysDown.has(" ")))
         sweepPower = clamp(sweepPower + dt * 2.4, 0, 1);
       if (!demoFrozen) sweepPower = Math.max(0, sweepPower - dt * 0.55);
       if (!demoFrozen) stepPhysics(dt);
@@ -1447,15 +1544,18 @@ window.addEventListener("keyup", e => keysDown.delete(e.key.toLowerCase()));
 /* ---------- touch controls ---------- */
 function syncTouchSpin(){ $("tL").classList.toggle("on",spin===-1); $("t0").classList.toggle("on",spin===0); $("tR").classList.toggle("on",spin===1); }
 const _refreshUI=refreshUI; refreshUI=function(){ _refreshUI(); syncTouchSpin(); };
-$("tL").onclick=()=>{spin=-1;refreshUI()}; $("t0").onclick=()=>{spin=0;refreshUI()}; $("tR").onclick=()=>{spin=1;refreshUI()};
-function bindHold(el,down,up){ el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}ensureAudio();down()});
-  ["pointerup","pointercancel"].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();up()})); }
-bindHold($("touchThrow"),()=>startCharge("touch"),()=>{if(chargeSource==="touch")releaseCharge()});
-bindHold($("touchSweep"),()=>{sweepHold=true},()=>{sweepHold=false});
+$("tL").onclick=()=>{if(isPlayerTurn()){spin=-1;refreshUI()}}; $("t0").onclick=()=>{if(isPlayerTurn()){spin=0;refreshUI()}}; $("tR").onclick=()=>{if(isPlayerTurn()){spin=1;refreshUI()}};
+function bindHold(el,down,up,cancel){ el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}ensureAudio();down(e)});
+  el.addEventListener("pointerup",e=>{e.preventDefault();up(e)});
+  el.addEventListener("pointercancel",e=>{e.preventDefault();(cancel||up)(e)}); }
+bindHold($("touchThrow"),e=>startCharge("touch",e.pointerId),
+  e=>{if(chargeSource==="touch")releaseCharge("touch",e.pointerId)},
+  ()=>{if(chargeSource==="touch")cancelCharge()});   // cancel/interruption = NO throw
+bindHold($("touchSweep"),()=>{if(canSweep())sweepHold=true},()=>{sweepHold=false},()=>{sweepHold=false});
 canvas.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});
 canvas.addEventListener("touchmove",e=>{ e.preventDefault(); const t=e.touches[0]; const p=canvasPos(t); lastMouse=p; mouse=p;
   if(phase==="aim"&&p.x>HACK.x+40) aimAngle=clamp(Math.atan2(p.y-HACK.y,p.x-HACK.x),-0.34,0.34);
-  if(phase==="moving"&&activeStone&&activeStone.team==="you") sweepPower=clamp(sweepPower+0.04,0,1);
+  if(canSweep()) sweepPower=clamp(sweepPower+0.04,0,1);
 },{passive:false});
 syncTouchSpin();
 
@@ -1465,14 +1565,23 @@ const TUT = [
   ["第2步 · 选弯曲 🌀","按 Q 壶向左弯，W 走直线，E 向右弯。想绕过对方的壶，就用弯曲。"],
   ["第3步 · 蓄力投壶 💪","按住空格/鼠标/红色投壶按钮蓄力，松手投出。55–75% 是进圈力度，75–84% 撞对方壶，85%以上冲出界。蓄力时瞄准锁定，不会手抖。"],
   ["第4步 · 扫冰 🧹","壶滑行时按住鼠标/Shift/扫冰按钮扫冰，壶会滑得更远、更直。快停了还差一点？扫！"],
-  ["怎么得分 🏆","你和电脑轮流投，每局各4个壶。谁的壶离圆心最近谁得分，有几个壶比对方最近的还近，就得几分。没过线或出界的壶作废。一共4局，总分高者赢。"]
+  ["怎么得分 🏆","你和电脑轮流投，每局各4个壶。谁的壶离圆心最近谁得分，有几个壶比对方最近的还近，就得几分。没过线或出界的壶作废。一共4局，总分高者赢。"],
+  ["规则1 · 身份与轮次 🔴🔵","你是🔴红队，AI是🔵蓝队，壶上都有标注。双方交替投壶，每局（End）各投4个壶。顶部横幅显示现在是谁的回合：红横幅=你操作，蓝横幅=AI行动中，你的按钮会被锁定，不能抢投。"],
+  ["规则2 · 后手 Hammer 🔨","后手就是本局最后一个投壶的人，最占便宜。第一局后手归你。之后：上一局得分的一方，下一局失去后手（对方后手）；上一局没人得分（空局 Blank End），后手不变。"],
+  ["规则3 · 计分 Scoring 🏆","一局全部投完才计分，只有一方能得分。先看谁的壶离圆心（Button）最近，离得最近的一方得分；得几分=它有几个壶比对方最近的那个壶还要近。例如你的3个壶都比AI最近的壶近，你得3分。壶必须压到大本营（House）最外圈才算进圈。"],
+  ["规则4 · 线规 Hog/Back Line 📏","壶停下时没完全越过远端红线（Hog Line），直接没收移出——所以太轻的壶作废。壶完全穿过后线（Back Line）或滑出侧边，也移出。停在大本营前方的壶叫守卫壶（Guard），可以挡住对方进攻路线。"],
+  ["规则5 · 扫冰 Sweeping 🧹","只能扫自己正在滑行的壶，不能扫AI的壶。扫冰减少摩擦：壶滑得更远、弯曲更小。扫太猛会把本来停在圈里的壶扫出界，力度要控制。"],
+  ["规则6 · 局制与胜负 🏅","本游戏共4局（小组赛→八强→半决赛→决赛），总分高者赢；4局打平进入加局（Extra End），加局得分者直接获胜。正式国际比赛（世锦赛/冬奥）是每队4人、每人2壶共8壶、打10局；本游戏简化为每方4壶、4局，计分/后手/线规与国际规则一致。"],
+  ["规则7 · 战术提示 🎯","进圈壶（Draw）55–75%力度停进大本营；撞壶（Takeout）75–84%把对方壶撞走；守卫壶停在大本营前方保护自己的得分壶。最后一壶在你手里时，先想清楚：是稳稳进圈得分，还是冒险撞走对方的壶。"]
 ];
+const RULES_START = 5;
 let tutI = 0;
 function showTut(i){ tutI = clamp(i,0,TUT.length-1);
   $("tutTitle").textContent = TUT[tutI][0]; $("tutBody").textContent = TUT[tutI][1];
   $("tutStep").textContent = (tutI+1) + " / " + TUT.length;
   $("tut").style.display = "flex"; }
 $("tutBtn").onclick = () => showTut(0);
+$("rulesBtn").onclick = () => showTut(RULES_START);
 $("tutNext").onclick = () => showTut(tutI+1);
 $("tutPrev").onclick = () => showTut(tutI-1);
 $("tutClose").onclick = () => { $("tut").style.display = "none"; };
