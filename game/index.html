@@ -500,7 +500,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v22</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v23</div>
       </div>
     </div>
   </div>
@@ -558,6 +558,7 @@
         <div class="chip" data-mode="clash">对撞战<small>相向投·撞出圈</small></div>
         <div class="chip" data-mode="puzzle">残局解谜<small>限定壶·过关</small></div>
         <div class="chip" data-mode="obstacle">障碍赛道<small>穿窄门·绕障碍</small></div>
+        <div class="chip" data-mode="clear">清台挑战<small>撞光蓝壶</small></div>
         <div class="chip" data-mode="practice">练习<small>无限投·练手感</small></div>
       </div>
       <div id="modeHint" style="font-size:12px;line-height:1.5;margin-top:7px;opacity:.85"></div>
@@ -696,6 +697,8 @@ const MODES = {
             desc:"残局解谜：单人挑战，5关递进。每关预置不利局面，只给你限定壶数，达到目标才过关；失败重开本关，不扣分。看清每关目标再出手，撞壶、贴壶、绕守卫都要用。" },
   obstacle:{ name:"障碍赛道", ends:3, throws:4, scoreMul:1, curlMul:1, fricMul:1, aiWait:1.0, chargeMul:1, obstacle:true,
             desc:"障碍赛道：冰道上有木桩障碍和两道窄门，壶须绕行或穿门进大本营，碰障碍会真实反弹。大本营照常只有一方得分；另外穿过任意一道窄门、且最终停进大本营的壶，每只额外+1分（每壶最多+1，双方可同时得）。AI走同一条赛道。" },
+  clear:  { name:"清台挑战", ends:3, throws:6, scoreMul:1, curlMul:1, fricMul:1, aiWait:0, chargeMul:1, clear:true,
+            desc:"清台挑战：单人3轮，大本营预置一堆蓝壶，你用限定壶数把蓝壶全部撞出圈。每撞出一只蓝壶得1分，清台成功额外+3分，圈里每留1只红壶再+1分。撞太猛红壶也飞走就没留壶分，力度要收。" },
   practice:{ name:"练习", ends:1, throws:8, scoreMul:1, curlMul:1, fricMul:1, aiWait:0, chargeMul:1, practice:true,
             desc:"练习模式：没有对手、没有比分压力，无限投。选项目：进圈贴圆心、撞壶撞走蓝壶、守卫停守卫区、自由8壶一轮。每壶给反馈和统计。" }
 };
@@ -755,6 +758,13 @@ const modeCfg = () => MODES[gameMode];
 const isClash = () => !!modeCfg().clash;
 const isPuzzle = () => !!modeCfg().puzzle;
 const isObstacle = () => !!modeCfg().obstacle;
+const isClear = () => !!modeCfg().clear;
+const CLEAR_ROUNDS = [
+  { throws:5, preset:[[0,0],[-52,-46],[48,44],[-10,72]] },
+  { throws:6, preset:[[0,0],[-54,-44],[50,42],[-46,52],[54,-48]] },
+  { throws:7, preset:[[0,0],[-56,-42],[52,40],[-48,54],[56,-46],[0,-78]] },
+];
+const clearRound = () => CLEAR_ROUNDS[Math.min(end, CLEAR_ROUNDS.length) - 1];
 /* obstacle course: two narrow gates (post pairs) + one centre blocker.
    Coordinates scale with the sheet so every venue keeps the same course. */
 function obstacles() {
@@ -835,8 +845,8 @@ const clampAim = (a, team) => { const b = aimBase(team || currentTeam());
   const d = Math.atan2(Math.sin(a - b), Math.cos(a - b));
   return b + clamp(d, -0.34, 0.34); };
 const throwDir = team => (isClash() && team === "ai") ? -1 : 1;
-const totalEnds = () => (isClash() || isPuzzle()) ? modeCfg().ends : (eventCfg().ends || modeCfg().ends);
-const throwsPerTeam = () => isPuzzle() ? puzzleLevel().throws : isClash() ? modeCfg().throws : (eventCfg().throws || modeCfg().throws);
+const totalEnds = () => (isClash() || isPuzzle() || isClear()) ? modeCfg().ends : (eventCfg().ends || modeCfg().ends);
+const throwsPerTeam = () => isClear() ? clearRound().throws : isPuzzle() ? puzzleLevel().throws : isClash() ? modeCfg().throws : (eventCfg().throws || modeCfg().throws);
 const fricBase = () => FRICTION * modeCfg().fricMul * venueCfg().fricMul;
 const sweptFric = () => SWEPT_FRICTION * modeCfg().fricMul * venueCfg().fricMul;
 const curlBase = () => CURL * modeCfg().curlMul * venueCfg().curlMul;
@@ -947,7 +957,7 @@ function setPhase(next){
   }
   phase = next; return true;
 }
-const isHumanTeam = t => (isPuzzle() && t === "you") || t === "you" && opponent !== "online" || opponent === "local" && t === "ai" ||
+const isHumanTeam = t => ((isPuzzle() || isClear()) && t === "you") || t === "you" && opponent !== "online" || opponent === "local" && t === "ai" ||
   opponent === "online" && ((onlineRole === "host" && t === "you") || (onlineRole === "guest" && t === "ai"));
 const isPlayerTurn = () => isHumanTeam(currentTeam()) && (phase === "aim" || phase === "charging");
 const canSweep = () => phase === "moving" && !!activeStone && isHumanTeam(activeStone.team);
@@ -965,7 +975,7 @@ function makeStone(x, y, team, sp) {
 /* ---------- match flow ---------- */
 function buildOrder() {
   order = [];
-  if (isPractice() || isPuzzle()) { for (let i = 0; i < throwsPerTeam(); i++) order.push("you"); return; }
+  if (isPractice() || isPuzzle() || isClear()) { for (let i = 0; i < throwsPerTeam(); i++) order.push("you"); return; }
   const first = other(hammer);               // non-hammer throws first, hammer last
   for (let i = 0; i < throwsPerTeam() * 2; i++) order.push(i % 2 === 0 ? first : hammer);
 }
@@ -984,6 +994,7 @@ function startMatch() {
     vs: true,
     text: modeCfg().desc + (isPractice() ? " 选好练习项目点开赛。"
       : isPuzzle() ? " " + PUZZLE_LEVELS[0].name + "：" + PUZZLE_LEVELS[0].goalTxt
+      : isClear() ? " 第1轮：圈里4只蓝壶，你投5壶，全部撞出圈并尽量留红壶。"
       : " AI难度：" + DIFFS[difficulty].name + "。第一局你握后手（最后一个投，占便宜）。输了没有安慰奖，只有凉掉的茶。"),
     btn: "开赛 Start →"
   });
@@ -1023,7 +1034,11 @@ function practiceFeedback(thrown) {
 function startEnd() {
   stones = []; sweepMarks = []; throwIndex = 0; activeStone = null;
   countingIds.clear(); hideOverlay(); buildOrder();
-  if (isPuzzle()) {
+  if (isClear()) {
+    for (const [dx, dy] of clearRound().preset)
+      stones.push(makeStone(HOUSE.x + dx, MIDY + dy, "ai", 0));
+  }
+  else if (isPuzzle()) {
     for (const [team, dx, dy] of puzzleLevel().preset)
       stones.push(makeStone(HOUSE.x + dx, MIDY + dy, team, 0));
   }
@@ -1049,7 +1064,9 @@ function beginTurn() {
     setPhase("aim"); aimAngle = aimBase(team);
     const who = team === "you" ? "红队" : "蓝队";
     say(isPractice() && lastPracticeMsg ? "上一壶：" + lastPracticeMsg + "。继续练" : last ? "最后一壶，后手在" + who + "。喂，这球是认真的吗" : "轮到" + who + "了。别紧张，冰不会跑",
-        isPuzzle() ? puzzleLevel().name + " · 还剩" + (order.length - throwIndex) + "壶。" + puzzleLevel().goalTxt
+        isClear() ? "清台第" + end + "轮 · 还剩" + (order.length - throwIndex) + "壶，圈里还剩" +
+          stones.filter(o => o.team === "ai" && dist(o, HOUSE) <= HOUSE.r + STONE_R).length + "只蓝壶。撞出圈得分，留红壶加分。"
+        : isPuzzle() ? puzzleLevel().name + " · 还剩" + (order.length - throwIndex) + "壶。" + puzzleLevel().goalTxt
         : isClash() ? "①鼠标瞄准中央圈（方向键微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力：30–45%停中央，50%以上撞对方壶。虚线圈=预计停点。"
                   : "①鼠标瞄准（方向键微调）②Q/W/E选弯曲 ③按住<b>空格</b>蓄力到55–75%松手。虚线圈=预计停点。");
   } else if (opponent === "online") {
@@ -1359,6 +1376,36 @@ function scoreEnd() {
 }
 let puzzleCleared = false;
 function finishEnd() {
+  if (isClear()) {
+    const inH = stones.filter(o => dist(o, HOUSE) <= HOUSE.r + STONE_R);
+    const blueLeft = inH.filter(o => o.team === "ai").length;
+    const redKept = inH.filter(o => o.team === "you").length;
+    const cleared = clearRound().preset.length - blueLeft;
+    const gained = cleared + (blueLeft === 0 ? 3 : 0) + redKept;
+    scores.you[end - 1] = gained; scores.ai[end - 1] = blueLeft;
+    countingIds = new Set(inH.map(o => o.id));
+    const last = end >= CLEAR_ROUNDS.length;
+    if (last) {
+      setPhase("final");
+      showOverlay({ trophy:true, kicker:"★ 清台挑战 · 结算 ★",
+        title:"总分 " + total("you") + " 分",
+        medals:["gold","YOU · RED"], medals2:["silver","蓝壶"],
+        text:"三轮打完：撞出蓝壶得分、清台奖励、留壶分都算在总分里。" +
+          (total("you") >= 24 ? "清台大师，茶归你。" : total("you") >= 16 ? "打得不错，再练力度控制。" : "蓝壶还剩不少，撞壶力度75–84%再试。"),
+        btn:"再玩一遍 Play Again" });
+      say("清台挑战结束，总分 " + total("you"), "按 <b>R</b> 再来一遍。");
+    } else {
+      setPhase("endScore");
+      showOverlay({ trophy:false, kicker:"清台第" + end + "轮 · 结算",
+        title:(blueLeft === 0 ? "清台成功！+" : "本轮 +") + gained + " 分",
+        text:"撞出蓝壶 " + cleared + " 只（+" + cleared + "）" +
+          (blueLeft === 0 ? "，清台奖励+3" : "，圈里还剩 " + blueLeft + " 只蓝壶") +
+          "，留红壶 " + redKept + " 只（+" + redKept + "）。下一轮蓝壶更多。",
+        btn:"下一轮 →" });
+      say(blueLeft === 0 ? "清台成功！" : "还剩 " + blueLeft + " 只蓝壶", "本轮 +" + gained + " 分。");
+    }
+    refreshUI(); return;
+  }
   if (isPuzzle()) {
     puzzleCleared = puzzleGoalMet(stones);
     scores.you[end - 1] = puzzleCleared ? 1 : 0;
@@ -2890,6 +2937,7 @@ const TUT = [
   ["双人/联机","同机双人：红蓝轮流操作，对撞战蓝队从右端向左投、瞄准方向自动镜像。联机配对：WebRTC直连，交换配对码即可异地对打，房主红队（左端）客人蓝队（右端）。蓝牙网页版只能连外设、手机之间连不了，所以不用蓝牙。"],
   ["残局解谜 🧩","单人5关递进：每关预置不利局面、限定壶数。一壶翻盘、双蓝压阵、守卫封门、清台留壶、绝境三壶。达到每关目标才过关，失败重开本关不扣分。开赛卡和每关结算都写清目标，投之前先想线路：直接撞、贴壶、还是绕守卫弯进去。"],
   ["障碍赛道 🚧","冰道上有木桩障碍和两道窄门，壶须绕行或穿门进大本营，碰障碍真实反弹（预计停点虚线也按反弹算）。大本营照常只有一方得分；穿过任意一道窄门且最终停进大本营的壶，每只额外+1分，双方可同时得。AI走同一条赛道，传奇会算反弹线路。"],
+  ["清台挑战 🧹","单人3轮：大本营预置4/5/6只蓝壶，你投5/6/7壶。每撞出一只蓝壶1分，全部撞出清台额外+3分，圈里每留1只红壶再+1分。结算写清撞出数、剩余数和留壶数。撞壶75–84%，太猛红壶也飞走就没留壶分。"],
   ["练习模式","趣味模式里选练习：进圈练贴圆心、撞壶练撞走蓝壶、守卫练停守卫区、自由8壶一轮。无限投、每壶反馈、统计成功率，先练手感再打AI。"]
 ];
 const RULES_START = 5;
