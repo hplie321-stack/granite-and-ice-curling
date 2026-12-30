@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Granite &amp; Ice 冰壶游戏 · Lite</title>
+<meta name="description" content="手机竖屏冰壶游戏 Lite 版：瞄准、蓄力投壶、扫冰、计分，微信里直接玩。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;padding:0;background:#f3ead8;color:#20242b;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+body{background-image:radial-gradient(#d8c9a8 1.1px,transparent 1.2px);background-size:14px 14px;min-height:100vh}
+#wrap{max-width:430px;margin:0 auto;padding:8px 10px 14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:2px 0;letter-spacing:.5px}
+h1 .amp{color:#c0392b}
+.badge{background:#20242b;color:#fff;font-size:11px;padding:3px 8px;border-radius:3px;transform:rotate(-2deg)}
+#score{display:flex;gap:6px;margin:6px 0}
+.team{flex:1;background:#fffdf4;border:2.5px solid #20242b;border-radius:10px;padding:5px 10px;box-shadow:3px 3px 0 #20242b;display:flex;justify-content:space-between;align-items:center}
+.team b{font-size:15px}.team .pts{font-size:24px;font-weight:900}
+.team.red b{color:#c0392b}.team.blue b{color:#2456a6}
+#meta{text-align:center;font-size:13px;font-weight:700;margin:2px 0 6px}
+#banner{background:#f7c948;border:2.5px solid #20242b;border-radius:8px;box-shadow:3px 3px 0 #20242b;text-align:center;font-weight:900;font-size:16px;padding:7px 6px;margin-bottom:8px}
+#stage{background:#fdfbf2;border:3px solid #20242b;border-radius:14px;box-shadow:4px 4px 0 #20242b;overflow:hidden}
+svg{display:block;width:100%;height:min(52vh,560px);touch-action:none}
+#controls{margin-top:10px}
+.row{display:flex;gap:8px;margin-bottom:8px}
+button{flex:1;font:inherit;font-weight:900;font-size:16px;padding:13px 4px;border:2.5px solid #20242b;border-radius:12px;background:#fffdf4;color:#20242b;box-shadow:3px 3px 0 #20242b;touch-action:none}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #20242b}
+button.on{background:#20242b;color:#f7c948}
+button:disabled{opacity:.38}
+#throwBtn{background:#c0392b;color:#fff;font-size:19px;padding:16px 4px}
+#sweepBtn{background:#1f8a9c;color:#fff;font-size:19px;padding:16px 4px}
+#powerWrap{height:20px;border:2.5px solid #20242b;border-radius:10px;background:#fffdf4;overflow:hidden;margin-bottom:8px;position:relative}
+#powerBar{height:100%;width:0;background:repeating-linear-gradient(45deg,#e74c3c 0 12px,#f39c12 12px 24px)}
+#powerTxt{position:absolute;inset:0;text-align:center;font-size:12px;font-weight:900;line-height:18px}
+#hint{text-align:center;font-size:13px;color:#5a5142;margin-top:2px}
+#overlay{position:fixed;inset:0;background:rgba(32,36,43,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#card{background:#fffdf4;border:3px solid #20242b;border-radius:16px;box-shadow:5px 5px 0 #20242b;max-width:340px;width:100%;padding:20px;text-align:center}
+#card h2{margin:0 0 8px;font-size:24px}
+#card p{margin:6px 0;font-size:15px;line-height:1.6}
+select{font:inherit;font-weight:700;border:2px solid #20242b;border-radius:8px;padding:4px 6px;background:#fffdf4}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header><h1>GRANITE <span class="amp">&amp;</span> ICE 冰壶</h1><span class="badge">LITE · 微信可玩</span></header>
+  <div id="score">
+    <div class="team red"><b>● 你（红队）</b><span class="pts" id="ptsR">0</span></div>
+    <div class="team blue"><b>● AI（蓝队）</b><span class="pts" id="ptsB">0</span></div>
+  </div>
+  <div id="meta">第 <span id="endNo">1</span>/4 局 · 本局你剩 <span id="leftR">4</span> 壶 · AI 剩 <span id="leftB">4</span> 壶 · 难度
+    <select id="diff"><option value="0">新手</option><option value="1" selected>俱乐部</option><option value="2">精英</option></select>
+  </div>
+  <div id="banner">你是红队 · AI 是蓝队</div>
+  <div id="stage">
+  <svg id="sheet" viewBox="0 0 400 560" aria-label="冰壶冰道">
+    <defs>
+      <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#b9d4e8"/></pattern>
+    </defs>
+    <rect x="0" y="0" width="400" height="560" fill="#dceefb"/>
+    <rect x="0" y="0" width="400" height="560" fill="url(#dots)"/>
+    <rect x="26" y="14" width="348" height="532" fill="#eef7ff" stroke="#20242b" stroke-width="3"/>
+    <!-- house -->
+    <circle cx="200" cy="150" r="92" fill="#2456a6"/>
+    <circle cx="200" cy="150" r="92" fill="none" stroke="#20242b" stroke-width="2.5"/>
+    <circle cx="200" cy="150" r="62" fill="#ffffff"/>
+    <circle cx="200" cy="150" r="38" fill="#c0392b"/>
+    <circle cx="200" cy="150" r="15" fill="#ffffff"/>
+    <circle cx="200" cy="150" r="3.5" fill="#20242b"/>
+    <!-- lines -->
+    <line x1="26" y1="150" x2="374" y2="150" stroke="#7fa8c9" stroke-width="2"/>
+    <line x1="200" y1="14" x2="200" y2="546" stroke="#b9d4e8" stroke-width="2" stroke-dasharray="7 7"/>
+    <line x1="26" y1="46" x2="374" y2="46" stroke="#c0392b" stroke-width="3"/>
+    <line x1="26" y1="262" x2="374" y2="262" stroke="#c0392b" stroke-width="3"/>
+    <text x="34" y="40" font-size="12" font-weight="700" fill="#c0392b">底线</text>
+    <text x="34" y="256" font-size="12" font-weight="700" fill="#c0392b">前卫线</text>
+    <text x="200" y="540" font-size="13" font-weight="700" fill="#5a7d99" text-anchor="middle">投壶区</text>
+    <g id="aimG">
+      <line id="aimLine" x1="200" y1="500" x2="200" y2="150" stroke="#20242b" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+      <circle id="aimDot" cx="200" cy="150" r="7" fill="none" stroke="#20242b" stroke-width="3"/>
+    </g>
+    <g id="stones"></g>
+    <g id="brush" style="display:none">
+      <line x1="-26" y1="0" x2="26" y2="0" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>
+      <line x1="0" y1="0" x2="14" y2="-34" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </svg>
+  </div>
+  <div id="controls">
+    <div id="powerWrap"><div id="powerBar"></div><div id="powerTxt">按住「投壶」蓄力，松手出手</div></div>
+    <div class="row">
+      <button id="aimL">◀ 瞄左</button>
+      <button id="curlL">左弯</button>
+      <button id="curl0" class="on">直线</button>
+      <button id="curlR">右弯</button>
+      <button id="aimR">瞄右 ▶</button>
+    </div>
+    <div class="row">
+      <button id="throwBtn">按住蓄力 · 松手投壶</button>
+      <button id="sweepBtn" disabled>按住扫冰</button>
+    </div>
+    <div class="row"><button id="restartBtn">重新开局</button></div>
+    <div id="hint">也可以在冰面上左右拖动瞄准。壶停在前卫线前或冲出底线会被拿走。</div>
+  </div>
+</div>
+<div id="overlay"><div id="card">
+  <h2 id="cardTitle"></h2><p id="cardBody"></p>
+  <div class="row" style="margin-top:14px"><button id="cardBtn">继续</button></div>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+var W=400,H=560,CX=200,CY=150,HOUSE_R=92,STONE_R=16,HOG_Y=262,BACK_Y=46;
+var LEFT=26,RIGHT=374,TOP=14,BOTTOM=546,START_Y=500;
+var svg=document.getElementById('sheet'),stonesG=document.getElementById('stones');
+var aimLine=document.getElementById('aimLine'),aimDot=document.getElementById('aimDot'),aimG=document.getElementById('aimG');
+var brush=document.getElementById('brush');
+var banner=document.getElementById('banner'),powerBar=document.getElementById('powerBar'),powerTxt=document.getElementById('powerTxt');
+var throwBtn=document.getElementById('throwBtn'),sweepBtn=document.getElementById('sweepBtn');
+var NS='http://www.w3.org/2000/svg';
+
+var state;
+function newMatch(){
+  state={end:1,scoreR:0,scoreB:0,hammer:'B',stones:[],thrownR:0,thrownB:0,
+         turn:'R',phase:'aim',aimX:CX,curl:0,power:0,charging:false,sweeping:false,moving:null,lastTs:0};
+  renderAll();updateUI();setBanner('第 1 局开始 · 你先投，AI 后手');
+}
+function setBanner(t){banner.textContent=t;}
+function leftOf(team){return 4-(team==='R'?state.thrownR:state.thrownB);}
+function updateUI(){
+  document.getElementById('ptsR').textContent=state.scoreR;
+  document.getElementById('ptsB').textContent=state.scoreB;
+  document.getElementById('endNo').textContent=Math.min(state.end,4);
+  document.getElementById('leftR').textContent=leftOf('R');
+  document.getElementById('leftB').textContent=leftOf('B');
+  var myTurn=state.phase==='aim'&&state.turn==='R';
+  throwBtn.disabled=!myTurn;
+  sweepBtn.disabled=!(state.phase==='moving'&&state.moving&&state.moving.team==='R');
+  aimG.style.display=myTurn?'':'none';
+  if(myTurn)drawAim();
+}
+function drawAim(){
+  aimLine.setAttribute('x2',state.aimX);aimDot.setAttribute('cx',state.aimX);
+  var bend=state.curl*46;
+  aimLine.setAttribute('x1',CX);
+  aimDot.setAttribute('cy',CY);
+  aimLine.setAttribute('transform','rotate('+(state.curl*3)+' 200 500)');
+}
+function makeStoneEl(team){
+  var g=document.createElementNS(NS,'g');
+  var c1=document.createElementNS(NS,'circle');
+  c1.setAttribute('r',STONE_R);c1.setAttribute('fill','#9aa3ad');
+  c1.setAttribute('stroke','#20242b');c1.setAttribute('stroke-width','2.5');
+  var c2=document.createElementNS(NS,'circle');
+  c2.setAttribute('r',10.5);c2.setAttribute('fill',team==='R'?'#c0392b':'#2456a6');
+  c2.setAttribute('stroke','#20242b');c2.setAttribute('stroke-width','2');
+  var h=document.createElementNS(NS,'path');
+  h.setAttribute('d','M -7 2 Q 0 -9 7 2');h.setAttribute('fill','none');
+  h.setAttribute('stroke','#fff');h.setAttribute('stroke-width','3.4');h.setAttribute('stroke-linecap','round');
+  var gl=document.createElementNS(NS,'ellipse');
+  gl.setAttribute('cx',-6);gl.setAttribute('cy',-8);gl.setAttribute('rx',5);gl.setAttribute('ry',3);
+  gl.setAttribute('fill','rgba(255,255,255,.65)');
+  g.appendChild(c1);g.appendChild(c2);g.appendChild(h);g.appendChild(gl);
+  stonesG.appendChild(g);return g;
+}
+function renderAll(){
+  while(stonesG.firstChild)stonesG.removeChild(stonesG.firstChild);
+  state.stones.forEach(function(s){s.el=makeStoneEl(s.team);place(s);});
+}
+function place(s){if(s.el)s.el.setAttribute('transform','translate('+s.x.toFixed(1)+' '+s.y.toFixed(1)+')');}
+
+function throwStone(team,aimX,curl,power){
+  var s={team:team,x:CX,y:START_Y,vx:0,vy:0,curl:curl,el:null,touched:false,dead:false};
+  var dx=aimX-CX,dy=CY-START_Y,len=Math.sqrt(dx*dx+dy*dy);
+  var speed=110+power*2.5; /* power~60 stops at house centre */
+  s.vx=dx/len*speed;s.vy=dy/len*speed;
+  s.el=makeStoneEl(team);place(s);
+  state.stones.push(s);state.moving=s;state.phase='moving';
+  if(team==='R')state.thrownR++;else state.thrownB++;
+  updateUI();
+  state.lastTs=0;requestAnimationFrame(step);
+}
+function step(ts){
+  if(state.phase!=='moving')return;
+  if(!state.lastTs)state.lastTs=ts;
+  var dt=Math.min(0.033,(ts-state.lastTs)/1000);state.lastTs=ts;
+  var anyMove=false;
+  state.stones.forEach(function(s){
+    if(s.dead)return;
+    var sp=Math.sqrt(s.vx*s.vx+s.vy*s.vy);
+    if(sp<4){s.vx=0;s.vy=0;return;}
+    anyMove=true;
+    var fric=(state.sweeping&&s===state.moving&&s.team==='R')?58:96;
+    var ns=Math.max(0,sp-fric*dt);
+    s.vx*=ns/sp;s.vy*=ns/sp;
+    if(s.curl&&ns>30){s.vx+=s.curl*26*dt*(ns/300);}
+    s.x+=s.vx*dt;s.y+=s.vy*dt;
+  });
+  /* collisions */
+  for(var i=0;i<state.stones.length;i++)for(var j=i+1;j<state.stones.length;j++){
+    var a=state.stones[i],b=state.stones[j];
+    if(a.dead||b.dead)continue;
+    var dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,min=STONE_R*2;
+    if(d2>0&&d2<min*min){
+      var d=Math.sqrt(d2),nx=dx/d,ny=dy/d,overlap=(min-d)/2;
+      a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+      var rvx=b.vx-a.vx,rvy=b.vy-a.vy,vn=rvx*nx+rvy*ny;
+      if(vn<0){
+        var imp=-vn*0.92;
+        a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny;
+        a.touched=b.touched=true;
+        if(state.moving===a||state.moving===b){a.touched=b.touched=true;}
+      }
+    }
+  }
+  state.stones.forEach(function(s){
+    if(s.dead)return;
+    if(s.x<LEFT+4||s.x>RIGHT-4||s.y<TOP-6){s.dead=true;if(s.el)s.el.style.display='none';s.vx=s.vy=0;}
+    place(s);
+  });
+  var m=state.moving;
+  if(m&&!m.dead&&(Math.abs(m.vx)>4||Math.abs(m.vy)>4)){
+    brush.style.display=state.sweeping?'':'none';
+    brush.setAttribute('transform','translate('+m.x.toFixed(1)+' '+(m.y-26).toFixed(1)+') rotate('+(Math.sin(ts/60)*16)+')');
+  }else brush.style.display='none';
+  if(anyMove){requestAnimationFrame(step);return;}
+  finishThrow();
+}
+function finishThrow(){
+  brush.style.display='none';state.sweeping=false;
+  var m=state.moving;
+  if(m&&!m.dead){
+    if(m.y-STONE_R> HOG_Y && !m.touched){m.dead=true;if(m.el)m.el.style.display='none';setBanner('没过前卫线，壶被拿走');}
+    else if(m.y+STONE_R<BACK_Y){m.dead=true;if(m.el)m.el.style.display='none';}
+  }
+  state.stones=state.stones.filter(function(s){return !s.dead;});
+  state.moving=null;
+  var total=state.thrownR+state.thrownB;
+  if(total>=8){endOfEnd();return;}
+  state.turn=state.turn==='R'?'B':'R';
+  state.phase='aim';state.power=0;powerBar.style.width='0';powerTxt.textContent='按住「投壶」蓄力，松手出手';
+  updateUI();
+  if(state.turn==='B'){setBanner('AI 投壶中…');setTimeout(aiThrow,750);}
+  else setBanner('轮到你投 · 还剩 '+leftOf('R')+' 壶');
+}
+function dist(s){var dx=s.x-CX,dy=s.y-CY;return Math.sqrt(dx*dx+dy*dy);}
+function endOfEnd(){
+  var inHouse=state.stones.filter(function(s){return dist(s)<=HOUSE_R+STONE_R;})
+    .sort(function(a,b){return dist(a)-dist(b);});
+  var msg;
+  if(!inHouse.length){msg='本局无人进圈，空局，后手不变。';}
+  else{
+    var win=inHouse[0].team,pts=0;
+    for(var i=0;i<inHouse.length;i++){if(inHouse[i].team===win)pts++;else break;}
+    if(win==='R')state.scoreR+=pts;else state.scoreB+=pts;
+    state.hammer=win==='R'?'B':'R';
+    msg=(win==='R'?'你':'AI')+' 本局得 '+pts+' 分！总分 你 '+state.scoreR+' : '+state.scoreB+' AI';
+  }
+  updateUI();
+  if(state.end>=4){
+    var final=state.scoreR>state.scoreB?'🏆 你赢了！':(state.scoreR<state.scoreB?'AI 赢了，再来一局？':'平局！');
+    showCard(final,msg+'<br>最终比分 你 '+state.scoreR+' : '+state.scoreB+' AI','再来一局',function(){newMatch();});
+  }else{
+    showCard('第 '+state.end+' 局结束',msg,'打第 '+(state.end+1)+' 局',function(){
+      state.end++;state.stones=[];state.thrownR=0;state.thrownB=0;
+      state.turn=state.hammer==='R'?'B':'R'; /* hammer throws last */
+      state.phase='aim';renderAll();updateUI();
+      if(state.turn==='B'){setBanner('AI 先投…');setTimeout(aiThrow,750);}
+      else setBanner('第 '+state.end+' 局 · 你先投');
+    });
+  }
+}
+function showCard(title,body,btn,fn){
+  document.getElementById('cardTitle').textContent=title;
+  document.getElementById('cardBody').innerHTML=body;
+  var b=document.getElementById('cardBtn');b.textContent=btn;
+  document.getElementById('overlay').style.display='flex';
+  b.onclick=function(){document.getElementById('overlay').style.display='none';fn();};
+}
+function aiThrow(){
+  if(state.phase!=='aim'||state.turn!=='B')return;
+  var diff=+document.getElementById('diff').value;
+  var err=[46,22,9][diff],perr=[13,7,3.5][diff];
+  var reds=state.stones.filter(function(s){return s.team==='R'&&dist(s)<=HOUSE_R+STONE_R;})
+    .sort(function(a,b){return dist(a)-dist(b);});
+  var aimX=CX+(Math.random()*2-1)*err,power=62+(Math.random()*2-1)*perr,curl=0;
+  if(reds.length&&diff>0&&Math.random()<0.75){
+    aimX=reds[0].x+(Math.random()*2-1)*err*0.7;power=88+(Math.random()*2-1)*perr;
+  }
+  throwStone('B',aimX,curl,Math.max(20,Math.min(100,power)));
+}
+/* controls */
+function bindHold(el,onDown,onUp){
+  var active=false;
+  function down(e){e.preventDefault();if(el.disabled)return;active=true;onDown();}
+  function up(e){if(!active)return;active=false;onUp();}
+  el.addEventListener('pointerdown',down);
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointercancel',up);
+  el.addEventListener('pointerleave',up);
+  el.addEventListener('contextmenu',function(e){e.preventDefault();});
+}
+var chargeTimer=null;
+bindHold(throwBtn,function(){
+  if(state.phase!=='aim'||state.turn!=='R')return;
+  state.charging=true;state.power=0;
+  var dir=1;
+  chargeTimer=setInterval(function(){
+    state.power+=dir*2.4;
+    if(state.power>=100){state.power=100;dir=-1;}
+    if(state.power<=0){state.power=0;dir=1;}
+    powerBar.style.width=state.power+'%';
+    powerTxt.textContent='力度 '+Math.round(state.power)+'%';
+  },16);
+},function(){
+  if(!state.charging)return;state.charging=false;clearInterval(chargeTimer);
+  if(state.phase!=='aim'||state.turn!=='R')return;
+  if(state.power<6){powerBar.style.width='0';powerTxt.textContent='力度太小，再按住蓄力';return;}
+  setBanner('出手！需要时按住扫冰');
+  throwStone('R',state.aimX,state.curl,state.power);
+});
+bindHold(sweepBtn,function(){state.sweeping=true;},function(){state.sweeping=false;});
+function setCurl(c){
+  state.curl=c;
+  ['curlL','curl0','curlR'].forEach(function(id){document.getElementById(id).classList.remove('on');});
+  document.getElementById(c<0?'curlL':c>0?'curlR':'curl0').classList.add('on');
+  drawAim();
+}
+document.getElementById('curlL').onclick=function(){setCurl(-1);};
+document.getElementById('curl0').onclick=function(){setCurl(0);};
+document.getElementById('curlR').onclick=function(){setCurl(1);};
+function nudgeAim(d){state.aimX=Math.max(60,Math.min(340,state.aimX+d));drawAim();}
+document.getElementById('aimL').onclick=function(){nudgeAim(-14);};
+document.getElementById('aimR').onclick=function(){nudgeAim(14);};
+document.getElementById('restartBtn').onclick=function(){newMatch();};
+/* drag aim on sheet */
+var dragging=false;
+function svgX(e){
+  var r=svg.getBoundingClientRect();
+  var scale=Math.min(r.width/W,r.height/H),ox=(r.width-W*scale)/2;
+  return (e.clientX-r.left-ox)/scale;
+}
+svg.addEventListener('pointerdown',function(e){
+  if(state.phase!=='aim'||state.turn!=='R')return;
+  dragging=true;state.aimX=Math.max(60,Math.min(340,svgX(e)));drawAim();
+});
+svg.addEventListener('pointermove',function(e){
+  if(!dragging)return;
+  state.aimX=Math.max(60,Math.min(340,svgX(e)));drawAim();
+});
+['pointerup','pointercancel'].forEach(function(ev){svg.addEventListener(ev,function(){dragging=false;});});
+newMatch();
+})();
+</script>
+</body>
+</html>
