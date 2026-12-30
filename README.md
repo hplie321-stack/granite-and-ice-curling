@@ -1,4 +1,8 @@
-# Granite & Ice — Championship Curling (v7)
+[![make.fun bounty](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125) [![rank](https://make.fun/badge/best-curling-game-20261228-2125/hplie321-stack/granite-and-ice-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125) [![reward](https://make.fun/badge/best-curling-game-20261228-2125/hplie321-stack/granite-and-ice-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+
+Entry for the [make.fun bounty](https://make.fun/bounty/best-curling-game-20261228-2125). Play: https://hplie321-stack.github.io/granite-and-ice-curling/game/?v=24
+
+# Granite & Ice — Championship Curling (v24)
 
 A complete, original, single-file curling game for desktop and mobile
 browsers. You (red handles, RED) face an AI rival (teal/blue handles, BLU)
@@ -53,9 +57,8 @@ the stone bite.
   charge, sweep, scoring, then the full rules (turn order, hammer,
   scoring, hog/back lines, sweeping, match format, tactics).
 - **完整规则 (Full rules)** — jumps straight to the rules section.
-- **简单模式 (Easy mode, on by default)** — the charge meter fills more
-  slowly so weight is easier to judge, and the AI is set to Rookie.
-  Toggle it off for the full-speed meter and your chosen difficulty.
+- **简单模式 (Easy mode)** — the charge meter fills more slowly so weight
+  is easier to judge. It does not weaken the AI.
 
 ## Rules (simplified, self-consistent)
 
@@ -74,8 +77,8 @@ the stone bite.
 
 ## The AI rival
 
-Three difficulties — **Rookie** (default, with easy mode), **Club**,
-**Elite** — with shrinking aim/weight error and rising tactical sense:
+Four difficulties with wide gaps — **Rookie**, **Club** (default),
+**Elite**, **Legend** (near-unbeatable line search, same physics, no cheating) — with shrinking aim/weight error and rising tactical sense:
 the AI draws to the button, throws guards when it holds shot stone,
 and attempts takeouts when you do. Its intended line is previewed
 before each delivery.
@@ -122,3 +125,30 @@ MIT — see `LICENSE`.
   https://curlingchannel.tv (paid season pass); free:
   https://www.youtube.com/@WorldCurling (free highlights/replays) and
   https://worldcurling.org (free news/scores).
+
+## v24 additions
+
+- **Five genuinely different gameplay modes** on top of Classic / Blitz /
+  Chaos Ice / Bullseye / Guard War / Practice:
+  - **Clash （对撞战）** — red throws from the left, blue from the right, both
+    at the central circle; knock rival stones out, circle stones score.
+  - **Endgame Puzzles （残局解谜）** — preset losing positions, limited stones,
+    clear-the-level targets.
+  - **Obstacle Course （障碍赛道）** — wooden obstacles and narrow gates on
+    the sheet; route around or thread the gates into the house.
+  - **Clear the House （清台挑战）** — preset blue stones fill the house;
+    limited red stones must knock them all out.
+  - **Timed Streak （限时连投）** — 60 seconds of continuous deliveries,
+    combo scoring, no waiting for AI turns.
+- **Difficulty gaps widened** — Rookie is weak, Club is solid, Elite plays
+  guards/freezes/takeouts, Legend searches the most lines with minimal
+  execution error under identical physics.
+- **Four distinct manga venues** (Edo tea house, Sapporo snow, Cortina
+  Olympic arena, Beijing Ice Cube) with different sheet geometry, line
+  markings, ice speed and curl entering physics and scoring. Official
+  sheets are standardized; in-game size differences are a gameplay adaptation.
+- Animated layered poster opening card, scrollable sidebar/poster card on
+  desktop and phone, no text-selection copy popup, player stones never
+  auto-release, brush moves only while sweeping.
+- Screenshots for the new modes are in the submission package
+  (`screenshots/1-clash.png` … `5-timed.png`).
