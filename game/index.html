@@ -361,6 +361,35 @@
     .panel h3{letter-spacing:.12em} .code{white-space:nowrap} .team .name{white-space:nowrap}
     .live-tag{display:none}
   }
+
+  /* v9 manga-organic reset card: no hard geometry */
+  .overlay{background-color:#f6e7c8;background-image:radial-gradient(rgba(28,23,18,.14) 1.2px,transparent 1.6px),radial-gradient(ellipse at 18% 22%,rgba(255,210,63,.35),transparent 42%),radial-gradient(ellipse at 86% 78%,rgba(191,232,245,.55),transparent 46%);background-size:11px 11px,100% 100%,100% 100%}
+  .overlay .card{border:3px solid var(--ink);border-radius:46px 18px 52px 22px/22px 54px 20px 48px;background:radial-gradient(circle at 12% 8%,#fff 0 18%,transparent 19%),radial-gradient(rgba(28,23,18,.10) 1px,transparent 1.3px),linear-gradient(160deg,#fffdf4,#fff3d6 58%,#ffe9c9);background-size:auto,9px 9px,100% 100%;box-shadow:0 18px 0 -8px rgba(28,23,18,.85),0 26px 38px rgba(28,23,18,.28);transform:rotate(-.7deg)}
+  .overlay .card::before{top:-30px;right:2px;transform:rotate(11deg)}
+  #introAnim{border:3px solid var(--ink);border-radius:38px 16px 44px 18px/18px 42px 16px 40px;background:radial-gradient(ellipse at 78% 50%,rgba(255,255,255,.95) 0 22%,transparent 23%),radial-gradient(ellipse at 24% 28%,rgba(255,255,255,.75),transparent 34%),linear-gradient(165deg,#dff6ff,#bfe8f5 55%,#9fd7ef);box-shadow:inset 0 -14px 24px rgba(31,111,214,.18),inset 0 10px 18px rgba(255,255,255,.8)}
+  #introAnim .house{border-radius:52% 48% 55% 45%/46% 54% 47% 53%;border:3px solid var(--ink);box-shadow:0 6px 0 rgba(28,23,18,.25)}
+  #introAnim .stone{border-radius:54% 46% 52% 48%/48% 55% 45% 52%;box-shadow:0 7px 0 rgba(28,23,18,.22)}
+  #introAnim .stone::after{border-radius:999px 999px 8px 8px}
+  #introAnim .brushAnim{border-radius:999px 14px 999px 14px;background:linear-gradient(90deg,#0b7f96,#12a5b8,#7fe0ea)}
+  #introAnim .brushAnim::before{border-radius:999px;background:linear-gradient(90deg,#a96f35,#e0aa68)}
+  #introAnim .trail{height:0;background:none;border-top:4px dotted rgba(28,23,18,.55);border-radius:50%;transform:rotate(-2deg)}
+  #introAnim .introWord{border-radius:999px 18px 999px 18px;box-shadow:3px 4px 0 rgba(28,23,18,.85)}
+  .card .kicker{border-radius:999px 20px 999px 20px;transform:rotate(-1.5deg);box-shadow:3px 4px 0 rgba(28,23,18,.85)}
+  .card h2{text-shadow:3px 3px 0 rgba(255,210,63,.9)}
+  .card .bigscore{text-shadow:3px 4px 0 rgba(28,23,18,.85)}
+  .ov-vs .side{border-radius:28px 12px 30px 14px/14px 30px 12px 28px;box-shadow:0 7px 0 rgba(28,23,18,.8)}
+  .ov-vs .side.red{transform:rotate(-2deg)} .ov-vs .side.blu{transform:rotate(2deg)}
+  .overlay .btn{border-radius:999px 22px 999px 22px;box-shadow:0 7px 0 rgba(28,23,18,.9)}
+  .overlay .btn:hover{transform:translateY(-2px) rotate(-1deg);box-shadow:0 9px 0 rgba(28,23,18,.9)}
+  .overlay .btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(28,23,18,.9)}
+
+  #introAnim{background:radial-gradient(circle at 16% 24%,rgba(255,255,255,.9) 0 5px,transparent 6px),radial-gradient(circle at 34% 76%,rgba(255,255,255,.8) 0 4px,transparent 5px),radial-gradient(circle at 58% 20%,rgba(255,255,255,.75) 0 4px,transparent 5px),linear-gradient(165deg,#e6f7ff,#bfe8f5 55%,#8fd0ee)}
+  #introAnim .house{width:88px;height:88px;right:20px}
+  #introAnim .stone{width:40px;height:40px;margin-top:-20px}
+  @keyframes stoneSlide{0%{left:10px;transform:rotate(0)}55%{left:calc(100% - 128px);transform:rotate(330deg)}72%,100%{left:calc(100% - 118px);transform:rotate(360deg)}}
+  #introAnim .brushAnim{top:30px;width:54px}
+  .ov-vs{gap:10px}.ov-vs .side{padding:8px 12px;font-size:16px}
+  @media (max-width:900px){.overlay .card{max-width:94%;padding:12px 14px 14px}.ov-vs .side{font-size:14px;padding:6px 9px}.card h2{font-size:24px}}
 </style>
 </head>
 <body>
@@ -403,7 +432,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v8</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v9</div>
       </div>
     </div>
   </div>
