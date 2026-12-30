@@ -500,7 +500,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v17</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v18</div>
       </div>
     </div>
   </div>
@@ -577,12 +577,18 @@
       </div>
       <div id="onlineBox" style="display:none;margin-top:8px">
         <div style="font-size:12px;line-height:1.55">联机用 WebRTC 直连（蓝牙网页版只能连外设、手机之间连不了，所以不用蓝牙）。
-        房主点「创建房间」把配对码发给朋友；朋友粘贴后点「加入」把回复码发回；房主粘贴回复码点「完成配对」。</div>
-        <textarea id="onlineCode" rows="3" style="width:100%;margin-top:6px;font-size:11px" placeholder="配对码粘贴到这里"></textarea>
+        房主点「创建房间」→「一键复制」把配对码发给朋友；朋友「一键粘贴」后点「加入」→「一键复制」把回复码发回；房主「一键粘贴」回复码点「完成配对」。不用手打、不用手选，少一个字母都不会。</div>
+        <textarea id="onlineCode" rows="3" style="width:100%;margin-top:6px;font-size:11px" placeholder="配对码会出现在这里，也可以一键粘贴进来" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
         <div class="diffrow" style="margin-top:6px">
-          <button class="cbtn" id="hostBtn">创建房间</button>
-          <button class="cbtn" id="joinBtn">加入</button>
-          <button class="cbtn" id="finishBtn">完成配对</button>
+          <button class="cbtn" id="copyCodeBtn" style="flex:1.4;font-size:15px;padding:12px 4px">📋 一键复制配对码</button>
+          <button class="cbtn" id="pasteCodeBtn" style="flex:1.4;font-size:15px;padding:12px 4px">📥 一键粘贴</button>
+          <button class="cbtn light" id="clearCodeBtn" style="flex:.7;padding:12px 4px">清空</button>
+        </div>
+        <div id="codeInfo" style="font-size:12px;margin-top:5px;font-weight:800;opacity:.85">还没有配对码</div>
+        <div class="diffrow" style="margin-top:6px">
+          <button class="cbtn" id="hostBtn">①创建房间</button>
+          <button class="cbtn" id="joinBtn">②加入</button>
+          <button class="cbtn" id="finishBtn">③完成配对</button>
         </div>
         <div id="onlineStatus" style="font-size:12px;margin-top:6px;font-weight:800">未连接</div>
       </div>
@@ -2064,14 +2070,68 @@ function waitIce(pc) {
   });
 }
 const encodeCode = obj => btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
-const decodeCode = str => JSON.parse(decodeURIComponent(escape(atob(str.trim()))));
+/* strip ALL whitespace: chat apps wrap long codes with spaces/newlines,
+   and a stray space must not break pairing */
+const cleanCode = str => (str || "").replace(/\s+/g, "");
+const decodeCode = str => JSON.parse(decodeURIComponent(escape(atob(cleanCode(str)))));
+function codeInfo() {
+  const el = $("codeInfo"), v = cleanCode($("onlineCode").value);
+  if (!v) { el.textContent = "还没有配对码"; return null; }
+  try {
+    const o = decodeCode(v);
+    const kind = o.type === "offer" ? "房主配对码" : o.type === "answer" ? "客人回复码" : "配对码";
+    el.textContent = "✅ " + kind + "完整（" + v.length + " 个字符），可以一键复制发送";
+    return o;
+  } catch {
+    el.textContent = "⚠️ 这串码不完整（" + v.length + " 个字符），可能少了字母，请重新一键复制/粘贴";
+    return null;
+  }
+}
+async function copyCode(auto) {
+  const ta = $("onlineCode"), v = cleanCode(ta.value);
+  if (!v) { netStatus("还没有配对码：房主先点①创建房间，客人先点②加入"); return false; }
+  ta.value = v;
+  let ok = false;
+  try { await navigator.clipboard.writeText(v); ok = true; }
+  catch {
+    ta.focus(); ta.select(); ta.setSelectionRange(0, v.length);
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+  }
+  const btn = $("copyCodeBtn");
+  if (ok) {
+    btn.textContent = "✅ 已复制，去发给朋友";
+    netStatus("配对码已复制（" + v.length + " 个字符，一个不少），粘贴到微信/QQ发给朋友即可");
+    setTimeout(() => { btn.textContent = "📋 一键复制配对码"; }, 2200);
+  } else if (!auto) {
+    netStatus("浏览器没让自动复制：码已全选，长按选「拷贝」即可，别手打");
+  }
+  codeInfo();
+  return ok;
+}
+async function pasteCode() {
+  const ta = $("onlineCode");
+  let text = "";
+  try { text = await navigator.clipboard.readText(); } catch { text = ""; }
+  if (!text) {
+    ta.focus(); ta.select();
+    netStatus("浏览器没让自动粘贴：长按上面的输入框，选「粘贴」即可，别手打");
+    return false;
+  }
+  ta.value = cleanCode(text);
+  const o = codeInfo();
+  netStatus(o ? "已粘贴" + (o.type === "offer" ? "房主配对码，点②加入" : "客人回复码，点③完成配对")
+              : "粘贴的内容不是完整配对码，请让朋友重新一键复制发送");
+  return !!o;
+}
 async function hostCreate() {
   opponent = "online"; onlineRole = "host"; newPeer();
   setupDataChan(peerConn.createDataChannel("curling"));
   await peerConn.setLocalDescription(await peerConn.createOffer());
   await waitIce(peerConn);
   $("onlineCode").value = encodeCode(peerConn.localDescription);
-  netStatus("把配对码发给朋友，等他把回复码发回来");
+  codeInfo();
+  const copied = await copyCode(true);
+  if (!copied) netStatus("配对码已生成，点「📋 一键复制配对码」发给朋友，等他把回复码发回来");
   refreshUI(); return $("onlineCode").value;
 }
 async function guestJoin(code) {
@@ -2080,7 +2140,9 @@ async function guestJoin(code) {
   await peerConn.setLocalDescription(await peerConn.createAnswer());
   await waitIce(peerConn);
   $("onlineCode").value = encodeCode(peerConn.localDescription);
-  netStatus("把回复码发回房主，等房主完成配对");
+  codeInfo();
+  const copied = await copyCode(true);
+  if (!copied) netStatus("回复码已生成，点「📋 一键复制配对码」发回房主，等房主完成配对");
   refreshUI(); return $("onlineCode").value;
 }
 async function hostFinish(code) {
@@ -2088,8 +2150,12 @@ async function hostFinish(code) {
   netStatus("配对完成，连接中…");
 }
 $("hostBtn").onclick = () => hostCreate().catch(e => netStatus("创建失败：" + e.message));
-$("joinBtn").onclick = () => guestJoin().catch(e => netStatus("加入失败：配对码不对？"));
-$("finishBtn").onclick = () => hostFinish().catch(e => netStatus("完成失败：回复码不对？"));
+$("joinBtn").onclick = () => guestJoin().catch(e => netStatus("加入失败：配对码不完整？让朋友重新一键复制，你一键粘贴"));
+$("finishBtn").onclick = () => hostFinish().catch(e => netStatus("完成失败：回复码不完整？让朋友重新一键复制，你一键粘贴"));
+$("copyCodeBtn").onclick = () => copyCode(false);
+$("pasteCodeBtn").onclick = () => pasteCode();
+$("clearCodeBtn").onclick = () => { $("onlineCode").value = ""; codeInfo(); netStatus("已清空"); };
+$("onlineCode").addEventListener("input", codeInfo);
 
 function togglePause() {
   if (!paused) cancelCharge();
