@@ -460,8 +460,6 @@
   aside::-webkit-scrollbar-thumb,.overlay .card::-webkit-scrollbar-thumb{background:rgba(28,23,18,.45);border-radius:99px}
   aside::-webkit-scrollbar-track,.overlay .card::-webkit-scrollbar-track{background:transparent}
   /* v26 WeChat WebView: DOM/SVG first frame under canvas, visible boot errors */
-  #iceFallback{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
-  #bootErr{display:none;position:absolute;left:8px;right:8px;top:44px;z-index:50;background:#fff3cd;color:#7a4b00;
     border:3px solid #1c1712;padding:8px 12px;font-size:13px;font-weight:800;line-height:1.5}
   #verTag{position:absolute;right:6px;top:4px;z-index:8;font-size:10px;font-weight:900;color:rgba(28,23,18,.55)}
 </style>
@@ -493,20 +491,8 @@
 
 <main>
   <div class="rink-wrap">
-    <svg id="iceFallback" viewBox="0 0 1120 768" preserveAspectRatio="none" aria-hidden="true">
-      <rect width="1120" height="768" fill="#dff2fb"/>
-      <rect x="34" y="54" width="1052" height="660" fill="#eef9ff" stroke="#1c1712" stroke-width="4"/>
-      <line x1="46" y1="384" x2="1074" y2="384" stroke="#1f6fd6" stroke-width="3"/>
-      <rect x="618" y="54" width="9" height="660" fill="#e8382f"/>
-      <circle cx="884" cy="384" r="132" fill="#1f6fd6" stroke="#1c1712" stroke-width="4"/>
-      <circle cx="884" cy="384" r="92" fill="#fffdf4" stroke="#1c1712" stroke-width="4"/>
-      <circle cx="884" cy="384" r="54" fill="#e8382f" stroke="#1c1712" stroke-width="4"/>
-      <circle cx="884" cy="384" r="24" fill="#fffdf4" stroke="#1c1712" stroke-width="4"/>
-      <circle cx="884" cy="384" r="8" fill="#1c1712"/>
-      <circle cx="128" cy="384" r="19" fill="#e8eef4" stroke="#1c1712" stroke-width="3.5"/>
-      <circle cx="128" cy="384" r="10.5" fill="#e8382f" stroke="#1c1712" stroke-width="3"/>
-    </svg>
-    <div id="bootErr"></div><div id="verTag">v26</div>
+    
+    <div id="verTag">v27</div>
     <canvas id="rink" width="1120" height="768"></canvas>
     <div id="turnBanner" class="idle">● 你是红队 · ● AI是蓝队</div>
   <div id="touchBar"><button id="tL">←左弯</button><button id="t0">直线</button><button id="tR">右弯→</button><button id="touchThrow">按住蓄力<br>松手投壶</button><button id="touchSweep">按住扫冰</button></div>
@@ -520,7 +506,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v24</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v27</div>
       </div>
     </div>
   </div>
@@ -660,34 +646,6 @@
   <div class="legend">瞄准 鼠标/方向键微调 · 按住<kbd>空格</kbd>/鼠标蓄力松手投（55–75%进圈） · <kbd>Q</kbd>左弯 <kbd>W</kbd>直线 <kbd>E</kbd>右弯 · 滑行时按住鼠标/<kbd>Shift</kbd>/<kbd>S</kbd>扫冰 · <kbd>P</kbd>暂停 <kbd>R</kbd>重开 <kbd>M</kbd>静音<br>手机：手指拖动瞄准 · 按住红色按钮蓄力松手投 · 滑行时按住扫冰按钮</div>
 </footer>
 
-<script>
-/* v26 boot watchdog: runs even if main script dies (WeChat WebView) */
-window.__bootErrors = [];
-window.__curlingBoot = 0; window.__curlingFrames = 0;
-window.__showBootErr = function (msg) {
-  var el = document.getElementById("bootErr");
-  if (!el) return;
-  el.style.display = "block";
-  el.textContent = msg;
-};
-window.addEventListener("error", function (e) {
-  var m = (e && e.message) ? e.message : "script error";
-  window.__bootErrors.push(m);
-  if (!window.__curlingBoot)
-    window.__showBootErr("启动出错：" + m + "。请点右上角 ··· 在浏览器打开，或刷新重试。");
-});
-setTimeout(function () {
-  if (!window.__curlingBoot) {
-    window.__showBootErr("游戏启动没完成" +
-      (window.__bootErrors.length ? "（" + window.__bootErrors[0] + "）" : "") +
-      "。微信里请点右上角 ··· → 在浏览器打开；或下拉刷新。");
-  } else if (window.__curlingFrames < 5) {
-    window.__showBootErr("画面没动起来：点右上角 ··· 在浏览器打开，或把手机横过来。");
-  }
-}, 3500);
-if (/MicroMessenger/i.test(navigator.userAgent))
-  document.documentElement.classList.add("wechat");
-</script>
 <script>
 "use strict";
 /* Mobile: no text selection / copy popup / long-press callout anywhere in game */
@@ -1641,7 +1599,6 @@ function hideOverlay() {
   const pv = document.querySelector(".posterVideo");
   if (pv) { try { pv.pause(); } catch(e) {} }
   $("overlay").classList.remove("show");
-  if (typeof repaintSoon === "function") repaintSoon();
   $("touchBar").style.visibility = "";
   $("touchBar").style.pointerEvents = "";
   $("turnBanner").style.visibility = "";
@@ -1755,334 +1712,61 @@ function sparkle(x, y, r, color) {
 }
 
 
-/* ============================================================
-   VENUE BASES — each venue is its own manga arena, not a recolour.
-   Ground, ice surface, surround, signage and frame all differ:
-   edo = wooden tea-house deck + tatami + shoji + noren
-   sapporo = snowfield + pine forest + snowbanks, frost-matte ice
-   milan = Olympic arena bowl, tiered crowd stands + LED boards,
-           polished mirror ice
-   beijing = Ice Cube ETFE bubble facade, translucent bubble ice
-   Only the rule markings (hog/tee/back/house) stay common, because
-   they are the sport itself.
-   ============================================================ */
-function wobRectPath(x, y, w, h, seed, amp) {
-  ctx.beginPath();
-  const seg = 14;
-  for (let i = 0; i <= seg; i++) { const px = x + w * i / seg, py = y + wob(seed, i) * amp; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
-  for (let i = 1; i <= seg; i++) ctx.lineTo(x + w + wob(seed + 1, i) * amp, y + h * i / seg);
-  for (let i = 1; i <= seg; i++) ctx.lineTo(x + w - w * i / seg, y + h + wob(seed + 2, i) * amp);
-  for (let i = 1; i < seg; i++) ctx.lineTo(x + wob(seed + 3, i) * amp, y + h - h * i / seg);
-  ctx.closePath();
-}
-function crowdBand(y, h, seed, palette) {
-  /* tiered manga crowd: rows of heads with ink hair caps, bobbing in steps */
-  const rows = 3;
-  for (let r = 0; r < rows; r++) {
-    const cy = y + h * (r + 0.5) / rows;
-    ctx.fillStyle = palette[r % palette.length];
-    ctx.fillRect(0, y + h * r / rows, W, h / rows);
-    for (let i = 0; i < 64; i++) {
-      const x = 10 + i * 17.4 + wob(seed + r, i) * 7;
-      const bob = ((i + r) % 2) ? 1.6 : -1.6;
-      ctx.fillStyle = ["#f2c79b", "#e8b088", "#f7d7b5", "#d99a6c"][(i * 7 + r) % 4];
-      ctx.beginPath(); ctx.arc(x, cy + bob, 5.4, 0, 7); ctx.fill();
-      ctx.fillStyle = ["#16161c", "#4a3220", "#7a4a22", "#2c4a6b", "#8a8f96"][(i * 5 + r * 3) % 5];
-      ctx.beginPath(); ctx.arc(x, cy + bob - 1.8, 5.4, Math.PI, 7); ctx.fill();
-    }
-  }
-  ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.moveTo(0, y + h); ctx.lineTo(W, y + h); ctx.stroke();
-}
-function pineTree(x, baseY, s, col) {
-  ctx.fillStyle = "#4a3220"; ctx.fillRect(x - 2.4 * s, baseY - 10 * s, 4.8 * s, 10 * s);
-  ctx.fillStyle = col;
-  for (let i = 0; i < 3; i++) {
-    const wdt = (30 - i * 7) * s, top = baseY - (16 + i * 15) * s;
-    ctx.beginPath();
-    ctx.moveTo(x - wdt / 2, top + 18 * s);
-    ctx.quadraticCurveTo(x - wdt / 4, top + 8 * s, x, top);
-    ctx.quadraticCurveTo(x + wdt / 4, top + 8 * s, x + wdt / 2, top + 18 * s);
-    ctx.quadraticCurveTo(x, top + 13 * s, x - wdt / 2, top + 18 * s);
-    ctx.fill();
-  }
-  ctx.fillStyle = "rgba(255,255,255,.9)";
-  ctx.beginPath(); ctx.ellipse(x, baseY - 45 * s, 7 * s, 3.4 * s, 0, 0, 7); ctx.fill();
-}
-function bubbleCell(x, y, r, seed) {
-  /* ETFE cushion: wobbly rounded cell, cel highlight, steel-blue ink */
-  ctx.beginPath();
-  for (let i = 0; i <= 18; i++) {
-    const a = i / 18 * Math.PI * 2, rr = r * (1 + wob(seed, i) * 0.13);
-    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.86;
-    i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-  }
-  ctx.closePath();
-  ctx.fillStyle = "rgba(140,220,245,.34)"; ctx.fill();
-  ctx.strokeStyle = "rgba(11,90,110,.65)"; ctx.lineWidth = 2.4; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(x - r * 0.34, y - r * 0.36, r * 0.30, r * 0.15, -0.6, 0, 7);
-  ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fill();
-}
-function venueSign(text, x, y, bg, fg, rot) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0);
-  ctx.font = "900 italic 15px 'Arial Black',sans-serif";
-  const w = ctx.measureText(text).width + 30;
-  inkRect(-w / 2, -15, w, 30, bg, 3.2);
-  ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.fillText(text, 0, 5.5);
-  ctx.restore();
-}
-function liveTag(x, y) {
-  ctx.save(); ctx.translate(x, y);
-  inkRect(-40, -13, 80, 26, "#e8382f", 2.8);
-  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-26, 0, 4.6, 0, 7); ctx.fill();
-  ctx.font = "900 13px 'Arial Black',sans-serif"; ctx.textAlign = "left";
-  ctx.fillText("LIVE", -16, 4.5);
-  ctx.restore();
-}
-
-/* ---- ground / arena surround (outside the ice) ---- */
-function drawVenueGround(now) {
-  const t = now / 1000;
-  if (venue === "edo") {
-    /* dark wooden deck planks + tatami mats at both ends */
-    ctx.fillStyle = "#6e4525"; ctx.fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 34) {
-      ctx.fillStyle = (y / 34) % 2 ? "#7a4e2a" : "#65401f";
-      ctx.fillRect(0, y, W, 34);
-      ctx.strokeStyle = "rgba(22,22,28,.55)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      ctx.strokeStyle = "rgba(46,28,12,.5)"; ctx.lineWidth = 1.3;
-      for (let i = 0; i < 5; i++) {
-        const gy = y + 7 + i * 6;
-        ctx.beginPath(); ctx.moveTo(0, gy);
-        ctx.bezierCurveTo(W * 0.3, gy + wob(y, i) * 5, W * 0.7, gy - wob(y, i + 9) * 5, W, gy);
-        ctx.stroke();
-      }
-    }
-    /* shoji screen panels along the top */
-    for (let i = 0; i < 8; i++) {
-      const x = i * 140;
-      ctx.fillStyle = "#f3e5c3"; ctx.fillRect(x + 4, 2, 132, 40);
-      ctx.strokeStyle = "#4a3220"; ctx.lineWidth = 3; ctx.strokeRect(x + 4, 2, 132, 40);
-      ctx.lineWidth = 1.6;
-      for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x + 4 + k * 33, 2); ctx.lineTo(x + 4 + k * 33, 42); ctx.stroke(); }
-      ctx.beginPath(); ctx.moveTo(x + 4, 22); ctx.lineTo(x + 136, 22); ctx.stroke();
-    }
-    /* noren curtain flaps under the shoji */
-    for (let i = 0; i < 10; i++) {
-      const x = 30 + i * 108, sway = Math.sin(t * 1.4 + i) * 2.4;
-      ctx.fillStyle = i % 2 ? "#274156" : "#b01f18";
-      ctx.beginPath();
-      ctx.moveTo(x, 42); ctx.lineTo(x + 62, 42);
-      ctx.quadraticCurveTo(x + 64 + sway, 66, x + 58 + sway, 80);
-      ctx.quadraticCurveTo(x + 31, 72, x + 4 + sway, 80);
-      ctx.quadraticCurveTo(x - 2 + sway, 64, x, 42);
-      ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.fillStyle = "#fff6e0"; ctx.font = "900 15px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("氷", x + 31 + sway * 0.6, 66);
-    }
-    venueSign("江户茶屋冰场", 150, H - 20, "#8a5a33", "#fff6e0", -0.012);
-    venueSign("茶屋 ICE★COLA", W - 190, H - 20, "#fff6e0", "#8a5a33", 0.01);
-    liveTag(W - 62, 62);
-  } else if (venue === "sapporo") {
-    /* snowfield ground, pine forest top, snowbanks bottom */
-    ctx.fillStyle = "#eaf4fb"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = screenTone("rgba(120,170,210,.30)", 9, 1.5); ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#cfe4f4";
-    ctx.beginPath(); ctx.moveTo(0, 64);
-    for (let x = 0; x <= W; x += 70) ctx.quadraticCurveTo(x + 35, 34 + wob(21, x) * 18, x + 70, 60);
-    ctx.lineTo(W, 0); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
-    for (let i = 0; i < 15; i++) pineTree(36 + i * 76 + wob(22, i) * 16, 58, 0.85 + Math.abs(wob(23, i)) * 0.5, i % 2 ? "#1d4d3a" : "#27634a");
-    /* snowbanks with ink crest along the bottom */
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.moveTo(0, H);
-    for (let x = 0; x <= W; x += 64) ctx.quadraticCurveTo(x + 32, H - 46 + wob(24, x) * 16, x + 64, H - 26);
-    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#7fb2d9"; ctx.lineWidth = 3;
-    ctx.beginPath();
-    for (let x = 0; x <= W; x += 64) { const y = H - 26; x ? ctx.quadraticCurveTo(x - 32, H - 46 + wob(24, x - 64) * 16, x, y) : ctx.moveTo(x, y); }
-    ctx.stroke();
-    /* footprints in the snow apron */
-    ctx.fillStyle = "rgba(120,170,210,.55)";
-    for (let i = 0; i < 12; i++) {
-      ctx.beginPath();
-      ctx.ellipse(60 + i * 88, H - 16 + (i % 2) * 7, 7, 3.6, 0.4, 0, 7); ctx.fill();
-    }
-    venueSign("❄ 札幌冰壶馆 SAPPORO", 190, H - 20, "#146b7d", "#fff", -0.01);
-    venueSign("雪祭 SNOW FEST", W - 170, H - 20, "#fff", "#146b7d", 0.012);
-    liveTag(W - 62, 30);
-    /* falling snow over the whole arena */
-    ctx.fillStyle = "rgba(255,255,255,.95)";
-    for (let i = 0; i < 80; i++) {
-      const x = (i * 131 + t * 18) % W, y = (i * 89 + t * 36) % H;
-      ctx.beginPath(); ctx.arc(x, y, 1.8 + (i % 3), 0, 7); ctx.fill();
-    }
-  } else if (venue === "milan") {
-    /* Olympic arena bowl: tiered crowd stands top and bottom */
-    ctx.fillStyle = "#1c2b3a"; ctx.fillRect(0, 0, W, H);
-    crowdBand(0, 44, 31, ["#33506e", "#274156", "#3d5f82"]);
-    crowdBand(H - 44, 44, 47, ["#3d5f82", "#274156", "#33506e"]);
-    /* stair aisles cutting the stands */
-    ctx.fillStyle = "#16222e";
-    for (const sx of [W * 0.25, W * 0.55, W * 0.82]) {
-      ctx.fillRect(sx, 0, 22, 44); ctx.fillRect(sx - 60, H - 44, 22, 44);
-    }
-    /* LED ribbon boards between stands and ice */
-    const led = [["CORTINA 2026", "#274156", "#ffd23f"], ["冬奥冰壶", "#e8382f", "#fff"],
-                 ["ALPI 阿尔卑斯", "#fff", "#16161c"], ["ESPRESSO", "#5a3a22", "#fff"]];
-    let lx = 8;
-    led.forEach((b, i) => {
-      const wdt = [300, 240, 300, 240][i];
-      inkRect(lx, H - 66, wdt, 26, b[1], 3);
-      ctx.fillStyle = b[2]; ctx.font = "900 italic 15px 'Arial Black',sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(b[0], lx + wdt / 2, H - 48);
-      lx += wdt + 6;
-    });
-    liveTag(62, 24);
-    /* camera flashes in the crowd */
-    for (let i = 0; i < 7; i++) {
-      const ph = Math.floor(t * 2 + i * 1.7) % 5;
-      if (ph === 0) sparkle(70 + ((i * 173) % 980), i % 2 ? 20 : H - 22, 9, "#fffdf4");
-    }
-  } else {
-    /* Beijing Ice Cube: ETFE bubble facade wraps the whole arena */
-    ctx.fillStyle = "#0d3d4d"; ctx.fillRect(0, 0, W, H);
-    for (let row = 0; row < 9; row++)
-      for (let col = 0; col < 13; col++)
-        bubbleCell(46 + col * 88 + (row % 2) * 42, 44 + row * 86, 40, row * 13 + col);
-    ctx.fillStyle = "rgba(13,61,77,.35)"; ctx.fillRect(0, 0, W, H);
-    venueSign("北京冰立方 ICE CUBE · 国家游泳中心", W / 2, 24, "#0b6b78", "#fff", 0);
-    venueSign("北京2022 BEIJING", 170, H - 20, "#b01f18", "#ffd23f", -0.01);
-    venueSign("冰雪运动", W - 150, H - 20, "#fff", "#0b6b78", 0.01);
-    liveTag(W - 62, 24);
-    /* red lanterns hanging from the bubble wall */
-    for (let i = 0; i < 4; i++) {
-      const x = 200 + i * 250, y = 58 + Math.sin(t * 1.2 + i * 2) * 2;
-      ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, y - 16); ctx.stroke();
-      ctx.fillStyle = "#b01f18";
-      ctx.beginPath(); ctx.ellipse(x, y, 15, 19, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.fillStyle = "#ffd23f"; ctx.font = "900 12px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("福", x, y + 4);
-    }
-  }
-  /* stage name, small manga tag bottom-left of the ice */
-  ctx.font = "900 italic 13px 'Arial Black',sans-serif"; ctx.textAlign = "left";
-  ctx.fillStyle = venue === "milan" || venue === "beijing" ? "#ffd23f" : "#b01f18";
-  ctx.fillText(stageName(end).toUpperCase(), 14, H - 52);
-}
-
-/* ---- the ice surface itself, different material per venue ---- */
-function drawVenueIce(now) {
-  const t = now / 1000, cfg = venueCfg();
+function drawSheet(now) {
+  /* v27: restored afternoon (v16) rendering path — paper surround,
+     banner, flat cel ice, house. The v19 heavy venue bases are gone;
+     venue physics/geometry/modes unchanged. */
+  ctx.fillStyle = venueCfg().paper; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = screenTone("rgba(22,22,28,.20)", 9, 1.5); ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = INK; ctx.fillRect(0, 0, W, 34);
+  ctx.fillStyle = "#ffd23f"; ctx.fillRect(0, 34, W, 5);
+  ctx.fillStyle = "#fffdf4"; ctx.textAlign = "center";
+  ctx.font = "900 italic 16px 'Arial Black',sans-serif";
+  ctx.fillText(venueCfg().banner, W / 2, 23);
+  ctx.fillStyle = "#e8382f"; ctx.fillRect(12, 6, 74, 22);
+  ctx.strokeStyle = "#fffdf4"; ctx.lineWidth = 2.4; ctx.strokeRect(12, 6, 74, 22);
+  ctx.fillStyle = "#fff"; ctx.font = "900 13px 'Arial Black',sans-serif"; ctx.textAlign = "left";
+  ctx.beginPath(); ctx.arc(26, 17, 4.5, 0, 7); ctx.fill();
+  ctx.fillText("LIVE", 36, 22);
+  ctx.textAlign = "right"; ctx.fillStyle = "#ffd23f";
+  ctx.fillText(stageName(end).toUpperCase(), W - 14, 22);
+  ctx.textAlign = "center";
+  const boards = venueCfg().boards;
+  let bx = SHEET.x;
+  const bw = [252, 252, 300, 232];
+  boards.forEach((b, i) => {
+    inkRect(bx, H - 38, bw[i], 30, b[1], 3.2);
+    ctx.fillStyle = b[2]; ctx.font = "900 italic 15px 'Arial Black',sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(b[0], bx + bw[i] / 2, H - 18);
+    bx += bw[i] + 5;
+  });
   ctx.save();
   ctx.beginPath(); ctx.rect(SHEET.x, SHEET.y, SHEET.w, SHEET.h); ctx.clip();
-  ctx.fillStyle = cfg.ice; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
-  if (venue === "edo") {
-    /* warm milky ice, lantern-light pools, wood reflection streaks */
-    for (let i = 0; i < 5; i++) {
-      const x = 140 + i * 220, g = ctx.createRadialGradient(x, SHEET.y + 60, 6, x, SHEET.y + 60, 150);
-      g.addColorStop(0, "rgba(255,176,84,.34)"); g.addColorStop(1, "rgba(255,176,84,0)");
-      ctx.fillStyle = g; ctx.fillRect(x - 160, SHEET.y, 320, 300);
-    }
-    ctx.strokeStyle = "rgba(138,90,51,.30)"; ctx.lineWidth = 5; ctx.lineCap = "round";
-    for (let i = 0; i < 9; i++) {
-      const y = SHEET.y + 60 + i * 72;
-      ctx.beginPath(); ctx.moveTo(SHEET.x + 30, y);
-      ctx.bezierCurveTo(380, y + wob(41, i) * 22, 720, y - wob(42, i) * 22, SHEET.x + SHEET.w - 30, y);
-      ctx.stroke();
-    }
-    /* sakura petals frozen under the ice + drifting */
-    ctx.fillStyle = "rgba(255,150,180,.65)";
-    for (let i = 0; i < 30; i++) {
-      const x = SHEET.x + ((i * 173 + t * 20) % SHEET.w), y = SHEET.y + ((i * 97 + t * 11) % SHEET.h);
-      ctx.save(); ctx.translate(x, y); ctx.rotate(i + t * 0.6);
-      ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, 7); ctx.fill(); ctx.restore();
-    }
-  } else if (venue === "sapporo") {
-    /* frost-matte ice: big frost blooms, hairline cracks, heavy pebble */
-    for (let i = 0; i < 16; i++) {
-      const x = SHEET.x + 60 + (i * 149) % 980, y = SHEET.y + 50 + (i * 211) % 560;
-      ctx.fillStyle = "rgba(255,255,255,.60)";
-      ctx.beginPath(); ctx.ellipse(x, y, 62 + (i % 3) * 26, 22 + (i % 2) * 12, i * 0.4, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(190,220,242,.45)";
-      ctx.beginPath(); ctx.ellipse(x + 18, y + 8, 40, 14, i * 0.4, 0, 7); ctx.fill();
-    }
-    ctx.strokeStyle = "rgba(90,140,180,.55)"; ctx.lineWidth = 1.6;
-    for (let i = 0; i < 10; i++) {
-      let x = SHEET.x + 90 + (i * 197) % 920, y = SHEET.y + 70 + (i * 167) % 520;
-      ctx.beginPath(); ctx.moveTo(x, y);
-      for (let k = 0; k < 5; k++) { x += 26 + wob(51 + i, k) * 30; y += wob(52 + i, k) * 44; ctx.lineTo(x, y); }
-      ctx.stroke();
-    }
-    /* snow drifts creeping in from the corners (visual apron only) */
-    ctx.fillStyle = "#ffffff";
-    for (const [cx, cy, sx, sy] of [[SHEET.x, SHEET.y, 1, 1], [SHEET.x + SHEET.w, SHEET.y, -1, 1],
-                                    [SHEET.x, SHEET.y + SHEET.h, 1, -1], [SHEET.x + SHEET.w, SHEET.y + SHEET.h, -1, -1]]) {
-      ctx.beginPath(); ctx.moveTo(cx, cy);
-      ctx.quadraticCurveTo(cx + sx * 150, cy + sy * 26, cx + sx * 190, cy + sy * 74);
-      ctx.quadraticCurveTo(cx + sx * 90, cy + sy * 66, cx + sx * 60, cy + sy * 120);
-      ctx.quadraticCurveTo(cx + sx * 24, cy + sy * 80, cx, cy + sy * 130);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = "#7fb2d9"; ctx.lineWidth = 2.6; ctx.stroke();
-    }
-  } else if (venue === "milan") {
-    /* polished mirror ice: deep blue, arena light columns reflected */
-    ctx.fillStyle = "#bfe2fa"; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
-    for (let i = 0; i < 6; i++) {
-      const x = SHEET.x + 90 + i * 175;
-      ctx.fillStyle = i % 2 ? "rgba(255,255,255,.50)" : "rgba(120,190,240,.35)";
-      ctx.beginPath();
-      ctx.moveTo(x, SHEET.y); ctx.lineTo(x + 54, SHEET.y);
-      ctx.lineTo(x + 96, SHEET.y + SHEET.h); ctx.lineTo(x + 30, SHEET.y + SHEET.h);
-      ctx.closePath(); ctx.fill();
-    }
-    /* faint Olympic rings painted under centre ice */
-    const ringCols = ["#1f6fd6", "#16161c", "#e8382f", "#d9a400", "#1d9e5f"];
-    ctx.globalAlpha = 0.30;
-    ringCols.forEach((c, i) => {
-      ctx.strokeStyle = c; ctx.lineWidth = 7;
-      ctx.beginPath(); ctx.arc(360 + i * 52, MIDY + (i % 2) * 26 - 13, 34, 0, 7); ctx.stroke();
-    });
-    ctx.globalAlpha = 1;
-    ctx.font = "900 italic 30px 'Arial Black',sans-serif"; ctx.textAlign = "center";
-    ctx.strokeStyle = "rgba(39,65,86,.40)"; ctx.lineWidth = 2;
-    ctx.strokeText("CORTINA 2026", 464, MIDY + 92);
-  } else {
-    /* translucent aqua ice over the bubble structure */
-    ctx.fillStyle = "#a8e2f2"; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
-    for (let row = 0; row < 8; row++)
-      for (let col = 0; col < 12; col++)
-        bubbleCell(SHEET.x + 52 + col * 92 + (row % 2) * 44, SHEET.y + 48 + row * 88, 42, 90 + row * 12 + col);
-    ctx.fillStyle = "rgba(220,248,255,.38)"; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
-    /* water ripple rings under the ice */
-    ctx.strokeStyle = "rgba(11,107,120,.40)"; ctx.lineWidth = 2.4;
-    for (let i = 0; i < 6; i++) {
-      const x = 180 + i * 160, y = SHEET.y + 110 + (i % 3) * 220;
-      for (let r = 14; r <= 42; r += 14) {
-        ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * 0.55, 0, 0, 7); ctx.stroke();
-      }
-    }
-    ctx.font = "900 italic 30px 'Arial Black',sans-serif"; ctx.textAlign = "center";
-    ctx.strokeStyle = "rgba(11,107,120,.45)"; ctx.lineWidth = 2;
-    ctx.strokeText("ICE CUBE 北京", 464, MIDY + 96);
+  ctx.fillStyle = venueCfg().ice; ctx.fillRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h);
+  for (let i = 0; i < 6; i++) {
+    if (i % 2) { ctx.fillStyle = venueCfg().guardTone; ctx.fillRect(SHEET.x, SHEET.y + i * SHEET.h / 6, SHEET.w, SHEET.h / 6); }
   }
-  /* guard-zone tint + pebble, tinted per venue material */
-  ctx.fillStyle = screenTone(cfg.guardTone, 8, 1.7);
+  for (const [sx, sw] of [[210, 120], [430, 46]]) {
+    ctx.beginPath();
+    ctx.moveTo(SHEET.x + sx, SHEET.y + SHEET.h); ctx.lineTo(SHEET.x + sx + 300, SHEET.y);
+    ctx.lineTo(SHEET.x + sx + 300 + sw, SHEET.y); ctx.lineTo(SHEET.x + sx + sw, SHEET.y + SHEET.h);
+    ctx.closePath(); ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fill();
+  }
+  ctx.fillStyle = screenTone("rgba(31,111,214,.30)", 8, 1.7);
+  ctx.fillRect(HOUSE.x + 60, SHEET.y, SHEET.x + SHEET.w - HOUSE.x - 60, SHEET.h);
+  ctx.fillRect(SHEET.x, SHEET.y + SHEET.h - 90, 340, 90);
+  ctx.fillStyle = screenTone("rgba(18,165,184,.34)", 8, 1.7);
   ctx.fillRect(HOG_X + 8, SHEET.y, HOUSE.x - HOUSE.r - HOG_X - 8, SHEET.h);
-  const peb = venue === "sapporo" ? 1 : 3;
-  for (let i = 0; i < pebbles.length; i += peb) {
+  for (let i = 0; i < pebbles.length; i += 3) {
     const q = pebbles[i];
-    ctx.fillStyle = "rgba(22,22,28,.26)";
+    ctx.fillStyle = "rgba(22,22,28,.28)";
     ctx.beginPath(); ctx.arc(q.x, q.y, 1.3, 0, 7); ctx.fill();
   }
-  ctx.strokeStyle = "rgba(22,22,28,.28)"; ctx.lineWidth = 1.4; ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(22,22,28,.30)"; ctx.lineWidth = 1.4; ctx.lineCap = "round";
   for (const sc of scratches) {
     ctx.beginPath(); ctx.moveTo(sc.x, sc.y);
     ctx.lineTo(sc.x + Math.cos(sc.ang) * sc.len, sc.y + Math.sin(sc.ang) * sc.len); ctx.stroke();
   }
-  /* sweep marks */
   for (const m of sweepMarks) {
     ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1.8, 0.55);
     ctx.beginPath(); ctx.arc(0, 0, m.w, 0, 7);
@@ -2095,73 +1779,14 @@ function drawVenueIce(now) {
       ctx.lineTo(m.x + m.w * 1.3, m.y + k * 6 - 4); ctx.stroke();
     }
   }
+  ctx.save(); ctx.translate(448, MIDY); ctx.rotate(-0.03);
+  ctx.font = "900 italic 44px 'Arial Black',sans-serif"; ctx.textAlign = "center";
+  ctx.strokeStyle = "rgba(31,111,214,.40)"; ctx.lineWidth = 2;
+  ctx.strokeText("GRANITE & ICE", 0, 0);
+  ctx.font = "900 15px 'Arial Black',sans-serif"; ctx.fillStyle = "rgba(31,111,214,.45)";
+  ctx.fillText("W O R L D   C H A M P I O N S H I P", 0, 30);
   ctx.restore();
-}
-
-/* ---- frame / boards around the ice, different construction ---- */
-function drawVenueFrame() {
-  const x = SHEET.x, y = SHEET.y, w = SHEET.w, h = SHEET.h;
-  if (venue === "edo") {
-    /* thick wooden beams with corner joints and pegs */
-    ctx.strokeStyle = "#4a3220"; ctx.lineWidth = 17; ctx.lineJoin = "round";
-    ctx.strokeRect(x - 6, y - 6, w + 12, h + 12);
-    ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = 9;
-    ctx.strokeRect(x - 6, y - 6, w + 12, h + 12);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
-    ctx.strokeRect(x - 15, y - 15, w + 30, h + 30);
-    ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
-    ctx.fillStyle = "#2e1c0c";
-    for (const [px, py] of [[x - 6, y - 6], [x + w + 6, y - 6], [x - 6, y + h + 6], [x + w + 6, y + h + 6],
-                            [x + w / 2, y - 6], [x + w / 2, y + h + 6]]) {
-      ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.fill();
-    }
-  } else if (venue === "sapporo") {
-    /* irregular snow edge, no hard boards */
-    wobRectPath(x - 10, y - 10, w + 20, h + 20, 61, 9);
-    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 20; ctx.lineJoin = "round"; ctx.stroke();
-    wobRectPath(x - 10, y - 10, w + 20, h + 20, 61, 9);
-    ctx.strokeStyle = "#7fb2d9"; ctx.lineWidth = 3; ctx.stroke();
-    wobRectPath(x + 2, y + 2, w - 4, h - 4, 65, 5);
-    ctx.strokeStyle = "rgba(90,140,180,.6)"; ctx.lineWidth = 2.4; ctx.stroke();
-  } else if (venue === "milan") {
-    /* white rink boards with blue kick stripe and glass line */
-    ctx.strokeStyle = "#fffdf4"; ctx.lineWidth = 15; ctx.lineJoin = "round";
-    ctx.strokeRect(x - 5, y - 5, w + 10, h + 10);
-    ctx.strokeStyle = "#1f6fd6"; ctx.lineWidth = 5;
-    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
-    ctx.strokeRect(x - 13, y - 13, w + 26, h + 26);
-    ctx.strokeStyle = "rgba(160,220,250,.85)"; ctx.lineWidth = 3;
-    ctx.strokeRect(x - 18, y - 18, w + 36, h + 36);
-    /* board panel seams */
-    ctx.strokeStyle = "rgba(22,22,28,.4)"; ctx.lineWidth = 2;
-    for (let i = 1; i < 10; i++) {
-      ctx.beginPath(); ctx.moveTo(x + w * i / 10, y - 12); ctx.lineTo(x + w * i / 10, y + 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + w * i / 10, y + h - 2); ctx.lineTo(x + w * i / 10, y + h + 12); ctx.stroke();
-    }
-  } else {
-    /* steel mullions + bubble cushion frame */
-    ctx.strokeStyle = "#0b5a6e"; ctx.lineWidth = 19; ctx.lineJoin = "round";
-    ctx.strokeRect(x - 7, y - 7, w + 14, h + 14);
-    for (let i = 0; i < 13; i++) bubbleCell(x + 40 + i * 84, y - 7, 21, 140 + i);
-    for (let i = 0; i < 13; i++) bubbleCell(x + 40 + i * 84, y + h + 7, 21, 170 + i);
-    for (let i = 0; i < 8; i++) bubbleCell(x - 7, y + 44 + i * 86, 21, 200 + i);
-    for (let i = 0; i < 8; i++) bubbleCell(x + w + 7, y + 44 + i * 86, 21, 230 + i);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
-    ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
-  }
-}
-
-function drawSheet(now) {
-  drawVenueGround(now);
-  drawVenueIce(now);
-  ctx.save();
-  ctx.beginPath(); ctx.rect(SHEET.x, SHEET.y, SHEET.w, SHEET.h); ctx.clip();
-  /* centre line: colour/dash follows the country marking style */
-  const mark = venueCfg().markStyle;
-  ctx.strokeStyle = venueCfg().centreCol;
-  ctx.lineWidth = mark === "measure" ? 2 : 3;
-  ctx.setLineDash(mark === "measure" ? [] : mark === "brush" ? [26, 14] : [16, 12]);
+  ctx.strokeStyle = "rgba(22,22,28,.55)"; ctx.lineWidth = 2.4; ctx.setLineDash([16, 12]);
   line(SHEET.x + 12, MIDY, SHEET.x + SHEET.w - 12, MIDY); ctx.setLineDash([]);
   if (isClash()) {
     const C = clashTarget();
@@ -2178,40 +1803,15 @@ function drawSheet(now) {
       }
       tagLabel(team === "you" ? "红队出发 →" : "← 蓝队出发", h.x, SHEET.y + SHEET.h - 20);
     }
-    ctx.restore(); drawVenueFrame(); return;
+    ctx.restore();
+    inkRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h, null, 5);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.strokeRect(SHEET.x - 8, SHEET.y - 8, SHEET.w + 16, SHEET.h + 16);
+    return;
   }
-  if (mark === "measure") {
-    /* Olympic measurement ticks along the centre line */
-    ctx.strokeStyle = "rgba(22,22,28,.6)"; ctx.lineWidth = 2;
-    for (let x = SHEET.x + 70; x < SHEET.x + SHEET.w - 40; x += 56) line(x, MIDY - 9, x, MIDY + 9);
-  } else if (mark === "hash") {
-    /* guard-zone hash marks (free-guard reference ticks) */
-    ctx.strokeStyle = "rgba(20,107,125,.65)"; ctx.lineWidth = 3;
-    for (const fx of [0.25, 0.5, 0.75]) {
-      const x = HOG_X + (HOUSE.x - HOUSE.r - HOG_X) * fx;
-      line(x, MIDY - HOUSE.r * 0.55, x, MIDY - HOUSE.r * 0.55 + 20);
-      line(x, MIDY + HOUSE.r * 0.55 - 20, x, MIDY + HOUSE.r * 0.55);
-    }
-  } else if (mark === "brush") {
-    /* hand-brushed ink ticks at the tee */
-    ctx.strokeStyle = "rgba(39,65,86,.8)"; ctx.lineWidth = 4; ctx.lineCap = "round";
-    line(TEE_X - 16, MIDY - HOUSE.r - 18, TEE_X + 14, MIDY - HOUSE.r - 24);
-    line(TEE_X - 14, MIDY + HOUSE.r + 24, TEE_X + 16, MIDY + HOUSE.r + 18);
-  } else if (mark === "gold") {
-    /* gold tee cross */
-    ctx.strokeStyle = "#d9a400"; ctx.lineWidth = 4; ctx.lineCap = "round";
-    line(TEE_X, MIDY - HOUSE.r - 26, TEE_X, MIDY - HOUSE.r - 6);
-    line(TEE_X, MIDY + HOUSE.r + 6, TEE_X, MIDY + HOUSE.r + 26);
-  }
-  /* hog lines: red rule marking, texture follows the venue material */
-  for (const hx of [SHEET.x + (HOG_X - SHEET.x) * 0.42, HOG_X]) {
-    ctx.fillStyle = venue === "sapporo" ? "rgba(232,56,47,.78)" : venueCfg().hogCol;
-    ctx.fillRect(hx, SHEET.y, venue === "milan" ? 11 : 9, SHEET.h);
+  for (const hx of [300, HOG_X]) {
+    ctx.fillStyle = "#e8382f"; ctx.fillRect(hx, SHEET.y, 9, SHEET.h);
     ctx.fillStyle = INK; ctx.fillRect(hx - 2.5, SHEET.y, 2.5, SHEET.h); ctx.fillRect(hx + 9, SHEET.y, 2.5, SHEET.h);
-    if (venue === "sapporo") {
-      ctx.fillStyle = "rgba(255,255,255,.8)";
-      for (let i = 0; i < 22; i++) { ctx.beginPath(); ctx.arc(hx + 4 + wob(71, i) * 8, SHEET.y + 20 + i * 30, 3.4, 0, 7); ctx.fill(); }
-    }
   }
   tagLabel("HOG LINE", HOG_X + 52, SHEET.y + 24);
   ctx.fillStyle = INK; ctx.fillRect(TEE_X - 1.5, SHEET.y, 3, SHEET.h); ctx.fillRect(BACK_X, SHEET.y, 4, SHEET.h);
@@ -2230,13 +1830,14 @@ function drawSheet(now) {
     tagLabel("障碍 OBSTACLE", SHEET.x + SHEET.w * 0.52, SHEET.y + SHEET.h - 20);
   }
   drawHouse(now);
-  /* hacks */
   for (const dy of [-27, 27]) {
     inkRect(HACK.x - 28, MIDY + dy - 7, 38, 14, INK, 3);
     ctx.fillStyle = "#fffdf4"; ctx.fillRect(HACK.x - 23, MIDY + dy - 4, 28, 3.4);
   }
   ctx.restore();
-  drawVenueFrame();
+  inkRect(SHEET.x, SHEET.y, SHEET.w, SHEET.h, null, 5);
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+  ctx.strokeRect(SHEET.x - 8, SHEET.y - 8, SHEET.w + 16, SHEET.h + 16);
 }
 
 function tagLabel(text, x, y) {
@@ -2543,72 +2144,6 @@ function draw(now) {
   }
 }
 
-
-/* v25: phone blank-ice guard — if any venue/decor drawing throws on a
-   phone browser, fall back to a plain sheet+house+stones so the game
-   is always visible and playable instead of a blank blue rink. */
-let drawFailed = false;
-function drawFallback() {
-  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = 1; ctx.setLineDash([]);
-  ctx.fillStyle = "#dff2fb"; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle = "#eef9ff"; ctx.fillRect(SHEET.x,SHEET.y,SHEET.w,SHEET.h);
-  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.strokeRect(SHEET.x,SHEET.y,SHEET.w,SHEET.h);
-  ctx.strokeStyle = "#1f6fd6"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(SHEET.x+12,MIDY); ctx.lineTo(SHEET.x+SHEET.w-12,MIDY); ctx.stroke();
-  ctx.fillStyle = "#e8382f"; ctx.fillRect(HOG_X,SHEET.y,9,SHEET.h);
-  const cols = ["#1f6fd6","#fffdf4","#e8382f","#fffdf4"];
-  for (let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(HOUSE.x,HOUSE.y,RINGS[i],0,7);
-    ctx.fillStyle=cols[i]; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=4; ctx.stroke(); }
-  ctx.beginPath(); ctx.arc(HOUSE.x,HOUSE.y,8,0,7); ctx.fillStyle=INK; ctx.fill();
-  for (const st of stones) {
-    ctx.beginPath(); ctx.arc(st.x,st.y,STONE_R,0,7);
-    ctx.fillStyle="#e8eef4"; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=3.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(st.x,st.y,STONE_R*0.55,0,7);
-    ctx.fillStyle = st.team==="you" ? "#e8382f" : "#12a5b8"; ctx.fill(); ctx.stroke();
-  }
-  if ((phase==="aim"||phase==="charging") && isHumanTeam(currentTeam())) {
-    const h = hackFor(currentTeam());
-    ctx.beginPath(); ctx.arc(h.x,h.y,STONE_R,0,7);
-    ctx.fillStyle="#e8eef4"; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=3.5; ctx.stroke();
-    ctx.beginPath(); ctx.arc(h.x,h.y,STONE_R*0.55,0,7);
-    ctx.fillStyle = currentTeam()==="you" ? "#e8382f" : "#12a5b8"; ctx.fill(); ctx.stroke();
-  }
-}
-function safeDraw(now) {
-  if (drawFailed) { try { drawFallback(); } catch(e) {} return; }
-  try { draw(now); }
-  catch(e) { drawFailed = true;
-    if (window.__showBootErr) window.__showBootErr("场馆绘制出错，已切简版冰面可继续玩：" + (e && e.message ? e.message : e));
-    try { drawFallback(); } catch(e2) {} }
-}
-/* v26: verify canvas really painted (WeChat may composite-blank it);
-   if pixels are empty, realloc backing store and redraw fallback. */
-function verifyCanvasPainted() {
-  try {
-    var pts = [[HOUSE.x, HOUSE.y], [SHEET.x + 60, MIDY], [HOG_X, MIDY]];
-    var painted = false;
-    for (var i = 0; i < pts.length; i++) {
-      var d = ctx.getImageData(pts[i][0], pts[i][1], 1, 1).data;
-      if (d[3] > 0 && !(d[0] > 180 && d[1] > 225 && d[2] > 240)) { painted = true; break; }
-    }
-    if (!painted) {
-      canvas.width = W; canvas.height = H; /* force realloc */
-      drawFailed = true; drawFallback();
-      if (window.__showBootErr) window.__showBootErr("微信里画布没显示，已切简版冰面。若仍空白，点右上角 ··· 在浏览器打开。");
-    }
-  } catch (e) { /* getImageData unavailable: leave as-is */ }
-}
-/* force a repaint after start/rotate/resume: some phone browsers drop
-   the canvas layer inside the rotated stage until it is redrawn */
-function repaintSoon() {
-  try { safeDraw(performance.now()); } catch(e) {}
-  [50, 300, 900].forEach(ms => setTimeout(() => { try { safeDraw(performance.now()); } catch(e) {} }, ms));
-}
-window.addEventListener("resize", repaintSoon);
-window.addEventListener("orientationchange", repaintSoon);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) repaintSoon(); });
-canvas.addEventListener("contextlost", e => { e.preventDefault(); });
-canvas.addEventListener("contextrestored", repaintSoon);
 
 /* ---------- UI refresh ---------- */
 function refreshUI() {
@@ -3024,7 +2559,7 @@ function setupDemo(kind) {
 /* ---------- main loop ---------- */
 let lastT = performance.now();
 function frame(now) {
-  window.__curlingFrames++;
+  
   const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now;
   if (!paused) {
     if (isTimed() && !demoFrozen && (phase === "aim" || phase === "charging" || phase === "moving")) {
@@ -3064,8 +2599,7 @@ function frame(now) {
     }
     refreshMeters();
   }
-  requestAnimationFrame(frame);
-  safeDraw(now);
+  draw(now);
 }
 const keysDown = new Set();
 window.addEventListener("keydown", e => keysDown.add(e.key.toLowerCase()));
@@ -3158,28 +2692,16 @@ window.__curling = {
 };
 
 /* ---------- boot ---------- */
-try { drawFallback(); } catch (e) {} /* first frame: ice+house+stone before anything heavy */
-try {
-  applyVenueGeometry();
-  if (demo && ["aim", "sweep", "score", "final"].includes(demo)) setupDemo(demo);
-  else startMatch();
-  refreshUI(); refreshMeters();
-  safeDraw(performance.now());
-} catch (e) {
-  drawFailed = true;
-  try { drawFallback(); } catch (e2) {}
-  if (window.__showBootErr) window.__showBootErr("启动出错已切简版冰面：" + (e && e.message ? e.message : e) + "。微信里可点右上角 ··· 在浏览器打开。");
-}
-window.__curlingBoot = 1;
+applyVenueGeometry();
+if (demo && ["aim", "sweep", "score", "final"].includes(demo)) setupDemo(demo);
+else startMatch();
+refreshUI(); refreshMeters(); draw(performance.now());
 requestAnimationFrame(frame);
-repaintSoon();
-setTimeout(verifyCanvasPainted, 1200);
-setTimeout(verifyCanvasPainted, 3000);
 /* poster video only on desktop non-WeChat: saves WebView memory */
 try {
-  var pv26 = document.querySelector(".posterVideo");
-  if (pv26 && window.innerWidth > 900 && !/MicroMessenger/i.test(navigator.userAgent)) {
-    pv26.preload = "auto"; var pp = pv26.play(); if (pp && pp.catch) pp.catch(function () {});
+  var pv27 = document.querySelector(".posterVideo");
+  if (pv27 && window.innerWidth > 900 && !/MicroMessenger/i.test(navigator.userAgent)) {
+    pv27.preload = "auto"; var pp = pv27.play(); if (pp && pp.catch) pp.catch(function () {});
   }
 } catch (e) {}
 </script>
