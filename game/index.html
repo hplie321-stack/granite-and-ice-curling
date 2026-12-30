@@ -492,7 +492,7 @@
 <main>
   <div class="rink-wrap">
     
-    <div id="verTag">v27</div>
+    <div id="verTag">v29</div>
     <canvas id="rink" width="1120" height="768"></canvas>
     <div id="turnBanner" class="idle">● 你是红队 · ● AI是蓝队</div>
   <div id="touchBar"><button id="tL">←左弯</button><button id="t0">直线</button><button id="tR">右弯→</button><button id="touchThrow">按住蓄力<br>松手投壶</button><button id="touchSweep">按住扫冰</button></div>
@@ -506,7 +506,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v27</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v29</div>
       </div>
     </div>
   </div>
@@ -1627,6 +1627,26 @@ function ovBtnGo(e) {
 $("ovBtn").addEventListener("pointerup", ovBtnGo);
 $("ovBtn").addEventListener("touchend", ovBtnGo, {passive:false});
 $("ovBtn").addEventListener("click", ovBtnGo);
+/* v29 WeChat fix: in the rotated portrait stage the scrollable card can
+   swallow/mis-target taps on the button (target never becomes ovBtn, so
+   no handler fires). Hit-test the tap coordinates against the button's
+   on-screen rect ourselves; a short tap inside it starts the game even
+   if the browser reports a different target. Drag-scrolls (moved >14px)
+   ending over the button do not trigger it. */
+(function(){
+  let downAt = null;
+  const pos = e => { const t = e.changedTouches ? e.changedTouches[0] : e;
+    return t ? {x:t.clientX, y:t.clientY} : null; };
+  ["pointerdown","touchstart"].forEach(t =>
+    $("overlay").addEventListener(t, e => { downAt = pos(e); }, {passive:true, capture:true}));
+  ["pointerup","touchend"].forEach(t =>
+    $("overlay").addEventListener(t, e => {
+      const p = pos(e); if (!p) return;
+      if (downAt && Math.hypot(p.x-downAt.x, p.y-downAt.y) > 14) return;
+      const r = $("ovBtn").getBoundingClientRect();
+      if (p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom) ovBtnGo(e);
+    }, {passive:false, capture:true}));
+})();
 
 /* ---------- drawing · v4 manga / anime cel style ----------
    Flat cel colour, thick ink outlines with hand wobble, screentone dots,
