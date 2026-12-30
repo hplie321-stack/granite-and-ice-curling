@@ -50,12 +50,16 @@
     border:4px solid var(--ink); box-shadow:8px 8px 0 var(--ink); background:var(--sky); }
   canvas{ display:block; position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; }
   /* opaque modal: must cover rink, turnBanner (z7) and touchBar (z6) — no see-through, no click-through */
-  .overlay{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:30;
+  .overlay{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; z-index:999;
     background-color:#f3e5c3; opacity:1; pointer-events:auto; touch-action:none;
     background-image:radial-gradient(rgba(22,22,28,.20) 1.4px, transparent 1.5px); background-size:12px 12px; }
   .overlay.show{ display:flex; pointer-events:auto; }
+  /* JS also hides these inline (no :has dependency — old Android Chrome may lack it) */
   .rink-wrap:has(.overlay.show) #touchBar,
   .rink-wrap:has(.overlay.show) #turnBanner{ visibility:hidden; pointer-events:none; }
+  .overlay .card{ z-index:2; }
+  #ovBtn{ position:relative; z-index:3; pointer-events:auto; touch-action:manipulation;
+    min-height:56px; min-width:220px; font-size:17px; }
   .card{ width:540px; max-width:88%; text-align:center; padding:34px 44px 30px; position:relative;
     background:var(--cream); border:4px solid var(--ink); box-shadow:10px 10px 0 var(--ink);
     animation:cardPop .38s cubic-bezier(.2,1.6,.4,1) both; }
@@ -334,6 +338,7 @@
   <div class="rink-wrap">
     <canvas id="rink" width="1120" height="768"></canvas>
     <div id="turnBanner" class="idle">🔴 你是红队 · 🔵 AI是蓝队</div>
+  <div id="touchBar"><button id="tL">←左弯</button><button id="t0">直线</button><button id="tR">右弯→</button><button id="touchThrow">按住蓄力<br>松手投壶</button><button id="touchSweep">按住扫冰🧹</button></div>
     <div class="overlay" id="overlay">
       <div class="card">
         <div class="trophy" id="ovTrophy" style="display:none">Champion</div>
@@ -343,10 +348,9 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v5</div>
       </div>
     </div>
-  <div id="touchBar"><button id="tL">←左弯</button><button id="t0">直线</button><button id="tR">右弯→</button><button id="touchThrow">按住蓄力<br>松手投壶</button><button id="touchSweep">按住扫冰🧹</button></div>
   </div>
 
   <aside>
@@ -794,17 +798,34 @@ function showOverlay(o) {
   $("ovText").textContent = o.text;
   $("ovBtn").textContent = o.btn;
   $("overlay").classList.add("show");
+  /* hide rink controls inline — do not rely on :has() support */
+  $("touchBar").style.visibility = "hidden";
+  $("touchBar").style.pointerEvents = "none";
+  $("turnBanner").style.visibility = "hidden";
 }
-function hideOverlay() { $("overlay").classList.remove("show"); }
+function hideOverlay() {
+  $("overlay").classList.remove("show");
+  $("touchBar").style.visibility = "";
+  $("touchBar").style.pointerEvents = "";
+  $("turnBanner").style.visibility = "";
+}
 /* modal must swallow taps: never let them reach canvas/touchBar behind it */
 ["pointerdown","touchstart","mousedown"].forEach(t =>
-  $("overlay").addEventListener(t, e => e.stopPropagation(), {passive:true}));
-$("ovBtn").addEventListener("click", () => {
+  $("overlay").addEventListener(t, e => { if (e.target !== $("ovBtn")) e.stopPropagation(); }, {passive:true}));
+let ovBtnLock = 0;
+function ovBtnGo(e) {
+  const now = Date.now();
+  if (now - ovBtnLock < 600) return;   /* pointerup+click double-fire guard */
+  ovBtnLock = now;
+  if (e) { e.preventDefault(); e.stopPropagation(); }
   ensureAudio();
   if (phase === "final") startMatch();
   else if (phase === "intro") startEnd();
   else if (phase === "endScore") { end++; startEnd(); }
-});
+}
+$("ovBtn").addEventListener("pointerup", ovBtnGo);
+$("ovBtn").addEventListener("touchend", ovBtnGo, {passive:false});
+$("ovBtn").addEventListener("click", ovBtnGo);
 
 /* ---------- drawing · v4 manga / anime cel style ----------
    Flat cel colour, thick ink outlines with hand wobble, screentone dots,
