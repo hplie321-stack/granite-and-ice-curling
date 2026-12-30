@@ -408,7 +408,32 @@
   @keyframes posterDrift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.09) translate(-1.2%,-1.6%)}}
   @keyframes posterSheen{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
   @media (prefers-reduced-motion:reduce){.overlay .poster,.posterWrap::after{animation:none}}
-  @media (max-width:900px){.overlay .poster{height:62px}.posterWrap{margin-bottom:6px}.overlay .card{padding:10px 16px 12px}.card .bigscore{font-size:36px}.card p{font-size:12px;line-height:1.4}}
+
+  /* v13: 16:9 dynamic poster, wider card, poster left / match info right */
+  .overlay .card{width:min(840px,96%);max-height:96%;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(205px,1fr);column-gap:22px;align-items:center;padding:20px 24px;text-align:center}
+  .posterWrap{grid-column:1;grid-row:1/span 8;aspect-ratio:16/9;width:100%;margin:0;box-shadow:0 12px 28px rgba(28,23,18,.28)}
+  .overlay .poster{height:100%;object-position:center 42%;animation:posterDrift 11s ease-in-out infinite alternate}
+  .posterWrap::before{content:"";position:absolute;inset:-12% -20%;z-index:1;pointer-events:none;opacity:.34;background:repeating-linear-gradient(102deg,transparent 0 34px,rgba(255,255,255,.55) 35px 37px,transparent 38px 72px);transform:translateX(-4%);animation:posterSpeed 5.5s ease-in-out infinite alternate}
+  .posterWrap::after{z-index:2}
+  @keyframes posterDrift{from{transform:scale(1.03) translate(1.2%,.8%)}to{transform:scale(1.14) translate(-1.8%,-2%)}}
+  @keyframes posterSpeed{from{transform:translateX(-5%);opacity:.16}to{transform:translateX(5%);opacity:.42}}
+  .card .kicker,.card h2,.card .bigscore,.ov-vs,.medals,.card p,.overlay .btn{grid-column:2}
+  .card h2{font-size:34px;margin:10px 0 0}
+  .card .bigscore{font-size:52px;margin:2px 0}
+  .card p{font-size:13px;line-height:1.55;margin:8px 0}
+  .ov-vs{flex-wrap:wrap;justify-content:center}
+  @media (prefers-reduced-motion:reduce){.posterWrap::before{animation:none}}
+  @media (max-width:900px){
+    .overlay .card{width:97%;grid-template-columns:minmax(0,1.65fr) minmax(145px,1fr);column-gap:12px;padding:10px 14px}
+    .overlay .poster{height:100%}
+    .posterWrap{margin:0;height:52vw;max-height:230px;align-self:center}
+    .card h2{font-size:20px;margin:4px 0 0}
+    .card .bigscore{font-size:28px;line-height:1}
+    .card p{font-size:10px;line-height:1.35;margin:4px 0}
+    .card .kicker{font-size:10px;padding:2px 8px}
+    .ov-vs{gap:5px}.ov-vs .side{font-size:11px;padding:4px 6px}
+    .overlay .btn{min-height:38px;padding:6px 12px;margin-top:4px;font-size:14px}
+  }
 </style>
 </head>
 <body>
@@ -451,7 +476,7 @@
         <div class="ov-vs" id="ovVs" style="display:none"></div>
         <div class="medals" id="ovMedals" style="display:none"></div>
         <p id="ovText"></p>
-        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v12</div>
+        <button class="btn" id="ovBtn">Next End →</button><div style="position:absolute;top:8px;left:12px;font-size:11px;font-weight:900;opacity:.6">v13</div>
       </div>
     </div>
   </div>
